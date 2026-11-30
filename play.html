@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://bomberman-online-7p0q.onrender.com; connect-src 'self' https://bomberman-online-7p0q.onrender.com wss://bomberman-online-7p0q.onrender.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="/js/frame-guard.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- seo:debut -->
+  <title>Jouer | Arcadian</title>
+  <meta name="description" content="Partie Arcadian sur grand écran : chacun scanne le QR code avec son téléphone pour jouer.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/icon-48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="/assets/icons/icon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/assets/icons/icon-16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#0a0a12">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-title" content="Arcadian">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Arcadian">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Jouer">
+  <meta property="og:description" content="Partie Arcadian sur grand écran : chacun scanne le QR code avec son téléphone pour jouer.">
+  <meta property="og:image" content="https://thearcadian.io/assets/og/site.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Jouer">
+  <meta name="twitter:description" content="Partie Arcadian sur grand écran : chacun scanne le QR code avec son téléphone pour jouer.">
+  <meta name="twitter:image" content="https://thearcadian.io/assets/og/site.png">
+  <meta name="twitter:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <!-- seo:fin -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/sdk/host/shell.css">
+  <!-- Commandes tactiles du siège local (PROTOCOL §9.4) : seules les classes pad-* de cette feuille servent ici. -->
+  <link rel="stylesheet" href="/sdk/controller/controller.css">
+</head>
+<body class="host-page">
+  <main id="host" class="host" data-view="loading"></main>
+  <noscript><p class="host-noscript">L’écran de jeu a besoin de JavaScript pour fonctionner.</p></noscript>
+  <script src="/js/config.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/sdk/net/relay-client.js"></script>
+  <script src="/sdk/kernel/kernel.js"></script>
+  <script src="/sdk/kernel/frame.js"></script>
+  <script src="/sdk/host/qr.js"></script>
+  <!-- Facultatifs pour l'écran hôte : sans eux, ni miroir, ni « Jouer sur ce téléphone », ni lien direct (PROTOCOL
+       §14), le reste fonctionne. -->
+  <script src="/sdk/host/mirror-feed.js"></script>
+  <script src="/sdk/controller/pad.js"></script>
+  <script src="/sdk/net/direct-link.js"></script>
+  <script src="/sdk/host/shell.js"></script>
+  <script>
+    (function () {
+      var host = document.getElementById('host');
+      // Sans le script de l'écran hôte (réseau coupé, fichier manquant), on le dit au lieu de laisser une page vide.
+      if (window.ArcadianHost) window.ArcadianHost.mount(host, new URLSearchParams(window.location.search));
+      else host.innerHTML = '<p class="host-noscript">L’écran de jeu n’a pas pu être chargé. Vérifie la connexion puis recharge la page.</p>';
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,987 @@
+/* Arcadian — écran hôte (salon, manche, podium, siège local).
+   Rôle : habille ce que construit sdk/host/shell.js ; complète /css/base.css, dont il reprend les variables et les boutons.
+   Contrat : classes host-* posées par shell.js ; host--solo quand l'écran est un téléphone qui héberge (PROTOCOL §9.4),
+     dont les commandes tactiles (classes pad-*) viennent de sdk/controller/controller.css, chargée aussi par web/play.html.
+   Invariants : pensé pour une TV lue à 3 mètres (tailles en vh/vw bornées, contrastes francs, couleur joueur en --player) ;
+     sur le téléphone qui héberge, rien ne couvre les commandes, et l'écran privé reste dans un coin.
+   v1.8 (PROTOCOL §18, avant-partie) : data-step sur la racine (accueil, mode, reglages, mises, pret ; vide hors
+     avant-partie) ; data-join 'big' à l'accueil, 'badge' ensuite, où .host-tool--qr ouvre la carte du QR en calque
+     (.host-join.is-open) ; .host-pre, .host-bet, .host-player__chef ; data-themed et variables --t-* pour un jeu plat
+     qui déclare theme (section « Habillage du jeu », en fin de feuille).
+   Testé par : scripts/test-e2e.js (captures avec --shots, siège local sur un écran de 390 × 844). */
+
+.host-page { background: var(--bg); }
+.host { position: relative; min-height: 100vh; min-height: 100dvh; }
+.host-noscript { margin: 20vh auto; max-width: 40ch; padding: 0 var(--gutter); text-align: center; color: var(--muted); }
+
+/* ---------- Barre du haut, outils, bandeau de panne ---------- */
+
+.host-top {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+  display: flex; align-items: center; gap: 16px; padding: 14px var(--gutter);
+  transition: opacity 0.4s var(--ease);
+}
+/* NOTE 2026-11 (avant-partie) : hors manche, la barre a un fond plein. Transparente, elle laissait les cartes du salon
+   défiler sous le logo et sous la pastille du QR : textes l'un sur l'autre (relevé à 1536 × 730, salon défilé de
+   207 px). Le bouton QR et la pastille du code tiennent dans cette bande de 68 px : rien ne flotte plus sur les cartes. */
+.host:not([data-view='game']) .host-top { min-height: 68px; box-sizing: border-box; background: var(--bg); box-shadow: 0 1px 0 var(--line), 0 12px 24px -16px rgba(0, 0, 0, 0.8); }
+.host-top__logo { font: 400 clamp(12px, 1.6vh, 16px)/1 var(--font-pixel); color: var(--text); text-shadow: var(--glow-pink); text-transform: uppercase; }
+.host-top__logo:hover { text-decoration: none; }
+.host-top__event {
+  padding: 6px 12px; border: 1px solid rgba(57, 255, 20, 0.45); border-radius: 999px;
+  font: 700 clamp(11px, 1.4vh, 14px)/1.2 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--green);
+  max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.host-tools { display: flex; gap: 8px; margin-left: auto; }
+.host-tool {
+  min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: rgba(15, 15, 26, 0.82); backdrop-filter: blur(8px); color: var(--text);
+  font: 700 12px/1 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, color 0.2s;
+}
+.host-tool:hover { border-color: var(--cyan); box-shadow: var(--glow-cyan); }
+.host-tool[aria-pressed='true'] { color: var(--orange); border-color: rgba(255, 107, 53, 0.55); }
+/* v1.8 : bouton QR, premier des outils après l'accueil ; appuyé, le calque du QR est ouvert. Icône dessinée en dégradés
+   (trois repères et un point), sans image ni emoji. */
+.host-tool--qr { display: inline-flex; align-items: center; gap: 10px; border-color: color-mix(in srgb, var(--cyan) 60%, var(--line)); color: var(--cyan); }
+.host-tool--qr::before {
+  content: ''; flex: none; width: 18px; height: 18px;
+  background: linear-gradient(currentColor, currentColor) 0 0 / 7px 7px no-repeat, linear-gradient(currentColor, currentColor) 100% 0 / 7px 7px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 100% / 7px 7px no-repeat, linear-gradient(currentColor, currentColor) 100% 100% / 4px 4px no-repeat,
+    linear-gradient(currentColor, currentColor) 50% 50% / 3px 3px no-repeat;
+}
+.host-tool--qr[aria-pressed='true'] { color: var(--bg); background: var(--cyan); border-color: var(--cyan); }
+/* Sur le téléphone qui héberge (390 px), logo, « QR code », « Son » et « Plein écran » débordaient de la barre : le logo
+   cède sa place tant que le bouton QR est là, et les boutons se resserrent. */
+@media (max-width: 480px) {
+  .host:not([data-view='game']):has(.host-tool--qr:not(.hidden)) .host-top__logo { display: none; }
+  .host:not([data-view='game']) .host-tool { padding-left: 10px; padding-right: 10px; letter-spacing: 0.04em; }
+}
+
+/* Pendant la manche, le bandeau du SDK occupe le haut du jeu : les outils passent en bas et s'effacent au repos. */
+.host[data-view='game'] .host-top { top: auto; bottom: 0; height: var(--host-bar); padding-top: 0; padding-bottom: 0; box-sizing: border-box; justify-content: flex-end; pointer-events: none; }
+.host[data-view='game'] .host-top > * { pointer-events: auto; }
+.host[data-view='game'] .host-top__logo, .host[data-view='game'] .host-top__event { display: none; }
+/* PROTOCOL §10.3 : 3 s sans pointeur ni touche, boutons et curseur s'effacent ; effacés, ils ne prennent plus de clic,
+   et le premier geste (mouvement, appui, touche) les fait revenir. */
+.host[data-view='game'] .host-top { transition: opacity 0.4s var(--ease); }
+.host[data-view='game'][data-idle='yes'] .host-top { opacity: 0; }
+.host[data-view='game'][data-idle='yes'] .host-top > * { pointer-events: none; }
+.host[data-view='game'][data-idle='yes'], .host[data-view='game'][data-idle='yes'] * { cursor: none; }
+
+.host-banner {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 70;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 12px var(--gutter); background: #2a0d18; border-bottom: 2px solid var(--pink);
+  font: 700 clamp(13px, 1.7vh, 17px)/1.35 var(--font-ui); letter-spacing: 0.04em; text-align: center; color: #fff;
+  box-shadow: var(--glow-pink);
+}
+.host-banner::before {
+  content: ''; flex: none; width: 10px; height: 10px; background: var(--pink); box-shadow: var(--glow-pink);
+  animation: host-blink 1s steps(2, jump-none) infinite;
+}
+
+/* ---------- Vues ---------- */
+
+.host-view { display: none; }
+.host[data-view='loading'] .host-loading,
+.host[data-view='error'] .host-error { display: grid; }
+.host[data-view='lobby'] .host-lobby { display: grid; }
+
+.host-loading, .host-error { min-height: 100vh; min-height: 100dvh; place-items: center; align-content: center; gap: 28px; padding: 96px var(--gutter); text-align: center; }
+.host-loader { display: flex; gap: 14px; }
+.host-loader span { width: 22px; height: 22px; background: var(--pink); box-shadow: var(--glow-pink); animation: host-hop 0.9s var(--ease) infinite; }
+.host-loader span:nth-child(2) { background: var(--cyan); box-shadow: var(--glow-cyan); animation-delay: 0.15s; }
+.host-loader span:nth-child(3) { background: var(--green); box-shadow: var(--glow-green); animation-delay: 0.3s; }
+.host-loading__text { margin: 0; font: 700 clamp(14px, 2vh, 20px)/1.4 var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+
+.host-error__card { max-width: 640px; border-color: rgba(255, 45, 117, 0.45); box-shadow: 0 0 40px rgba(255, 45, 117, 0.15); padding: clamp(24px, 4vh, 44px); }
+.host-error__title { color: var(--pink); text-shadow: var(--glow-pink); }
+.host-error__text { color: var(--muted); font-size: clamp(16px, 2vh, 20px); margin: 0 auto 28px; max-width: 46ch; }
+.host-error__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+/* ---------- Toasts ---------- */
+
+.host-toasts {
+  position: fixed; left: 50%; bottom: clamp(16px, 4vh, 40px); z-index: 60; transform: translateX(-50%);
+  display: grid; justify-items: center; gap: 8px; width: min(92vw, 640px); pointer-events: none;
+}
+.host-toast {
+  padding: 12px 18px; border: 1px solid var(--line); border-left: 4px solid var(--cyan); border-radius: var(--radius-sm);
+  background: rgba(22, 22, 37, 0.95); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  font: 600 clamp(14px, 1.8vh, 18px)/1.35 var(--font-text); color: var(--text);
+  animation: host-toast-in 0.35s var(--ease) both;
+}
+.host-toast--ok { border-left-color: var(--green); }
+.host-toast--warn { border-left-color: var(--orange); }
+
+/* ---------- Salon ---------- */
+
+/* NOTE 2026-11 (avant-partie) : la barre a désormais un fond plein de 68 px ; le salon commence un peu dessous, et la
+   carte du QR s'y colle au défilement (avec 68 px tout juste, le bandeau de l'étape touchait la barre sur un écran bas). */
+.host-lobby {
+  grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.4fr); align-items: start;
+  gap: clamp(18px, 2.6vw, 44px); width: min(100%, 1680px); margin-inline: auto;
+  padding: calc(68px + clamp(14px, 2.6vh, 32px)) var(--gutter) clamp(24px, 4vh, 48px);
+}
+
+.host-join { position: sticky; top: calc(68px + clamp(14px, 2.6vh, 32px)); display: grid; justify-items: center; gap: 6px; text-align: center; border-color: rgba(0, 245, 255, 0.35); box-shadow: 0 0 50px rgba(0, 245, 255, 0.08); }
+.host-join .eyebrow { margin-bottom: 4px; font-size: clamp(12px, 1.5vh, 15px); }
+.host-join__how { margin: 0 0 10px; font: 600 clamp(16px, 2.2vh, 24px)/1.3 var(--font-text); }
+.host-qr {
+  display: grid; place-items: center; width: min(100%, 42vh); aspect-ratio: 1;
+  background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 4px var(--cyan), var(--glow-cyan);
+}
+.host-qr svg { display: block; width: 100%; height: 100%; }
+.host-qr:empty::after { content: 'Ouverture de la salle…'; font: 700 14px/1.4 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: #5a5a70; }
+.host-qr.is-off { background: var(--card-2); box-shadow: 0 0 0 2px var(--line); }
+.host-qr.is-off::after { content: 'QR code indisponible'; color: var(--muted); }
+.host-join__or { margin: 14px 0 0; font: 700 clamp(11px, 1.4vh, 14px)/1 var(--font-ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.host-join__address { margin: 6px 0 0; font: 700 clamp(18px, 2.8vh, 30px)/1.2 var(--font-ui); letter-spacing: 0.04em; color: var(--cyan); text-shadow: var(--glow-cyan); word-break: break-all; }
+.host-join__code {
+  margin-top: 6px; font: 400 clamp(38px, 8vh, 92px)/1.1 var(--font-pixel); letter-spacing: 0.14em; padding-left: 0.14em;
+  color: var(--green); text-shadow: 0 0 24px rgba(57, 255, 20, 0.6);
+}
+.host-join__note { margin: 12px 0 0; max-width: 38ch; font-size: 14px; color: var(--orange); }
+/* Attente du premier contact avec le relais : une information, pas une alerte. */
+.host-join__note--wait { color: var(--muted); }
+
+.host-main { display: grid; gap: clamp(14px, 2.2vh, 24px); min-width: 0; }
+.host-game .eyebrow { font-size: clamp(12px, 1.5vh, 15px); }
+.host-game__title { margin: 0 0 12px; font: 400 clamp(22px, 4.6vh, 50px)/1.25 var(--font-pixel); text-transform: uppercase; color: var(--text); text-shadow: var(--glow-pink); overflow-wrap: anywhere; }
+.host-game__tagline { margin: 0 0 14px; max-width: 60ch; font-size: clamp(16px, 2.3vh, 24px); color: var(--muted); }
+.host-game__facts { display: flex; flex-wrap: wrap; gap: 8px; }
+.host-game__facts .tag { font-size: clamp(11px, 1.4vh, 14px); padding: 6px 12px; }
+
+/* PROTOCOL §17.2 : choix du mode, sous le titre, avant les joueurs. Un bouton par mode : le nom en pixel, la ligne de
+   faits dessous. Le mode choisi porte l'accent rose et sa lueur, les autres restent sobres mais lisibles de loin. */
+.host-variants { margin-top: clamp(14px, 2.2vh, 24px); }
+.host-variants__title { margin: 0 0 10px; font: 700 clamp(12px, 1.5vh, 15px)/1.2 var(--font-ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.host-variants__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; }
+.host-variant {
+  position: relative; display: grid; align-content: start; gap: 6px; min-width: 0; margin: 0; padding: 12px 16px 13px 44px;
+  border: 2px solid var(--line); border-radius: var(--radius-sm); background: var(--card-2); color: var(--text);
+  font: inherit; text-align: left; cursor: pointer;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), background-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+/* Pastille ronde de bouton radio : vide, ou pleine et lumineuse pour le mode choisi. */
+.host-variant::before {
+  content: ''; position: absolute; top: 14px; left: 15px; width: 16px; height: 16px; box-sizing: border-box;
+  border: 2px solid var(--muted); border-radius: 50%; transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.host-variant:hover:not(:disabled) { border-color: color-mix(in srgb, var(--pink) 55%, var(--line)); transform: translateY(-2px); }
+.host-variant:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+.host-variant.is-on {
+  border-color: var(--pink); background-color: color-mix(in srgb, var(--pink) 12%, var(--card-2));
+  box-shadow: 0 0 0 1px var(--pink), 0 0 22px rgba(255, 45, 117, 0.35);
+}
+.host-variant.is-on::before { border-color: var(--pink); background: radial-gradient(circle, var(--pink) 0 42%, transparent 48%); box-shadow: 0 0 10px var(--pink); }
+.host-variant:disabled { cursor: default; opacity: 0.45; }
+.host-variant.is-on:disabled { opacity: 1; }
+.host-variant__label { font: 400 clamp(12px, 1.75vh, 18px)/1.35 var(--font-pixel); text-transform: uppercase; overflow-wrap: anywhere; }
+.host-variant.is-on .host-variant__label { color: var(--pink); text-shadow: var(--glow-pink); }
+.host-variant__facts { font: 700 clamp(10px, 1.3vh, 13px)/1.4 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cyan); }
+.host-variant__more { font-size: clamp(12px, 1.45vh, 15px); line-height: 1.35; color: var(--muted); }
+
+.host-box__title { margin: 0; font: 700 clamp(13px, 1.7vh, 17px)/1.2 var(--font-ui); letter-spacing: 0.14em; text-transform: uppercase; color: var(--text); }
+.host-roster__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.host-roster__count { font: 400 clamp(12px, 1.6vh, 16px)/1 var(--font-pixel); color: var(--cyan); }
+
+/* Quatre cartes par ligne sur une TV 1080p : huit joueurs tiennent en deux lignes et « Démarrer » reste visible. */
+.host-players { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.host-player, .host-team {
+  --player: var(--muted);
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 14px; align-items: center;
+  min-height: clamp(60px, 7.4vh, 80px); padding: 10px 14px; border: 2px solid var(--player); border-radius: var(--radius-sm);
+  background: var(--card-2); background: color-mix(in srgb, var(--player) 9%, var(--card-2));
+  box-shadow: 0 0 16px color-mix(in srgb, var(--player) 25%, transparent);
+}
+.host-avatar { width: clamp(36px, 5vh, 52px); height: auto; aspect-ratio: 1; grid-row: span 2; filter: drop-shadow(0 0 6px var(--player)); }
+/* Photo du profil (PROTOCOL §10.6) : 128 × 128 agrandie en pixels nets, dans un cadre à la couleur du joueur. */
+.host-avatar--photo {
+  box-sizing: border-box; object-fit: cover; image-rendering: pixelated; background: var(--bg);
+  border: 3px solid var(--player); border-radius: 4px; filter: none; box-shadow: 0 0 8px var(--player);
+}
+/* Un nom fait jusqu'à 12 caractères (PROTOCOL §4) : il passe sur deux lignes plutôt que d'être coupé. */
+.host-player__name { font: 400 clamp(11px, 1.55vh, 16px)/1.35 var(--font-pixel); color: var(--player); overflow-wrap: anywhere; }
+.host-player__kind, .host-team__count { font: 700 clamp(10px, 1.3vh, 13px)/1.4 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+/* PROTOCOL §17.4 : niveau du robot, pastille qu'un appui fait tourner de 1 à 5 ; cinq crans jaunes, lisibles de loin. */
+.host-player--bot .host-avatar { grid-row: span 3; }
+.host-player__level {
+  grid-column: 2; justify-self: start; display: inline-flex; align-items: center; gap: 8px; margin: 6px 0 0; padding: 5px 10px;
+  border: 1px solid color-mix(in srgb, var(--yellow) 55%, var(--line)); border-radius: 999px;
+  background: color-mix(in srgb, var(--yellow) 8%, var(--card)); color: var(--yellow);
+  font: 700 clamp(10px, 1.25vh, 12px)/1 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.host-player__level:hover:not(:disabled) { border-color: var(--yellow); box-shadow: 0 0 12px rgba(255, 215, 0, 0.35); }
+.host-player__level:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.host-player__level:disabled { cursor: default; opacity: 0.7; }
+.host-player__pips { display: inline-flex; gap: 3px; }
+.host-player__pips i { width: 6px; height: 10px; border-radius: 1px; background: color-mix(in srgb, var(--yellow) 22%, transparent); }
+.host-player__pips i.is-on { background: var(--yellow); box-shadow: 0 0 6px rgba(255, 215, 0, 0.6); }
+@media (prefers-reduced-motion: reduce) {
+  .host-variant, .host-variant::before, .host-player__level { transition: none; }
+  .host-variant:hover:not(:disabled) { transform: none; }
+}
+.host-team__recent { grid-column: 1 / -1; margin-top: 8px; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.host-player__remove {
+  position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--card); color: var(--muted); font: 700 18px/1 var(--font-text); cursor: pointer; opacity: 0; transition: opacity 0.2s, color 0.2s;
+}
+.host-player:hover .host-player__remove, .host-player__remove:focus-visible { opacity: 1; }
+.host-player__remove:hover { color: var(--pink); border-color: var(--pink); }
+.host-player.is-off { opacity: 0.55; border-style: dashed; }
+.host-player.is-new { animation: host-pop 0.55s var(--ease) both; }
+.host-player.is-pulse { animation: host-pulse 0.3s ease-out; }
+.host-player--empty { --player: rgba(255, 255, 255, 0.14); border-style: dashed; background: transparent; box-shadow: none; grid-template-columns: 1fr; place-items: center; }
+.host-player__wait { font: 700 clamp(11px, 1.4vh, 14px)/1 var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: #5f5f78; animation: host-wait 2.4s ease-in-out infinite; }
+
+.host-roster__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+/* §17.9 : départs égaux et robots d'appoint, sous la liste ; lisible de loin, sans voler la place des joueurs. */
+.host-fair { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 14px; }
+.host-fair__text { font: 600 clamp(14px, 1.9vh, 19px)/1.4 var(--font-text); color: var(--cyan); }
+
+.host-start-row { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.host-start { min-width: min(100%, 300px); min-height: clamp(60px, 8vh, 80px); font-size: clamp(16px, 2.2vh, 22px); }
+.host-start:not([disabled]) { animation: host-glow 1.8s ease-in-out infinite; }
+.host-start__hint { margin: 0; font: 600 clamp(14px, 1.9vh, 19px)/1.4 var(--font-text); color: var(--muted); }
+.host-change { min-height: clamp(60px, 8vh, 80px); }
+
+/* ---------- Soirée : grille du catalogue, joueurs en attente (PROTOCOL §12.3) ---------- */
+
+/* Même section que le salon : QR et joueurs restent en place, seul le volet de droite change. */
+.host[data-view='party'] .host-lobby { display: grid; }
+.host[data-view='party'] .host-game,
+.host[data-view='party'] .host-howto,
+.host[data-view='party'] .host-auto,
+.host[data-view='party'] .host-options-box,
+.host[data-view='party'] .host-start-row { display: none; }
+.host:not([data-view='party']) .host-party-head,
+.host:not([data-view='party']) .host-pick { display: none; }
+
+.host-party-head .eyebrow { font-size: clamp(12px, 1.5vh, 15px); }
+.host-pick { display: grid; gap: 14px; }
+.host-pick .host-roster__head { margin-bottom: 0; }
+.host-grid__note { margin: 0; font-size: clamp(14px, 1.8vh, 17px); color: var(--muted); }
+/* Quatre jeux par ligne sur une TV 1080p, un seul sur un téléphone de 390 px. */
+.host-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.host-grid__item { display: flex; min-width: 0; }
+.host-tile {
+  display: grid; grid-template-rows: auto auto 1fr auto; gap: 6px; width: 100%; min-width: 0; padding: 0 0 12px; overflow: hidden;
+  border: 2px solid var(--line); border-radius: var(--radius-sm); background: var(--card-2); color: var(--text);
+  font: inherit; text-align: left; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s var(--ease);
+}
+.host-tile:hover:not([disabled]), .host-tile:focus-visible { border-color: var(--cyan); box-shadow: var(--glow-cyan); transform: translateY(-2px); }
+.host-tile[disabled] { cursor: progress; opacity: 0.5; }
+.host-tile.is-loading { opacity: 1; border-color: var(--yellow); animation: host-wait 1.2s ease-in-out infinite; }
+.host-tile.is-current { border-color: var(--green); }
+.host-tile__shot { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; image-rendering: pixelated; background: #000; }
+.host-tile__shot--none { display: grid; place-items: center; font: 400 clamp(26px, 5vh, 46px)/1 var(--font-pixel); color: var(--pink); text-shadow: var(--glow-pink); }
+.host-tile__title, .host-tile__tagline, .host-tile__facts { min-width: 0; padding: 0 12px; overflow-wrap: anywhere; }
+.host-tile__title { font: 400 clamp(11px, 1.5vh, 15px)/1.4 var(--font-pixel); text-transform: uppercase; }
+.host-tile__tagline { font-size: clamp(13px, 1.6vh, 15px); line-height: 1.35; color: var(--muted); }
+.host-tile__facts { font: 700 clamp(10px, 1.2vh, 12px)/1.3 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cyan); }
+
+/* Un téléphone en attente garde pseudo, couleur et photo ; seule la mention dit qu'il joue la prochaine manche. */
+.host-player.is-wait { border-style: dashed; background: transparent; box-shadow: none; }
+.host-player.is-wait .host-avatar { grid-row: span 3; }
+.host-player__next { grid-column: 2; font: 700 clamp(10px, 1.2vh, 12px)/1.3 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--yellow); }
+
+/* ---------- Entre deux jeux : fiche, prêts, départ automatique (PROTOCOL §15.4) ---------- */
+
+/* NOTE 2026-11 : sur un téléviseur, la manette et ses astuces côte à côte : la carte ne prend plus que la hauteur du
+   dessin (elle en faisait 490 à 570 px et poussait les joueurs sous le bord de l'écran). */
+.host-howto { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(10px, 1.6vh, 16px); align-items: center; }
+.host-howto > .host-box__title, .host-howto__aim { grid-column: 1 / -1; }
+.host-howto__notes { display: grid; gap: 10px; min-width: 0; }
+.host-howto__notes:empty { display: none; }
+@media (min-width: 1100px) {
+  .host-howto:has(.host-howto__pad:not(.hidden)) {
+    grid-template-columns: minmax(0, 380px) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: clamp(18px, 2vw, 32px);
+    grid-template-areas: 'title title' 'pad aim' 'pad notes';
+  }
+  .host-howto:has(.host-howto__pad:not(.hidden)) > .host-box__title { grid-area: title; }
+  .host-howto:has(.host-howto__pad:not(.hidden)) > .host-howto__aim { grid-area: aim; align-self: end; }
+  .host-howto:has(.host-howto__pad:not(.hidden)) > .host-howto__pad { grid-area: pad; }
+  .host-howto:has(.host-howto__pad:not(.hidden)) > .host-howto__notes { grid-area: notes; align-self: start; }
+}
+/* Les boutons du salon (« + Robot », « Terminer la soirée ») sur la ligne du titre : une rangée de gagnée. */
+@media (min-width: 641px) {
+  .host-roster { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: center; }
+  .host-roster > .host-roster__head { grid-area: 1 / 1; margin-bottom: 0; }
+  .host-roster > .host-roster__actions { grid-area: 1 / 2; margin-top: 0; }
+  .host-roster > .host-players, .host-roster > .host-confirm { grid-column: 1 / -1; }
+  .host-roster > .host-players { margin-top: 14px; }
+}
+.host-howto__aim { margin: 0; font-size: clamp(16px, 2.3vh, 24px); color: var(--text); }
+.host-howto__aim strong { color: var(--cyan); }
+/* Deux classes : pad-deck (controller.css, chargée après cette feuille) fixerait sinon sa propre taille. Inerte : un
+   clic de l'écran n'y allume rien, et la couleur des commandes est celle du site, pas celle d'un joueur. Toujours en
+   paysage (2 sur 1), plafonné : empilées en portrait, les zones écrasaient la croix et le « A » sortait de sa tuile.
+   Conteneur de taille : la lettre d'un bouton se règle sur la hauteur du dessin, pas sur celle de l'écran. */
+.host-howto .host-howto__pad { --me: var(--cyan); width: min(100%, 380px); height: auto; aspect-ratio: 2 / 1; max-height: 190px; flex: none; pointer-events: none; container-type: size; }
+.host-howto .host-howto__pad[data-split='1'] { grid-template-columns: 1.15fr 1fr; grid-template-rows: 1fr; }
+.host-howto .host-howto__pad .pad-key { font-size: clamp(16px, 26cqh, 52px); }
+/* Légendes (pad.js, opts.labels) placées ici pour l'écran hôte, quoi que fasse controller.css : en bas de chaque zone,
+   sous la lettre d'un bouton ; le nom « Joystick » remonte en haut et la croix rétrécit pour leur laisser la place. */
+.host-howto .host-howto__pad .pad-legend {
+  position: absolute; left: 6px; right: 6px; bottom: 8px; z-index: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 700 clamp(12px, 1.6vh, 16px)/1.2 var(--font-ui); letter-spacing: 0.04em; text-transform: none; text-shadow: none; text-align: center;
+  color: var(--text); pointer-events: none;
+  /* NOTE 2026-11 : controller.css centre la légende de direction par translateX(-50%) ; posée ici entre left et
+     right, elle partait de la moitié de sa largeur à gauche et la zone la rognait (« a colonne »). */
+  transform: none; max-width: none;
+}
+.host-howto .host-howto__pad .pad-key { position: relative; padding-bottom: clamp(14px, 2vh, 22px); }
+.host-howto .host-howto__pad .pad-key .pad-legend { color: var(--key); }
+.host-howto .host-howto__pad .pad-zone__cap { top: 8px; bottom: auto; }
+.host-howto .host-howto__pad .pad-cross { width: min(72cqw, 72cqh); }
+.host-howto__keys, .host-howto__tips { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; padding: 0; list-style: none; }
+.host-howto__keys:empty, .host-howto__tips:empty { display: none; }
+.host-howto__keys li { font: 700 clamp(12px, 1.6vh, 16px)/1.3 var(--font-ui); letter-spacing: 0.06em; color: var(--text); }
+.host-howto__tips { display: grid; gap: 6px; }
+.host-howto__tips li { position: relative; padding-left: 18px; font-size: clamp(14px, 1.9vh, 19px); color: var(--muted); }
+.host-howto__tips li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 8px; height: 8px; background: var(--pink); box-shadow: var(--glow-pink); }
+
+.host-player__ready { grid-column: 2; font: 700 clamp(10px, 1.2vh, 12px)/1.3 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); opacity: 0.75; }
+.host-player__ready.is-ready { color: var(--green); opacity: 1; text-shadow: 0 0 10px rgba(57, 255, 20, 0.5); }
+.host-player__ready.is-ready::before { content: '✓ '; }
+.host-player:has(.host-player__ready) .host-avatar { grid-row: span 3; }
+
+/* §14.6 : état du lien de chaque téléphone, sous « Téléphone » : vert quand le canal direct est ouvert, atténué pendant
+   la tentative. Le texte passe à la ligne plutôt que de déborder d'une carte étroite (écran de 390 px). Lien éteint pour
+   la salle, ou téléphone déconnecté : pastille vide et cachée (décision du 2026-11-29). */
+.host-player__link {
+  grid-column: 2; min-width: 0; overflow-wrap: anywhere;
+  font: 700 clamp(10px, 1.2vh, 12px)/1.3 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+.host-player__link:empty, .host-player__link[hidden] { display: none; }
+.host-player__link::before { content: '● '; color: var(--orange); }
+.host-player__link[data-net='direct'] { color: var(--green); text-shadow: 0 0 10px rgba(57, 255, 20, 0.45); }
+.host-player__link[data-net='direct']::before { color: var(--green); }
+.host-player__link[data-net='trying'] { opacity: 0.75; }
+.host-player__link[data-net='trying']::before { content: '○ '; color: var(--cyan); }
+/* Un rang de plus pour l'avatar : nom, type, lien, puis « Prêt » ou l'attente du tour (un rang vide a une hauteur nulle). */
+.host-player:has(.host-player__link:not(:empty)) .host-avatar { grid-row: span 4; }
+
+/* Alerte du salon (§14.6) : une phrase lisible de loin, en orange comme les autres avertissements (host-join__note). */
+.host-roster__net {
+  margin: 14px 0 0; padding: 10px 14px; border-left: 4px solid var(--orange); border-radius: var(--radius-sm);
+  background: var(--card-2); background: color-mix(in srgb, var(--orange) 9%, var(--card-2));
+  font: 600 clamp(14px, 1.9vh, 20px)/1.4 var(--font-text); color: var(--text); overflow-wrap: anywhere;
+}
+.host-roster > .host-roster__net { grid-column: 1 / -1; }
+
+/* Conseil « même Wi-Fi » sous la consigne du QR : secondaire, il ne doit pas pousser le QR sous le bord d'une télé. */
+.host-join__net { margin: -4px 0 10px; max-width: 36ch; font: 500 clamp(13px, 1.65vh, 18px)/1.4 var(--font-text); color: var(--muted); }
+
+/* Relevé ?net=1 (§14.6) : outil de mesure, en bas à droite, au-dessus de la manche, sans jamais prendre un clic. */
+.host-net {
+  position: fixed; right: 8px; bottom: 8px; z-index: 65; box-sizing: border-box; max-width: min(calc(100vw - 16px), 560px);
+  max-height: 45vh; overflow: hidden; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: rgba(10, 10, 18, 0.9); font: 500 clamp(11px, 1.4vh, 14px)/1.45 ui-monospace, Consolas, monospace;
+  color: var(--muted); pointer-events: none;
+}
+.host-net p, .host-net ul { margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
+.host-net p:first-child { color: var(--cyan); }
+.host-net li { color: var(--text); }
+
+.host-auto {
+  position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 14px 18px 20px; overflow: hidden;
+  border: 2px solid var(--green); border-radius: var(--radius-sm); background: rgba(57, 255, 20, 0.08); box-shadow: var(--glow-green);
+}
+.host-auto__title { font: 400 clamp(13px, 2vh, 20px)/1.3 var(--font-pixel); text-transform: uppercase; color: var(--green); }
+.host-auto__count { font: 700 clamp(14px, 1.9vh, 19px)/1.3 var(--font-ui); letter-spacing: 0.06em; color: var(--text); }
+.host-auto__wait { margin-left: auto; }
+.host-auto__bar { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(57, 255, 20, 0.15); }
+.host-auto__bar i { display: block; width: 100%; height: 100%; background: var(--green); transform-origin: left; }
+.host-auto.is-on .host-auto__bar i { animation: host-auto 3s linear both; }
+.host-auto-opt { display: inline-flex; align-items: center; gap: 10px; font: 600 clamp(13px, 1.7vh, 16px)/1.3 var(--font-text); color: var(--muted); cursor: pointer; }
+.host-auto-opt__box { width: 20px; height: 20px; margin: 0; accent-color: var(--green); cursor: pointer; }
+
+/* ---------- Avant-partie en étapes : accueil, mode, réglages, mises (PROTOCOL §18, v1.8) ---------- */
+
+/* Une étape à la fois, lue du fond de la pièce : le nom de l'étape en grand, puis qui décide (le chef, couronné). Le
+   bandeau vient en tête du volet de droite ; shell.js (renderPre) ne montre que les blocs que l'étape demande. */
+.host-pre {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding: clamp(12px, 1.8vh, 18px) clamp(16px, 1.6vw, 24px);
+  border: 2px solid var(--line); border-left: 6px solid var(--pink); border-radius: var(--radius-sm); background: var(--card);
+}
+.host-pre__step { min-width: 0; font: 400 clamp(16px, 3.2vh, 34px)/1.3 var(--font-pixel); text-transform: uppercase; color: var(--text); text-shadow: var(--glow-pink); overflow-wrap: anywhere; }
+.host-pre__chef { display: inline-flex; align-items: center; gap: 12px; min-width: 0; font: 600 clamp(15px, 2.2vh, 23px)/1.35 var(--font-text); color: var(--muted); overflow-wrap: anywhere; }
+.host-pre__chef:empty { display: none; }
+/* La couronne du chef, dessinée plutôt que le caractère ♛ que pose shell.js (gardé pour les lecteurs d'écran) : sa
+   forme changeait d'une police de TV à l'autre. Cinq pointes, à l'or des mises ; sur la carte du joueur, elle coiffe
+   l'avatar, hors de la grille de la carte (une rangée de plus décalait « Téléphone » et l'état du lien). La lueur est
+   posée sur le parent : un filtre sur l'élément découpé serait découpé avec lui. */
+.host-pre__chef::before, .host-player__chef::before {
+  content: ''; flex: none; display: block; width: 1.25em; height: 0.9em; background: var(--yellow);
+  clip-path: polygon(0 100%, 0 22%, 24% 52%, 50% 0, 76% 52%, 100% 22%, 100% 100%);
+}
+.host-player__chef {
+  position: absolute; top: -13px; left: 12px; z-index: 1; width: clamp(24px, 3.4vh, 34px); height: clamp(17px, 2.4vh, 24px);
+  overflow: hidden; font-size: 0; color: transparent; filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.6));
+}
+.host-player__chef::before { width: 100%; height: 100%; }
+.host-player:has(.host-player__chef) { border-width: 3px; }
+
+/* Retour et Suivant : la taille de « Démarrer », pour l'écran qui garde les commandes du chef. */
+.host-next, .host-back { min-height: clamp(60px, 8vh, 80px); font-size: clamp(16px, 2.2vh, 22px); }
+.host-next { min-width: min(100%, 300px); }
+.host-next:not([disabled]) { animation: host-glow 1.8s ease-in-out infinite; }
+
+/* Mises (SPEC §22) : la mise commune en très grand, les six crans du chef dessous, le plafond, la cagnotte, puis qui
+   suit et qui passe. L'or garde la teinte jaune des records ; « Je passe » reste lisible mais s'efface. */
+.host-bet { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: clamp(10px, 1.6vh, 16px); }
+.host-bet__amount {
+  font: 400 clamp(34px, 8vh, 90px)/1 var(--font-pixel); font-variant-numeric: tabular-nums; color: var(--yellow);
+  text-shadow: 0 0 24px rgba(255, 215, 0, 0.45); overflow-wrap: anywhere;
+}
+.host-bet__steps, .host-bet__pots { display: flex; flex-wrap: wrap; gap: 8px; }
+.host-bet__step { min-width: clamp(64px, 6vw, 92px); min-height: clamp(44px, 5.6vh, 56px); font-size: clamp(14px, 1.8vh, 18px); font-variant-numeric: tabular-nums; }
+/* Les trois crans négatifs d'abord (shell.js : −100, −10, −1, +1, +10, +100) : les hausses en vert, les baisses sobres. */
+.host-bet__step:nth-child(n + 4) { border-color: color-mix(in srgb, var(--green) 55%, var(--line)); color: var(--green); }
+.host-bet__cap { margin: 0; max-width: 60ch; font: 600 clamp(14px, 1.9vh, 19px)/1.4 var(--font-text); color: var(--muted); }
+.host-bet__cap:empty { display: none; }
+.host-bet__pot { min-height: clamp(44px, 5.6vh, 56px); font-size: clamp(13px, 1.7vh, 16px); }
+.host-bet__pot[aria-checked='true'] { border-color: var(--pink); color: var(--text); background: color-mix(in srgb, var(--pink) 18%, transparent); box-shadow: var(--glow-pink); }
+.host-bet__step:focus-visible, .host-bet__pot:focus-visible, .host-next:focus-visible, .host-back:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+.host-bet__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 10px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.host-bet__list:empty { display: none; }
+/* Une place de la manche : pseudo à sa couleur, son or, puis sa réponse (Suit, Passe, Suivra s'il ne dit rien…).
+   is-out : il passe ou ne peut pas miser (invité, même compte) ; tirets et fond vide, comme un joueur en attente. */
+.host-bet__row {
+  --player: var(--muted);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 12px; min-width: 0;
+  padding: 10px 14px; border: 2px solid var(--player); border-radius: var(--radius-sm);
+  background: var(--card-2); background: color-mix(in srgb, var(--player) 9%, var(--card-2));
+}
+.host-bet__name { min-width: 0; font: 400 clamp(11px, 1.55vh, 16px)/1.35 var(--font-pixel); color: var(--player); overflow-wrap: anywhere; }
+.host-bet__gold { font: 700 clamp(15px, 2.1vh, 22px)/1.2 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--yellow); white-space: nowrap; }
+.host-bet__gold:empty { display: none; }
+.host-bet__said { grid-column: 1 / -1; font: 600 clamp(13px, 1.75vh, 18px)/1.35 var(--font-text); color: var(--text); overflow-wrap: anywhere; }
+.host-bet__row.is-out { border-style: dashed; background: transparent; }
+.host-bet__row.is-out .host-bet__said { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .host-next:not([disabled]) { animation: none; } }
+
+/* Ce que l'étape demande se lit de loin : à l'accueil le QR grandit (il est seul avec les arrivées) ; au choix du
+   mode, les boutons des modes ; aux réglages, leurs libellés. data-step est vide hors avant-partie (aperçu, grille). */
+.host[data-step='accueil'] .host-qr { width: min(100%, 50vh); }
+.host[data-step='mode'] .host-variants__list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+.host[data-step='mode'] .host-variant { padding: 18px 20px 18px 52px; }
+.host[data-step='mode'] .host-variant::before { top: 21px; left: 19px; width: 20px; height: 20px; }
+.host[data-step='mode'] .host-variant__label { font-size: clamp(14px, 2.4vh, 26px); }
+.host[data-step='mode'] .host-variant__facts { font-size: clamp(11px, 1.6vh, 16px); }
+.host[data-step='mode'] .host-variant__more { font-size: clamp(13px, 1.8vh, 19px); }
+.host[data-step='reglages'] .host-option__label { font-size: clamp(12px, 1.6vh, 16px); }
+.host[data-step='reglages'] .host-option__value { font-size: clamp(18px, 2.4vh, 26px); }
+/* Le téléphone qui héberge (390 px) : la police pixel compte un em par caractère ; à la taille d'une TV, « Étape 4 sur 5
+   · Mises » et « 1250 or » sortaient de l'écran. */
+@media (max-width: 600px) {
+  .host-pre__step { font-size: clamp(13px, 4.2vw, 18px); }
+  .host-bet__amount { font-size: clamp(28px, 10vw, 56px); }
+}
+
+/* ---------- Réglages ---------- */
+
+/* Réglages repliés : une ligne avec un triangle, ouverte d'un clic. */
+.host-options-box { padding-block: 14px; }
+.host-options-box__summary { display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; }
+.host-options-box__summary::-webkit-details-marker { display: none; }
+.host-options-box__summary::before { content: ''; flex: none; width: 0; height: 0; border-block: 6px solid transparent; border-left: 9px solid var(--cyan); transition: transform 0.2s var(--ease); }
+.host-options-box[open] > .host-options-box__summary::before { transform: rotate(90deg); }
+.host-options-box__summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+.host-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px 22px; margin-top: 16px; }
+.host-option { display: grid; gap: 8px; align-content: start; }
+/* NOTE 2026-11 (v1.7, seize options) : sur le téléphone qui héberge, seize réglages en une colonne faisaient plus de
+   2 000 px ; une bascule tient sur la ligne de son libellé, qui reste lisible et garde sa largeur. */
+.host-option--toggle { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; }
+.host-option__label { font: 700 12px/1.2 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.host-option__range { display: flex; align-items: center; gap: 14px; }
+.host-range { flex: 1; min-width: 0; height: 32px; accent-color: var(--pink); cursor: pointer; }
+.host-option__value { min-width: 2.5ch; font: 400 18px/1 var(--font-pixel); color: var(--cyan); text-align: right; }
+.host-switch {
+  appearance: none; position: relative; width: 58px; height: 32px; margin: 0; border: 2px solid var(--line); border-radius: 999px;
+  background: var(--card-2); cursor: pointer; transition: background 0.2s, border-color 0.2s;
+}
+.host-switch::after { content: ''; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--muted); transition: transform 0.2s var(--ease), background 0.2s; }
+.host-switch:checked { background: rgba(57, 255, 20, 0.18); border-color: var(--green); }
+.host-switch:checked::after { transform: translateX(26px); background: var(--green); box-shadow: var(--glow-green); }
+.host-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.host-swatch { cursor: pointer; }
+.host-swatch__dot { display: block; width: 30px; height: 30px; border: 2px solid rgba(255, 255, 255, 0.25); border-radius: 6px; background: var(--swatch); transition: transform 0.15s var(--ease); }
+.host-swatch input:checked + .host-swatch__dot { border-color: #fff; transform: scale(1.12); box-shadow: 0 0 0 2px var(--bg), 0 0 14px var(--swatch); }
+.host-swatch input:focus-visible + .host-swatch__dot, .host-choice input:focus-visible + span { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.host-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.host-choice span {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--card-2); font: 700 13px/1 var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); cursor: pointer;
+}
+.host-choice input:checked + span { border-color: var(--pink); color: #fff; background: rgba(255, 45, 117, 0.18); box-shadow: var(--glow-pink); }
+.host-option--frozen { padding: 12px 14px; border: 1px dashed var(--line); border-radius: var(--radius-sm); }
+.host-option__fixed { display: inline-flex; align-items: center; gap: 10px; font: 700 16px/1.3 var(--font-ui); color: var(--text); overflow-wrap: anywhere; }
+.host-option__fixed[style]::before { content: ''; width: 18px; height: 18px; border-radius: 4px; background: var(--swatch); }
+
+/* ---------- Scène de jeu ---------- */
+
+/* Masquée sans display:none : l'iframe garde sa taille réelle et le noyau dessine net dès le compte à rebours.
+   NOTE 2026-11 : la barre d'outils et la pastille « Manette » vivent dans une bande de --host-bar sous le jeu, jamais
+   par-dessus (à 1440 px, elles cachaient le bas du jeu et le code pour rejoindre) : le cadre 16:9 prend la plus grande
+   taille qui laisse cette bande libre. Trois réserves, posées sur .host parce que --host-game s'y calcule :
+   --host-bar (bande des outils), --host-side (de chaque côté du jeu : commandes du téléphone couché) et --host-under
+   (sous le jeu, écran étroit : pastille, écran privé, commandes). Elles sont nulles quand rien ne les occupe. */
+.host {
+  --host-bar: 56px; --host-h: 100vh; --host-side: 0px; --host-mini-h: 0px; --host-private-h: 0px; --host-pad-h: 0px;
+  --host-under: calc(var(--host-mini-h) + var(--host-private-h) + var(--host-pad-h));
+  --host-game: max(96px, min(100vw - 2 * var(--host-side), (var(--host-h) - var(--host-bar) - var(--host-under)) * 16 / 9));
+}
+@supports (height: 100dvh) { .host { --host-h: 100dvh; } }
+.host-stage {
+  position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding-bottom: var(--host-bar); box-sizing: border-box; background: #000; visibility: hidden; opacity: 0; transition: opacity 0.35s var(--ease);
+}
+.host[data-view='game'] .host-stage { visibility: visible; opacity: 1; }
+.host-screen { position: relative; flex: none; width: var(--host-game); aspect-ratio: 16 / 9; background: var(--bg); }
+.host-frame { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; pointer-events: none; }
+/* v1.7 : signe du tour, juste sous le bandeau du jeu, à droite, du côté des joueurs. --ts-k (taille d'un pixel du jeu),
+   --ts-top et --ts-right viennent de placeTurnSign (shell.js), qui refait le cadrage du noyau : le signe reste sur
+   l'image et se lit du fond de la pièce. Flèche : sens du tour d'une manche en ordre tiré, grossie 3 s au tirage
+   (is-fresh) ; deux barres : chrono figé par le jeu. */
+.host-turnsign {
+  --tsu: var(--ts-k, 3px);
+  position: absolute; top: calc(var(--ts-top, 8%) + var(--tsu) * 3); right: calc(var(--ts-right, 0px) + var(--tsu) * 3); z-index: 4;
+  display: flex; align-items: center; gap: calc(var(--tsu) * 3); padding: var(--tsu) calc(var(--tsu) * 4);
+  border: 2px solid rgba(255, 255, 255, 0.5); border-radius: 999px; background: rgba(10, 10, 18, 0.72); color: #fff;
+  pointer-events: none; transform-origin: top right; transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+.host-turnsign__arrow { font: 900 calc(var(--tsu) * 13)/1 system-ui, sans-serif; color: var(--cyan); text-shadow: 0 0 12px var(--cyan); }
+.host-turnsign__arrow:empty { display: none; }
+.host-turnsign__hold { box-sizing: content-box; width: calc(var(--tsu) * 3); height: calc(var(--tsu) * 9); border-left: calc(var(--tsu) * 2.5) solid var(--yellow); border-right: calc(var(--tsu) * 2.5) solid var(--yellow); }
+.host-turnsign:has(.host-turnsign__hold:not(.hidden)) { border-color: var(--yellow); }
+.host-turnsign.is-fresh { transform: scale(1.6); border-color: var(--cyan); box-shadow: 0 0 24px rgba(0, 245, 255, 0.55); }
+@media (prefers-reduced-motion: reduce) { .host-turnsign { transition: none; } }
+
+.host-countdown { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; pointer-events: none; }
+.host-countdown:not(:empty) { background: rgba(10, 10, 18, 0.35); }
+.host-countdown__n {
+  font: 400 clamp(90px, 28vh, 280px)/1 var(--font-pixel); color: #fff;
+  text-shadow: 0 0 24px var(--pink), 0 0 70px var(--pink); animation: host-count 1s var(--ease) both;
+}
+.host-countdown__n.is-go { font-size: clamp(36px, 11vh, 120px); color: var(--green); text-shadow: 0 0 24px var(--green), 0 0 70px rgba(57, 255, 20, 0.7); animation: host-go 0.7s var(--ease) both; }
+/* NOTE 2026-11 : sur le téléphone qui héberge, le compte à rebours vit dans le cadre du jeu (shell.js), au-dessus des
+   commandes : chiffres et « Partez ! » (8 caractères pixel, agrandis de 30 % en s'effaçant) se mesurent à la largeur
+   du jeu et n'en débordent jamais. */
+.host--solo .host-countdown { overflow: hidden; }
+.host--solo .host-countdown__n { font-size: calc(var(--host-game) * 0.3); }
+.host--solo .host-countdown__n.is-go { font-size: calc(var(--host-game) * 0.08); }
+
+.host-overlay { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; padding: var(--gutter); overflow: auto; background: rgba(10, 10, 18, 0.84); backdrop-filter: blur(6px); }
+.host-pause__box { display: grid; justify-items: center; gap: clamp(18px, 3vh, 30px); text-align: center; animation: host-fade-up 0.3s var(--ease) both; }
+.host-pause__box .title-xl { margin: 0; font-size: clamp(32px, 8vh, 80px); }
+.host-pause__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.host-pause__keys { margin: 0; color: var(--muted); font-size: clamp(14px, 1.8vh, 18px); }
+
+.host-crash__box { width: min(100%, 680px); text-align: center; border-color: rgba(255, 45, 117, 0.5); animation: host-fade-up 0.3s var(--ease) both; }
+.host-crash__text { color: var(--muted); font-size: clamp(15px, 2vh, 19px); }
+.host-crash__detail {
+  margin: 0 0 22px; padding: 12px 14px; max-height: 24vh; overflow: auto; text-align: left; white-space: pre-wrap; word-break: break-word;
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); font: 13px/1.5 ui-monospace, Consolas, monospace; color: #ff8fa3;
+}
+
+.host-tells { position: absolute; left: 16px; bottom: 16px; z-index: 6; display: grid; gap: 8px; pointer-events: none; }
+
+/* Saisie du siège local (PROTOCOL §13.2), en haut de la scène : le clavier du téléphone s'ouvre par le bas et
+   couvrirait un panneau posé sur les commandes. Couleur du joueur en --me, comme sur une manette. */
+.host-ask {
+  --me: var(--cyan);
+  position: absolute; top: calc(var(--host-bar) + 8px); left: 50%; z-index: 12; transform: translateX(-50%);
+  display: grid; gap: 10px; width: min(calc(100% - 24px), 560px); box-sizing: border-box; padding: 14px 16px;
+  border: 2px solid var(--me); border-radius: var(--radius-sm); background: rgba(15, 15, 26, 0.96);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--me) 35%, transparent);
+}
+.host-ask__text { margin: 0; font: 400 clamp(12px, 1.8vh, 16px)/1.4 var(--font-pixel); text-transform: uppercase; color: var(--me); overflow-wrap: anywhere; }
+.host-ask__row { display: flex; gap: 10px; }
+.host-ask__input { flex: 1 1 auto; min-width: 0; text-transform: uppercase; }
+.host-ask__send { flex: none; }
+.host-ask__count { justify-self: end; font: 700 12px/1 var(--font-ui); letter-spacing: 0.08em; color: var(--muted); }
+.host-ask__warn { margin: 0; font: 700 12px/1.35 var(--font-ui); letter-spacing: 0.04em; text-align: center; color: var(--muted); }
+.host-tell { padding: 9px 12px; border: 1px solid var(--line); border-radius: 6px; background: rgba(10, 10, 18, 0.88); font: 400 clamp(11px, 1.5vh, 15px)/1.4 var(--font-pixel); color: #fff; animation: host-toast-in 0.3s var(--ease) both; }
+
+.host-mini {
+  /* NOTE 2026-11 : dans la bande sous le jeu, à gauche (la barre d'outils est à droite) : en haut, elle masquait le score
+     du dernier joueur ; par-dessus le jeu, le coin de départ d'un joueur. Le QR code, sur demande, s'ouvre vers le haut. */
+  position: absolute; bottom: 8px; left: 10px; z-index: 8; display: grid; grid-template-columns: auto auto; align-items: center;
+  gap: 6px 10px; padding: 8px 12px; opacity: 0.82; max-height: calc(var(--host-bar) - 16px); box-sizing: border-box;
+  border: 1px solid rgba(0, 245, 255, 0.4); border-radius: var(--radius-sm); background: rgba(10, 10, 18, 0.86); color: var(--text); cursor: pointer;
+}
+.host-mini:has(.host-mini__qr:not(.hidden)) { max-height: none; }
+.host-mini__qr { grid-column: 1 / -1; grid-row: 1; }
+.host-mini:hover, .host-mini:focus-visible { opacity: 1; }
+/* En aperçu (Studio), la pastille reste discrète tant qu'on ne la survole pas ; elle ne couvre plus le jeu. */
+.host--preview .host-mini:not(:hover):not(:focus-visible) { opacity: 0.6; }
+.host-mini__label { font: 700 10px/1 var(--font-ui); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.host-mini__code { font: 400 14px/1 var(--font-pixel); letter-spacing: 0.1em; color: var(--green); }
+.host-mini__qr { width: 150px; background: #fff; border-radius: 8px; overflow: hidden; }
+.host-mini__qr svg { display: block; width: 100%; height: auto; }
+/* ---------- Siège local : le téléphone qui héberge (PROTOCOL §9.4) ---------- */
+
+/* NOTE 2026-11 : sur ce téléphone, les commandes tactiles occupent le bas ou les côtés de l'écran ; la barre d'outils
+   de la manche remonte donc dans une bande en haut, et rien ne se pose sur le jeu. Avant, à 390 px (aperçu du Studio
+   sur un téléphone), commandes, barre et pastille couvraient tout le jeu. Debout ou à l'étroit : le jeu sous la bande,
+   puis dans le flux la pastille « Manette », l'écran privé et les commandes, qui prennent la hauteur restante. */
+.host--solo[data-view='game'] .host-top { top: 0; bottom: auto; }
+.host--solo .host-stage { justify-content: flex-start; padding: var(--host-bar) 0 0; }
+.host--solo .host-mini { position: relative; inset: auto; order: 1; margin: 8px 0 0; }
+.host--solo.host--preview { --host-mini-h: 48px; }
+.host--solo:has(.host-local-screen:not(.hidden)) { --host-private-h: 102px; }
+.host--solo:has(.host-local-pad:not(.hidden)) { --host-pad-h: 170px; }
+.host-local-pad {
+  position: relative; order: 3; z-index: 7; align-self: stretch; box-sizing: border-box;
+  padding: 10px max(10px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+}
+/* Deux classes : la grille pad-deck de controller.css, chargée après cette feuille, fixerait sinon la hauteur minimale. */
+.host--solo .host-local-pad { flex: 1 1 0; min-height: var(--host-pad-h); }
+/* L'écran privé du siège local : visible de lui seul, puisque c'est son téléphone (SPEC §13).
+   NOTE 2026-11 : le cadre épouse l'image de 160 × 90, bordure en plus. Le noyau l'agrandit d'un facteur entier compté
+   en pixels physiques : avec 42vw bordure comprise, il manquait une fraction de pixel et l'image tombait à 80 × 45. */
+.host-local-screen {
+  position: relative; order: 2; z-index: 8; flex: none; align-self: flex-end; margin: 8px 10px 0; box-sizing: content-box; width: 160px;
+  aspect-ratio: 16 / 9; overflow: hidden; border: 2px solid var(--cyan); border-radius: 6px; background: #000; box-shadow: 0 0 18px rgba(0, 245, 255, 0.35);
+}
+.host-local-screen__canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+/* Le message du jeu au siège local : un seul à la fois, le dernier, comme sur une manette (pad-tell), posé dans un
+   coin libre de ses commandes sans prendre les doigts. NOTE 2026-11 : empilés sous les commandes (z-index), ils
+   restaient invisibles. Debout, le coin est le haut des commandes : un élément sans hauteur, juste avant elles. */
+.host--solo .host-tells { position: relative; inset: auto; order: 2; z-index: 9; display: block; align-self: stretch; height: 0; }
+.host--solo .host-tell { position: absolute; top: 8px; left: 16px; max-width: calc(100% - 32px); box-sizing: border-box; }
+.host--solo .host-tell:not(:last-child) { display: none; }
+/* NOTE 2026-11 : sous 600 px sans siège local (aperçu étroit du Studio), même règle : la bande d'outils passe au-dessus
+   du jeu et la pastille « Manette » vient dessous, dans le flux. */
+@media (max-width: 600px) {
+  .host[data-view='game'] .host-top { top: 0; bottom: auto; justify-content: center; padding-left: 8px; padding-right: 8px; }
+  .host[data-view='game'] .host-tools { gap: 6px; margin-left: 0; }
+  .host[data-view='game'] .host-tool { padding-left: 10px; padding-right: 10px; font-size: 10px; letter-spacing: 0.04em; }
+  .host-stage { justify-content: flex-start; padding: var(--host-bar) 0 0; }
+  .host-mini { position: relative; inset: auto; order: 1; margin: 8px 0 0; }
+  .host--preview { --host-mini-h: 48px; }
+}
+/* À l'étroit dans un cadre plus large que haut, direction et boutons tiennent sur une seule rangée (controller.css). */
+@media (orientation: landscape) and (max-width: 600px) {
+  .host--solo:has(.host-local-pad:not(.hidden)) { --host-pad-h: 96px; }
+}
+/* Couché : comme sur une console portable, la direction à gauche du jeu, les boutons à droite, l'écran privé au-dessus
+   d'eux. NOTE 2026-11 : avant, les commandes passaient par-dessus le jeu et en cachaient plus de la moitié. */
+@media (orientation: landscape) and (min-width: 601px) {
+  .host--solo { --host-col-l: calc(var(--host-side) - 10px - max(10px, env(safe-area-inset-left))); --host-col-r: calc(var(--host-side) - 10px - max(10px, env(safe-area-inset-right))); }
+  .host--solo.host--preview, .host--solo:has(.host-local-screen:not(.hidden)) { --host-mini-h: 0px; --host-private-h: 0px; }
+  .host--solo:has(.host-local-pad:not(.hidden)) { --host-pad-h: 0px; --host-side: clamp(150px, 21.5vw, 260px); }
+  .host--solo .host-stage { justify-content: center; }
+  .host--solo .host-mini { position: absolute; top: 8px; left: 10px; margin: 0; }
+  .host--solo .host-local-pad.pad-deck {
+    position: absolute; inset: var(--host-bar) 0 0; min-height: 0; column-gap: 0; padding-top: 8px;
+    grid-template-columns: var(--host-col-l) minmax(0, 1fr) var(--host-col-r); grid-template-rows: minmax(0, 1fr);
+  }
+  .host--solo .host-local-pad > .pad-zone--dir { grid-area: 1 / 1; }
+  .host--solo .host-local-pad > .pad-zone--keys { grid-area: 1 / 3; }
+  /* Avec un écran privé, la colonne s'élargit s'il le faut pour que son image de 160 px y tienne en entier. */
+  .host--solo:has(.host-local-pad:not(.hidden)):has(.host-local-screen:not(.hidden)) { --host-side: clamp(184px, 21.5vw, 260px); }
+  .host--solo .host-local-screen { position: absolute; top: calc(var(--host-bar) + 8px); right: max(10px, env(safe-area-inset-right)); margin: 0; width: calc(var(--host-col-r) - 4px); }
+  .host--solo:has(.host-local-screen:not(.hidden)) .host-local-pad[data-split='1'] > .pad-zone--keys { margin-top: calc((var(--host-col-r) - 4px) * 9 / 16 + 12px); }
+  /* Des boutons seuls laissent la colonne de gauche libre : l'écran privé y va, les boutons gardent toute leur hauteur. */
+  .host--solo:has(.host-local-pad[data-split='0'] > .pad-zone--keys) .host-local-screen { right: auto; left: max(10px, env(safe-area-inset-left)); width: calc(var(--host-col-l) - 4px); }
+  /* Gauche/droite seuls : une moitié d'écran par sens, dessinée de chaque côté du jeu ; rien n'est peint sur lui. */
+  .host--solo .host-local-pad[data-layout='lr'] > .pad-zone--dir { grid-column: 1 / -1; border: 0; border-radius: 0; background: none; }
+  .host--solo .host-local-pad[data-layout='lr'] .pad-lr { grid-template-columns: var(--host-col-l) minmax(0, 1fr) var(--host-col-r); }
+  .host--solo .host-local-pad[data-layout='lr'] .pad-lr__side { border: 1px solid var(--line); border-radius: var(--radius); }
+  .host--solo .host-local-pad[data-layout='lr'] .pad-lr__side:not(.is-on) { background: var(--card); }
+  .host--solo .host-local-pad[data-layout='lr'] .pad-lr__side + .pad-lr__side { grid-column: 3; }
+  /* Deux gros boutons seuls (PROTOCOL §16.3) : A à gauche du jeu, B à droite, un pouce par bouton, comme gauche/droite.
+     L'écran privé reste alors en haut à droite, au-dessus de B : la colonne de gauche est prise par A. */
+  .host--solo .host-local-pad[data-layout='ab'] > .pad-zone--keys { grid-column: 1 / -1; grid-template-columns: var(--host-col-l) minmax(0, 1fr) var(--host-col-r); column-gap: 0; }
+  .host--solo .host-local-pad[data-layout='ab'] .pad-key[data-key='b'] { grid-column: 3; }
+  .host--solo:has(.host-local-pad[data-layout='ab'] > .pad-zone--keys[data-row='1']) .host-local-screen { left: auto; right: max(10px, env(safe-area-inset-right)); width: calc(var(--host-col-r) - 4px); }
+  .host--solo:has(.host-local-screen:not(.hidden)) .host-local-pad[data-layout='ab'] .pad-key[data-key='b'] { margin-top: calc((var(--host-col-r) - 4px) * 9 / 16 + 12px); }
+  /* Couché, le coin libre est le bas de la colonne de gauche, sous la croix ou le joystick. */
+  .host--solo .host-tells { position: absolute; left: 16px; bottom: 16px; height: auto; width: calc(var(--host-side) - 32px); }
+  .host--solo .host-tell { position: static; max-width: none; }
+}
+
+/* ---------- Podium ---------- */
+
+.host-podium__box { position: relative; z-index: 1; display: grid; justify-items: center; width: min(100%, 1040px); text-align: center; }
+.host-podium__box .eyebrow { font-size: clamp(12px, 1.6vh, 16px); }
+.host-podium__title {
+  --player: var(--cyan);
+  margin: 0; font: 400 clamp(22px, 5.4vh, 58px)/1.3 var(--font-pixel); text-transform: uppercase; overflow-wrap: anywhere;
+  color: var(--player); text-shadow: 0 0 22px var(--player); animation: host-drop 0.7s var(--ease) both;
+}
+/* PROTOCOL §11.2 : fin de partie en coopération (le groupe gagne ou perd ensemble) et record en survie. */
+.host-podium__title--win { --player: var(--green); }
+.host-podium__title--lose { --player: var(--orange); }
+.host-podium__team, .host-podium__best { margin: clamp(6px, 1.2vh, 12px) 0 0; font: 600 clamp(13px, 2vh, 20px)/1.4 var(--font-ui); color: var(--text); }
+.host-podium__record {
+  margin: clamp(8px, 1.6vh, 16px) 0 0; padding: 6px 14px; border: 2px solid var(--yellow); border-radius: 6px;
+  font: 400 clamp(12px, 2.2vh, 22px)/1.3 var(--font-pixel); color: var(--yellow); text-shadow: 0 0 14px var(--yellow);
+  animation: host-drop 0.7s 0.3s var(--ease) both;
+}
+.host-podium__stage { display: flex; align-items: flex-end; justify-content: center; gap: clamp(10px, 2vw, 30px); width: 100%; margin: clamp(18px, 4vh, 44px) 0 clamp(12px, 2.4vh, 26px); }
+.host-podium__col { display: flex; flex-direction: column; align-items: center; gap: 8px; width: clamp(110px, 17vw, 230px); min-width: 0; animation: host-rise 0.9s var(--ease) both; }
+.host-podium__col--3 { animation-delay: 0.25s; }
+.host-podium__col--2 { animation-delay: 0.5s; }
+.host-podium__col--1 { animation-delay: 0.8s; }
+.host-podium__col .host-avatar { width: clamp(44px, 8vh, 84px); }
+.host-podium__col--1 .host-avatar { width: clamp(56px, 11vh, 110px); animation: host-bob 1.4s ease-in-out 1.7s infinite; }
+.host-podium__name { max-width: 100%; font: 400 clamp(11px, 2vh, 20px)/1.3 var(--font-pixel); color: var(--player); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.host-podium__score { font: 700 clamp(13px, 2vh, 20px)/1 var(--font-ui); letter-spacing: 0.06em; color: var(--text); }
+/* PROTOCOL §17.3 : en match, les manches gagnées font le classement ; elles passent avant les points, en jaune. */
+.host-podium__wins { font: 700 clamp(11px, 1.7vh, 17px)/1.1 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--yellow); }
+.host-podium__block {
+  display: grid; place-items: center; width: 100%; border: 2px solid var(--player); border-bottom: 0; border-radius: 10px 10px 0 0;
+  background: var(--card-2); background: color-mix(in srgb, var(--player) 20%, var(--card)); box-shadow: 0 0 30px color-mix(in srgb, var(--player) 35%, transparent);
+}
+.host-podium__col--1 .host-podium__block { height: clamp(90px, 25vh, 260px); }
+.host-podium__col--2 .host-podium__block { height: clamp(66px, 18vh, 190px); }
+.host-podium__col--3 .host-podium__block { height: clamp(48px, 13vh, 140px); }
+.host-podium__rank { font: 400 clamp(26px, 7vh, 72px)/1 var(--font-pixel); color: #fff; text-shadow: 0 0 18px var(--player); }
+.host-podium__col.is-out .host-avatar { opacity: 0.6; }
+.host-podium__rest { display: grid; gap: 6px; width: min(100%, 560px); margin: 0 0 clamp(14px, 3vh, 28px); padding: 0; list-style: none; }
+.host-podium__row {
+  display: grid; grid-template-columns: 3ch minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 8px 14px;
+  border-left: 4px solid var(--player); border-radius: 6px; background: var(--card-2); animation: host-fade-up 0.4s var(--ease) both;
+}
+.host-podium__row-rank, .host-podium__row-score { font: 400 clamp(11px, 1.6vh, 15px)/1 var(--font-pixel); color: var(--muted); }
+.host-podium__row-name { font: 400 clamp(11px, 1.6vh, 15px)/1.2 var(--font-pixel); color: var(--player); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.host-podium__row-score { color: var(--text); }
+.host-podium__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; animation: host-fade-up 0.4s var(--ease) 1.4s both; }
+.host-podium__hint { margin: 0; color: var(--muted); font: 700 14px/1.4 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; }
+/* Titre de fin (PROTOCOL §16.4) : sous le pseudo, plus petit, à la couleur du joueur ; le mot vient du jeu (a.award). */
+.host-podium__award {
+  max-width: 100%; padding: 3px 10px; border: 1px solid var(--player); border-radius: 999px;
+  font: 400 clamp(9px, 1.4vh, 14px)/1.3 var(--font-pixel); text-transform: uppercase; color: var(--player);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: host-fade-up 0.4s var(--ease) 1.1s both;
+}
+.host-podium__row-name .host-podium__award { display: inline-block; margin-left: 10px; padding: 2px 8px; vertical-align: middle; font-size: clamp(8px, 1.2vh, 12px); }
+
+/* ---------- Soirée : classement de la soirée (PROTOCOL §16.5) ---------- */
+/* Une rangée de pastilles plutôt qu'une liste : sous le podium, il reste peu de hauteur sur une TV. */
+.host-soiree { display: grid; justify-items: center; gap: 8px; width: min(100%, 1040px); margin: 0 0 clamp(12px, 2.6vh, 26px); animation: host-fade-up 0.4s var(--ease) 1.3s both; }
+.host-soiree__head { display: flex; align-items: baseline; gap: 12px; }
+/* Police de l'interface : la police pixel n'a pas de É majuscule (« SOIRéE » à l'écran). */
+.host-soiree__title { margin: 0; font: 700 clamp(13px, 2vh, 19px)/1.2 var(--font-ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--yellow); text-shadow: 0 0 12px rgba(255, 215, 0, 0.5); }
+.host-soiree__rounds { font: 700 clamp(11px, 1.5vh, 14px)/1 var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.host-soiree__list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.host-soiree__row { --player: var(--cyan); display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 6px 12px; border: 2px solid var(--player); border-radius: 999px; background: var(--card-2); }
+.host-soiree__row:first-child { box-shadow: 0 0 18px rgba(255, 255, 255, 0.12); box-shadow: 0 0 18px color-mix(in srgb, var(--player) 45%, transparent); }
+.host-soiree__rank { font: 400 clamp(10px, 1.5vh, 14px)/1 var(--font-pixel); color: var(--muted); }
+.host-soiree__name { min-width: 0; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 clamp(10px, 1.5vh, 14px)/1.2 var(--font-pixel); color: var(--player); }
+.host-soiree__points { font: 700 clamp(12px, 1.6vh, 15px)/1 var(--font-ui); letter-spacing: 0.04em; color: var(--text); white-space: nowrap; }
+.host-soiree__plus { font: 700 clamp(11px, 1.5vh, 14px)/1 var(--font-ui); color: var(--green); white-space: nowrap; }
+/* En tête de la grille du catalogue : calé à gauche comme le reste de la carte, sans animation d'arrivée. */
+.host-pick__soiree .host-soiree { justify-items: start; width: 100%; margin: 0; animation: none; }
+.host-pick__soiree .host-soiree__list { justify-content: flex-start; }
+
+.host-confetti { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.host-confetti i { position: absolute; top: -5vh; width: clamp(6px, 1vh, 12px); aspect-ratio: 1; animation: host-fall linear 0.4s both; }
+
+/* ---------- Animations ---------- */
+
+@keyframes host-blink { 50% { opacity: 0.2; } }
+@keyframes host-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-18px); } }
+@keyframes host-toast-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes host-pop { 0% { opacity: 0; transform: scale(0.6); } 60% { opacity: 1; transform: scale(1.06); } 100% { transform: none; } }
+@keyframes host-pulse { 0% { box-shadow: 0 0 0 0 var(--player); } 100% { box-shadow: 0 0 0 10px transparent; } }
+@keyframes host-wait { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+@keyframes host-glow { 0%, 100% { box-shadow: var(--glow-pink); } 50% { box-shadow: 0 0 36px rgba(255, 45, 117, 0.9); } }
+@keyframes host-count { 0% { opacity: 0; transform: scale(2.2); } 22% { opacity: 1; transform: scale(1); } 78% { opacity: 1; transform: scale(0.96); } 100% { opacity: 0; transform: scale(0.7); } }
+@keyframes host-go { 0% { opacity: 0; transform: scale(0.6); } 30% { opacity: 1; transform: scale(1.08); } 100% { opacity: 0; transform: scale(1.3); } }
+@keyframes host-fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes host-drop { from { opacity: 0; transform: translateY(-30px) scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes host-rise { from { opacity: 0; transform: translateY(60px); } to { opacity: 1; transform: none; } }
+@keyframes host-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes host-fall { from { transform: translateY(0) rotate(0); } to { transform: translateY(112vh) rotate(540deg); } }
+@keyframes host-auto { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes host-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- Petits écrans (ordinateur portable, tablette, aperçu du Studio) ---------- */
+
+@media (max-width: 980px) {
+  .host-lobby { grid-template-columns: 1fr; }
+  .host-join { position: static; }
+  .host-qr { width: min(100%, 300px); }
+}
+@media (max-height: 560px) {
+  .host-lobby { padding-top: 80px; }
+  .host-qr { width: min(100%, 220px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .host-confetti { display: none; }
+  /* Le décompte en chiffres reste ; seule la barre ne file plus. */
+  .host-auto.is-on .host-auto__bar i { animation: none; }
+}
+
+/* ---------- Soirée gardée : pastille du code, retrait d'un joueur, fin de la soirée (2026-11-14) ---------- */
+
+/* La carte « Rejoins la partie » repliée (data-join 'badge') ; le volet de droite prend alors toute la largeur.
+   v1.8 (PROTOCOL §18, décision du 2026-11-29) : la carte reste en grand toute l'étape d'accueil, puis se cache ; le
+   bouton QR de la barre (.host-tool--qr) l'ouvre en calque (.is-open), un clic la referme, et un retardataire rejoint
+   à toute étape. Repliée sans être cachée ni ouverte, elle reste la pastille d'avant (petit QR et code au milieu de la
+   barre ; au coin bas gauche, elle cachait des jeux de la grille). NOTE 2026-11 : 54 px de haut posés à 7 px du bord,
+   la pastille tient dans la bande de 68 px à fond plein ; avant, elle flottait sur les cartes des modes. */
+.host[data-join='badge'] .host-lobby { grid-template-columns: minmax(0, 1fr); }
+.host[data-join='badge'] .host-join {
+  position: fixed; top: 7px; left: 50%; z-index: 31; transform: translateX(-50%);
+  grid-template-columns: auto auto auto; align-items: center; justify-items: start; gap: 0 12px;
+  width: max-content; max-width: calc(100vw - 420px); max-height: 54px; box-sizing: border-box; padding: 4px 14px 4px 4px;
+  text-align: left; cursor: pointer; background: var(--card); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.host[data-join='badge'] .host-join > * { display: none; }
+.host[data-join='badge'] .host-join > .host-join__address,
+.host[data-join='badge'] .host-join > .host-join__code { display: block; margin: 0; }
+.host[data-join='badge'] .host-join > .host-qr { display: grid; width: 44px; border-radius: 4px; box-shadow: none; }
+.host[data-join='badge'] .host-join > .host-join__address { font-size: 13px; text-shadow: none; white-space: nowrap; }
+.host[data-join='badge'] .host-join > .host-join__code { padding-left: 0; font-size: 24px; line-height: 1; text-shadow: 0 0 12px rgba(57, 255, 20, 0.5); }
+.host[data-join='badge'] .host-join:hover { border-color: var(--cyan); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), var(--glow-cyan); }
+.host[data-join='badge'] .host-join:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+/* Le calque : tout l'écran, QR et code en très grand pour un retardataire au fond de la pièce. Au-dessus de la barre et
+   des messages, sous le bandeau de panne (70) qui doit rester lisible. Un clic n'importe où le referme (shell.js). */
+.host[data-join='badge'] .host-join.is-open {
+  inset: 0; z-index: 65; transform: none; width: auto; max-width: none; max-height: none;
+  grid-template-columns: minmax(0, auto); place-content: center; justify-items: center; gap: clamp(6px, 1.2vh, 12px);
+  padding: clamp(16px, 4vh, 44px) var(--gutter); overflow: auto; border: 0; border-radius: 0; text-align: center;
+  background: rgba(10, 10, 18, 0.95); background: color-mix(in srgb, var(--bg) 95%, transparent); box-shadow: none;
+  backdrop-filter: blur(8px); animation: host-fade 0.25s var(--ease) both;
+}
+.host[data-join='badge'] .host-join.is-open > :is(.eyebrow, .host-join__how, .host-join__or, .host-join__net, .host-join__note) { display: block; }
+.host[data-join='badge'] .host-join.is-open > .host-qr { width: min(60vh, 560px, 86vw); border-radius: 14px; box-shadow: 0 0 0 6px var(--cyan), var(--glow-cyan); }
+.host[data-join='badge'] .host-join.is-open > .host-join__address { font-size: clamp(18px, 3vh, 32px); white-space: normal; }
+.host[data-join='badge'] .host-join.is-open > .host-join__code { padding-left: 0.14em; font-size: clamp(38px, 8vh, 92px); text-shadow: 0 0 24px rgba(57, 255, 20, 0.6); }
+.host[data-join='badge'] .host-join.is-open::after {
+  content: 'Touche ou clique pour fermer'; margin-top: clamp(6px, 1.6vh, 16px);
+  font: 700 clamp(12px, 1.6vh, 16px)/1 var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+}
+@media (max-width: 1000px) { .host[data-join='badge'] .host-join:not(.is-open) > .host-join__address { display: none; } }
+/* NOTE 2026-11 : de 641 à 900 px (tablette en plein écran), « Quitter le plein écran » atteignait la pastille centrée :
+   la pastille, quand elle est là, prend la place du logo, à gauche. */
+@media (min-width: 641px) and (max-width: 900px) {
+  .host[data-join='badge']:not([data-view='game']):has(.host-join:not(.hidden):not(.is-open)) :is(.host-top__logo, .host-top__event) { display: none; }
+  .host[data-join='badge'] .host-join:not(.is-open) { left: var(--gutter); transform: none; }
+}
+@media (max-width: 640px) { .host[data-join='badge'] .host-join:not(.is-open) { top: auto; bottom: 10px; max-width: calc(100vw - 20px); } }
+
+/* Retrait d'un joueur : la question s'ouvre dans sa carte, sans boîte du navigateur. */
+.host-player.is-asking { border-color: var(--pink); }
+.host-player.is-asking .host-player__remove { opacity: 1; color: var(--pink); }
+.host-player__confirm { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.host-player__confirm-text { flex: 1 1 100%; font: 700 13px/1.3 var(--font-ui); letter-spacing: 0.06em; color: var(--pink); }
+
+/* « Terminer la soirée » : à droite des actions, puis sa confirmation sous la liste. */
+.host-end { margin-left: auto; }
+.host-confirm {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; padding: 12px 14px;
+  border: 1px solid rgba(255, 45, 117, 0.5); border-radius: var(--radius-sm); background: rgba(255, 45, 117, 0.08);
+}
+.host-confirm__text { flex: 1 1 260px; font: 600 15px/1.4 var(--font-text); color: var(--text); }
+
+/* Soirée terminée : la vue d'erreur, en vert, car rien n'est en panne. */
+.host-error--done .host-error__card { border-color: rgba(57, 255, 20, 0.45); box-shadow: 0 0 40px rgba(57, 255, 20, 0.12); }
+.host-error--done .host-error__title { color: var(--green); text-shadow: var(--glow-green); }
+
+/* ---------- Habillage du jeu : data-themed (SPEC §16, theme ; PROTOCOL §18) ---------- */
+
+/* Décision du propriétaire (2026-11-29) : dans un jeu plat qui déclare theme, plus rien d'Arcadian à l'écran, ni logo,
+   ni police pixel, ni néon rose ou cyan. shell.js pose data-themed sur la racine et les variables du thème : couleurs
+   --t-bg, --t-panel, --t-ink, --t-muted, --t-accent, --t-accent2, --t-good, --t-bad (#rrggbb) ; polices --t-font-title
+   et --t-font-text (familles de ArcadianKernel.FONTS, que shell.js pose en @font-face) ; formes --t-radius et
+   --t-border (en px). Les jeux pixel d'avant gardent l'habillage d'Arcadian.
+   NOTE 2026-11 : plutôt que de doubler chaque règle, les variables du site sont redéfinies sur la racine : boutons,
+   cartes, étiquettes (base.css), commandes (controller.css) et toute cette feuille suivent le thème. Les replis servent
+   si une variable manque ; aucun n'est une couleur d'Arcadian. Les teintes écrites en dur sont reprises ensuite. */
+.host[data-themed] {
+  --bg: var(--t-bg, #17181c); --card: var(--t-panel, #24262d); --text: var(--t-ink, #f3f3f3); --muted: var(--t-muted, #a7aab3);
+  --card-2: color-mix(in srgb, var(--card) 86%, var(--text)); --line: color-mix(in srgb, var(--text) 18%, transparent);
+  /* Mêmes correspondances que la manette (controller.css, .pad[data-themed]) : l'or et les libellés ont la même teinte
+     et la même police sur l'écran et sur les téléphones. */
+  --pink: var(--t-accent, #e8a33d); --cyan: var(--t-accent2, #5fb3d9); --purple: var(--cyan); --yellow: var(--pink);
+  --green: var(--t-good, #6cc070); --orange: var(--t-bad, #e5604d);
+  --font-pixel: var(--t-font-title, system-ui, sans-serif); --font-text: var(--t-font-text, system-ui, sans-serif); --font-ui: var(--font-text);
+  --glow-pink: 0 0 #0000; --glow-cyan: 0 0 #0000; --glow-green: 0 0 #0000;
+  --radius: var(--t-radius, 12px); --radius-sm: calc(var(--radius) * 0.6); --t-line-w: var(--t-border, 2px);
+  /* Ombre portée franche plutôt qu'une lueur : un relief qui ne rappelle pas le néon du site. */
+  --t-drop: 0 4px 0 color-mix(in srgb, var(--bg) 55%, #000);
+  background: var(--bg); color: var(--text); font-family: var(--font-text);
+}
+.host[data-themed] .host-top__logo { display: none; }
+/* Une police de jeu n'a pas la chasse de la police pixel : titres et noms reprennent une graisse franche. */
+.host[data-themed] :is(.host-game__title, .host-variant__label, .host-player__name, .host-podium__title, .host-podium__name,
+  .host-podium__rank, .host-countdown__n, .host-join__code, .host-roster__count, .host-option__value, .host-auto__title,
+  .host-podium__row-name, .host-podium__row-rank, .host-podium__row-score, .host-soiree__name, .host-soiree__rank,
+  .host-tile__title, .host-tell, .host-ask__text, .host-mini__code, .host-podium__award, .host-podium__record, .title-xl, .title-lg) {
+  font-weight: 700; letter-spacing: 0.02em; text-shadow: none;
+}
+/* Les pseudos étaient réglés pour la chasse de la police pixel (un caractère par em) : dans une police de jeu, ils
+   rapetissaient de moitié et ne se lisaient plus du canapé. */
+.host[data-themed] :is(.host-player__name, .host-bet__name) { font-size: clamp(15px, 2.1vh, 22px); }
+.host[data-themed] :is(.card, .btn, .host-tool, .host-variant, .host-player, .host-team, .host-tile, .host-choice span, .host-switch,
+  .host-roster__net, .host-auto, .host-ask, .host-mini, .host-local-screen, .host-podium__block, .host-soiree__row) { border-width: var(--t-line-w); }
+.host[data-themed] :is(.host-avatar, .host-avatar--photo) { filter: none; box-shadow: none; image-rendering: auto; }
+/* Boutons : le texte prend la couleur du fond sur l'accent (contraste ≥ 3 garanti par Q5), relief au lieu de la lueur. */
+.host[data-themed] .btn--primary { background: var(--pink); border-color: var(--pink); color: var(--bg); box-shadow: var(--t-drop); }
+.host[data-themed] .btn--primary:hover { border-color: var(--text); box-shadow: var(--t-drop); }
+.host[data-themed] .btn--green { color: var(--bg); box-shadow: var(--t-drop); }
+.host[data-themed] .btn:hover, .host[data-themed] .host-tool:hover { box-shadow: none; }
+.host[data-themed] .tag--cyan { border-color: color-mix(in srgb, var(--cyan) 45%, transparent); }
+.host[data-themed] .tag--green { border-color: color-mix(in srgb, var(--green) 45%, transparent); }
+.host[data-themed] .tag--pink { border-color: color-mix(in srgb, var(--pink) 45%, transparent); }
+.host[data-themed] .host-start:not([disabled]) { animation: none; }
+/* Teintes du site écrites en dur plus haut (rgba du rose, du cyan, du vert, fonds #0a0a12 et #0f0f1a) : reprises par le
+   thème, une règle par endroit, dans l'ordre de la feuille. */
+.host[data-themed] .host-top__event { border-color: color-mix(in srgb, var(--green) 45%, transparent); }
+.host[data-themed] .host-tool { background: var(--card); backdrop-filter: none; }
+.host[data-themed] .host-tool[aria-pressed='true'] { border-color: color-mix(in srgb, var(--orange) 55%, transparent); }
+.host[data-themed] .host-banner { background: color-mix(in srgb, var(--orange) 22%, var(--bg)); border-bottom-color: var(--orange); color: var(--text); box-shadow: none; }
+.host[data-themed] .host-banner::before { background: var(--orange); }
+.host[data-themed] .host-error__card { border-color: color-mix(in srgb, var(--orange) 50%, transparent); box-shadow: none; }
+.host[data-themed] .host-toast { background: var(--card-2); }
+.host[data-themed] .host-join { border-color: color-mix(in srgb, var(--cyan) 40%, transparent); box-shadow: none; }
+.host[data-themed][data-join='badge'] .host-join > .host-join__code,
+.host[data-themed][data-join='badge'] .host-join.is-open > .host-join__code { text-shadow: none; }
+.host[data-themed] .host-variant.is-on { box-shadow: 0 0 0 1px var(--pink); }
+.host[data-themed] .host-variant.is-on::before { box-shadow: none; }
+.host[data-themed] :is(.host-player, .host-team) { box-shadow: none; }
+.host[data-themed] .host-player--empty { --player: var(--line); }
+.host[data-themed] .host-player__wait { color: var(--muted); }
+.host[data-themed] :is(.host-player__level:hover:not(:disabled), .host-player__pips i.is-on) { box-shadow: none; }
+.host[data-themed] :is(.host-player__ready.is-ready, .host-player__link[data-net='direct'], .host-soiree__title) { text-shadow: none; }
+.host[data-themed] .host-net { background: var(--card); }
+.host[data-themed] .host-auto { background: color-mix(in srgb, var(--green) 10%, var(--card)); box-shadow: none; }
+.host[data-themed] .host-auto__bar { background: color-mix(in srgb, var(--green) 20%, transparent); }
+.host[data-themed] .host-switch:checked { background: color-mix(in srgb, var(--green) 22%, var(--card-2)); }
+.host[data-themed] .host-swatch input:checked + .host-swatch__dot { border-color: var(--text); }
+.host[data-themed] .host-choice input:checked + span { color: var(--text); background: color-mix(in srgb, var(--pink) 22%, var(--card-2)); }
+.host[data-themed] .host-stage { background: var(--bg); }
+.host[data-themed] .host-turnsign { border-color: var(--line); background: color-mix(in srgb, var(--bg) 80%, transparent); color: var(--text); }
+.host[data-themed] .host-turnsign__arrow { text-shadow: none; }
+.host[data-themed] .host-turnsign.is-fresh { box-shadow: none; }
+.host[data-themed] .host-countdown:not(:empty) { background: color-mix(in srgb, var(--bg) 35%, transparent); }
+.host[data-themed] .host-countdown__n { color: var(--text); text-shadow: var(--t-drop); }
+.host[data-themed] .host-countdown__n.is-go { color: var(--green); text-shadow: var(--t-drop); }
+.host[data-themed] .host-overlay { background: color-mix(in srgb, var(--bg) 88%, transparent); }
+.host[data-themed] .host-crash__box { border-color: color-mix(in srgb, var(--orange) 50%, transparent); }
+.host[data-themed] .host-crash__detail { color: var(--orange); }
+.host[data-themed] :is(.host-ask, .host-tell, .host-mini) { background: var(--card); color: var(--text); }
+.host[data-themed] .host-mini { border-color: color-mix(in srgb, var(--cyan) 45%, transparent); }
+.host[data-themed] .host-local-screen { box-shadow: none; }
+.host[data-themed] .host-podium__rank { color: var(--text); }
+.host[data-themed] .host-confirm { border-color: color-mix(in srgb, var(--pink) 50%, transparent); background: color-mix(in srgb, var(--pink) 8%, transparent); }
+.host[data-themed] .host-error--done .host-error__card { border-color: color-mix(in srgb, var(--green) 45%, transparent); }
+/* Avant-partie (v1.8) dans le thème : barre sans ombre lourde (un thème clair la rendait sale), bouton QR appuyé plein,
+   couronne et mise sans lueur, traits à l'épaisseur du thème. */
+.host[data-themed]:not([data-view='game']) .host-top { box-shadow: 0 1px 0 var(--line); }
+.host[data-themed] .host-tool--qr[aria-pressed='true'] { background: var(--cyan); }
+.host[data-themed] .host-next:not([disabled]) { animation: none; }
+.host[data-themed] .host-player__chef { filter: none; }
+.host[data-themed] :is(.host-pre__step, .host-bet__name, .host-bet__amount) { font-weight: 700; letter-spacing: 0.02em; text-shadow: none; }
+.host[data-themed] :is(.host-pre, .host-bet__row) { border-width: var(--t-line-w); }
+.host[data-themed] .host-pre { border-left-width: calc(var(--t-line-w) + 4px); }

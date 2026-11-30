@@ -1,0 +1,175 @@
+/* Arcadian — socle commun à toutes les pages du site.
+   Source des couleurs et polices : DIRECTION_ARTISTIQUE.md. Les pages n'ajoutent que du CSS propre à elles. */
+/* NOTE 2026-11 : polices hébergées par le site (web/assets/fonts/, licences dans LICENCES.txt). L'ancien @import de la
+   feuille Google Fonts bloquait le premier affichage derrière deux domaines tiers : page, base.css, feuille Google, puis
+   fichiers de police, quatre allers-retours à la suite. Mêmes fichiers, mêmes plages unicode et mêmes graisses que Google
+   servait, donc rien ne change à l'écran : Orbitron reste déclarée graisse par graisse (500, 700, 900), comme chez Google,
+   pour qu'un 600 s'affiche en 700 et non en vrai 600 (le fichier est variable) ; Inter, elle, couvre 400 à 700.
+   Cyrillique, grec et vietnamien ne sont pas repris : leurs caractères passent à la police suivante de la pile, comme déjà
+   ceux du chinois ou de l'arabe.
+   DEPRECATED 2026-11, à supprimer avec l'accord du propriétaire (c'est le retour arrière, en une ligne) :
+   @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap'); */
+@font-face { font-family: 'Press Start 2P'; font-weight: 400; font-display: swap; src: url('/assets/fonts/press-start-2p-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Press Start 2P'; font-weight: 400; font-display: swap; src: url('/assets/fonts/press-start-2p-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Orbitron'; font-weight: 500; font-display: swap; src: url('/assets/fonts/orbitron-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Orbitron'; font-weight: 700; font-display: swap; src: url('/assets/fonts/orbitron-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Orbitron'; font-weight: 900; font-display: swap; src: url('/assets/fonts/orbitron-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; font-weight: 400 700; font-display: swap; src: url('/assets/fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; font-weight: 400 700; font-display: swap; src: url('/assets/fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+/* NOTE 2026-11 : polices de repli à la chasse des vraies, pour que le texte garde ses retours à la ligne quand la police
+   arrive (font-display: swap) : le titre en pixels passait en plusieurs lignes et tout le reste de la page sautait.
+   size-adjust vient de la largeur mesurée de textes du site dans chaque police (Press Start 2P : 1 em par signe, soit
+   1/0,6 fois Courier New ; Orbitron en gras face à Arial Bold, 115 % en majuscules et 118 % en minuscules, d'où 117 ; Inter
+   face à Arial). Les hauteurs ascent-override et descent-override se lisent avant size-adjust, d'où leur division par lui.
+   unicode-range : seulement les signes que la vraie police dessine ; les autres (·, ←…) restent
+   à la police générique, comme avant. Press Start 2P prend n'importe quelle chasse fixe de 0,6 em (Courier New, Liberation
+   Mono, Droid Sans Mono d'Android). Orbitron et Inter n'ont de repli ajusté que sur Arial et Helvetica : ailleurs, local()
+   échoue et la pile reprend son cours, même rendu qu'avant sans l'ajustement. */
+@font-face { font-family: 'Pixel Repli'; src: local('Courier New'), local('CourierNewPSMT'), local('Liberation Mono'), local('Droid Sans Mono'), local('DroidSansMono'), local('Courier'); size-adjust: 166.67%; ascent-override: 60%; descent-override: 0%; line-gap-override: 0%;
+  unicode-range: U+0020-00FF, U+0152-0153, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+20AC, U+2122; }
+@font-face { font-family: 'Orbitron Repli'; font-weight: 500 900; src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Bold'), local('Helvetica-Bold'); size-adjust: 117%; ascent-override: 86.3%; descent-override: 20.5%; line-gap-override: 0%;
+  unicode-range: U+0020-005D, U+005F-00A3, U+00BF-00CF, U+00D1-00D7, U+00D9-00DD, U+00DF-00EF, U+00F1-00F7, U+00F9-00FD, U+00FF, U+0152-0153, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+20AC, U+2212; }
+@font-face { font-family: 'Inter Repli'; font-weight: 400 500; src: local('Arial'), local('ArialMT'), local('Helvetica'); size-adjust: 106.25%; ascent-override: 91.2%; descent-override: 22.7%; line-gap-override: 0%;
+  unicode-range: U+0020-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Inter Repli'; font-weight: 600 700; src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Bold'), local('Helvetica-Bold'); size-adjust: 101.8%; ascent-override: 95.3%; descent-override: 23.6%; line-gap-override: 0%;
+  unicode-range: U+0020-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212; }
+
+:root {
+  --pink: #ff2d75; --cyan: #00f5ff; --green: #39ff14; --purple: #bf5af2; --yellow: #ffd700; --orange: #ff6b35;
+  --bg: #0a0a12; --card: #0f0f1a; --card-2: #161625; --line: rgba(255, 255, 255, 0.09);
+  --text: #f4f4fa; --muted: #a2a2b8;
+  --font-pixel: 'Press Start 2P', 'Pixel Repli', monospace; --font-ui: 'Orbitron', 'Orbitron Repli', sans-serif; --font-text: 'Inter', 'Inter Repli', system-ui, sans-serif;
+  /* NOTE 2026-11 : largeur d'un « 0 » d'Inter, soit 1ch en Inter (mesurée). Les colonnes de texte la comptent ici plutôt qu'en ch :
+     1ch suit la police en cours, et 62ch valait 6 % de moins avec le repli Arial qu'avec Inter. La colonne changeait de largeur
+     quand Inter arrivait, un paragraphe gagnait ou perdait une ligne et la page sautait (0,23 de décalage sur le catalogue). */
+  --ch-inter: 0.6309em;
+  --radius: 14px; --radius-sm: 8px; --gutter: clamp(16px, 4vw, 40px); --maxw: 1180px;
+  --glow-pink: 0 0 18px rgba(255, 45, 117, 0.55); --glow-cyan: 0 0 18px rgba(0, 245, 255, 0.5); --glow-green: 0 0 18px rgba(57, 255, 20, 0.5);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font-text); min-height: 100vh; overflow-x: hidden; }
+img { max-width: 100%; display: block; }
+a { color: var(--cyan); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1, h2, h3 { margin: 0 0 0.6em; line-height: 1.25; }
+p { margin: 0 0 1em; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 4px; }
+/* Lien d'évitement posé par chrome.js : hors écran tant qu'il n'a pas le focus clavier, au-dessus de l'en-tête collant. */
+.skip { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 12px 16px; background: var(--cyan); color: var(--bg); font: 700 13px/1 var(--font-ui); border-radius: var(--radius-sm); }
+.skip:focus { top: 12px; text-decoration: none; }
+/* <main> reçoit le focus du lien d'évitement par script : un cadre autour de toute la page n'aiderait personne. */
+main[tabindex='-1']:focus { outline: none; }
+
+.container { width: min(100% - 2 * var(--gutter), var(--maxw)); margin-inline: auto; }
+.section { padding-block: clamp(56px, 9vw, 120px); }
+.pixel { font-family: var(--font-pixel); letter-spacing: 0.02em; text-transform: uppercase; }
+.ui { font-family: var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; }
+.muted { color: var(--muted); }
+.eyebrow { font: 700 12px/1 var(--font-ui); letter-spacing: 0.2em; text-transform: uppercase; color: var(--cyan); margin-bottom: 14px; display: block; }
+.title-xl { font: 400 clamp(22px, 4.6vw, 46px)/1.35 var(--font-pixel); text-transform: uppercase; }
+.title-lg { font: 400 clamp(16px, 2.6vw, 26px)/1.4 var(--font-pixel); text-transform: uppercase; }
+.lead { font-size: clamp(16px, 1.6vw, 19px); color: var(--muted); max-width: calc(62 * var(--ch-inter)); }
+.neon-pink { color: var(--pink); text-shadow: var(--glow-pink); }
+.neon-cyan { color: var(--cyan); text-shadow: var(--glow-cyan); }
+.neon-green { color: var(--green); text-shadow: var(--glow-green); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 24px; border: 2px solid var(--line); border-radius: var(--radius-sm); background: transparent; color: var(--text); font: 700 14px/1 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: transform 0.15s var(--ease), box-shadow 0.2s, background 0.2s, border-color 0.2s; }
+.btn:hover { text-decoration: none; transform: translateY(-2px); border-color: var(--cyan); box-shadow: var(--glow-cyan); }
+.btn:active { transform: translateY(0); }
+.btn[disabled] { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+/* NOTE 2026-11 : fond #e0185c et non var(--pink). Du texte blanc sur #ff2d75 ne donne que 3,6:1 ;
+   cette teinte plus dense atteint 4,7:1 (seuil AA) et le halo reste au rose de la charte. */
+.btn--primary { background: #e0185c; border-color: var(--pink); color: #fff; box-shadow: var(--glow-pink); }
+.btn--primary:hover { border-color: #fff; box-shadow: 0 0 28px rgba(255, 45, 117, 0.8); }
+.btn--green { background: var(--green); border-color: var(--green); color: #06120a; box-shadow: var(--glow-green); }
+.btn--ghost { border-color: transparent; }
+.btn--sm { min-height: 38px; padding: 0 14px; font-size: 12px; }
+.btn--lg { min-height: 58px; padding: 0 34px; font-size: 16px; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+.card--hover { transition: transform 0.25s var(--ease), border-color 0.2s, box-shadow 0.25s; }
+.card--hover:hover { transform: translateY(-4px); border-color: var(--cyan); box-shadow: var(--glow-cyan); }
+.grid { display: grid; gap: 20px; }
+.grid--3 { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.tag { display: inline-block; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font: 600 11px/1.4 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.tag--cyan { color: var(--cyan); border-color: rgba(0, 245, 255, 0.4); }
+.tag--green { color: var(--green); border-color: rgba(57, 255, 20, 0.4); }
+.tag--pink { color: var(--pink); border-color: rgba(255, 45, 117, 0.4); }
+
+.field { display: grid; gap: 6px; margin-bottom: 16px; }
+.field label { font: 700 12px/1 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.input, .select, .textarea { width: 100%; min-height: 48px; padding: 12px 14px; background: var(--card-2); border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--text); font: 400 16px/1.4 var(--font-text); }
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--cyan); box-shadow: var(--glow-cyan); }
+.textarea { min-height: 120px; resize: vertical; }
+.notice { padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--card-2); font-size: 14px; }
+.notice--error { border-color: rgba(255, 23, 68, 0.6); color: #ff8fa3; }
+.notice--ok { border-color: rgba(57, 255, 20, 0.5); color: var(--green); }
+.hidden { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* En-tête et pied de page injectés par /js/chrome.js dans <header data-chrome="nav"> et <footer data-chrome="footer"> */
+.nav { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(12px); background: rgba(10, 10, 18, 0.82); border-bottom: 1px solid var(--line); }
+.nav__in { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+.nav__logo { font: 400 14px/1 var(--font-pixel); color: var(--text); text-shadow: var(--glow-pink); }
+.nav__logo:hover { text-decoration: none; }
+.nav__links { display: flex; align-items: center; gap: 6px; }
+.nav__links a:not(.btn) { padding: 10px 12px; color: var(--muted); font: 700 12px/1 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; }
+.nav__links a:not(.btn):hover, .nav__links a[aria-current='page'] { color: var(--text); text-decoration: none; }
+.footer { border-top: 1px solid var(--line); padding: 40px 0; color: var(--muted); font-size: 14px; }
+.footer__in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+@media (max-width: 720px) { .nav__links a:not(.btn) { display: none; } }
+/* Sous 400 px, logo + Menu + Connexion dépassaient l'écran et le bouton Connexion était rogné (body coupe le débordement). */
+@media (max-width: 400px) { .nav__in { gap: 10px; } .nav__logo { font-size: 11px; } .nav__links { gap: 4px; } .nav__links .btn--sm { padding: 0 10px; font-size: 11px; letter-spacing: 0.04em; } }
+/* NOTE 2026-11 : l'en-tête que scripts/make-pages.js écrit dans le HTML (pour les robots et sans JavaScript) est remplacé par
+   celui de chrome.js. Sous 720 px ses quatre boutons passent à la ligne et le font près de deux fois plus haut : tout le
+   contenu remontait d'une soixantaine de pixels quand le script arrivait (décalage de 0,06 à 0,09 mesuré à 390 px sur 4G lente).
+   Tant que chrome.js n'a pas posé la classe nav sur <header>, et seulement si les scripts sont actifs, les boutons sont
+   masqués : l'en-tête garde sa hauteur de 64 px. Sans JavaScript ils restent affichés, comme avant. !important : le
+   <nav> écrit par make-pages.js porte un display:flex en ligne, qu'une feuille de style ne bat qu'ainsi. */
+@media (scripting: enabled) and (max-width: 720px) { header[data-chrome='nav']:not(.nav) nav { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+/* Bandeau de réveil du serveur, posé sous l'en-tête par /js/chrome.js tant que l'API démarre. */
+.waking { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; padding: 10px var(--gutter); background: var(--card); border-bottom: 1px solid var(--line); color: var(--text); font: 500 14px/1.4 var(--font-text); text-align: center; }
+.waking[hidden] { display: none; }
+.waking__dots { display: inline-flex; gap: 5px; }
+.waking__dots span { width: 6px; height: 6px; background: var(--cyan); animation: waking-blink 1.2s ease-in-out infinite; }
+.waking__dots span:nth-child(2) { animation-delay: 0.2s; }
+.waking__dots span:nth-child(3) { animation-delay: 0.4s; }
+.waking__time { color: var(--muted); font: 700 12px/1 var(--font-ui); font-variant-numeric: tabular-nums; }
+@keyframes waking-blink { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+/* Une boucle infinie ramenée à 0,01 ms par la règle générale clignoterait : les points restent allumés, immobiles. */
+@media (prefers-reduced-motion: reduce) { .waking__dots span { animation: none !important; opacity: 1; } }
+
+/* Bandeau « Soirée en cours », posé sous l'en-tête par /js/chrome.js tant que l'ordinateur garde une soirée (résumé dans
+   localStorage). Deux états, choisis par l'attribut data-asking : l'annonce (code, joueurs, retour au salon) et la confirmation de fin. */
+.soiree { background: linear-gradient(90deg, rgba(57, 255, 20, 0.09), rgba(0, 245, 255, 0.05)), var(--card); border-bottom: 1px solid var(--line); box-shadow: inset 3px 0 0 var(--green); }
+.soiree[hidden] { display: none; }
+.soiree__in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-block: 10px; }
+.soiree__info { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; font: 500 14px/1.4 var(--font-text); }
+.soiree__info strong { color: var(--green); font: 700 12px/1.2 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; }
+.soiree__live { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: var(--glow-green); animation: soiree-live 1.8s ease-in-out infinite; }
+.soiree__code { padding: 3px 8px 2px; border: 1px solid rgba(0, 245, 255, 0.4); border-radius: 6px; color: var(--cyan); font: 400 12px/1.4 var(--font-pixel); letter-spacing: 0.2em; }
+.soiree__count, .soiree__hint { color: var(--muted); }
+.soiree__hint { font-size: 13px; }
+.soiree__actions { display: flex; gap: 8px; }
+.soiree__ask { display: none; flex: 1 1 100%; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.soiree__text { font: 500 14px/1.4 var(--font-text); }
+.soiree[data-asking] .soiree__ask { display: flex; }
+.soiree[data-asking] .soiree__info, .soiree[data-asking] .soiree__in > .soiree__actions { display: none; }
+@keyframes soiree-live { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@media (max-width: 959px) { .soiree__hint { display: none; } }
+/* Téléphone : le texte d'abord, puis deux boutons qui se partagent la largeur selon leur libellé (jamais sur deux lignes),
+   assez hauts pour le pouce. */
+@media (max-width: 520px) { .soiree__actions { width: 100%; } .soiree__actions .btn { flex: 1 1 auto; min-height: 44px; padding: 0 12px; white-space: nowrap; } }
+@media (prefers-reduced-motion: reduce) { .soiree__live { animation: none !important; opacity: 1; } }

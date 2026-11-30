@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://bomberman-online-7p0q.onrender.com; connect-src 'self' https://bomberman-online-7p0q.onrender.com wss://bomberman-online-7p0q.onrender.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="/js/frame-guard.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- seo:debut -->
+  <title>Studio : compose ton jeu multijoueur (démo) | Arcadian</title>
+  <meta name="description" content="Décris ton jeu avec tes mots : le Studio assemble un jeu de démonstration jouable. L’écriture par IA n’est pas encore active.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://thearcadian.io/studio.html">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/icon-48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="/assets/icons/icon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/assets/icons/icon-16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#0a0a12">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-title" content="Arcadian">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Arcadian">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Studio : compose ton jeu multijoueur (démo)">
+  <meta property="og:description" content="Décris ton jeu avec tes mots : le Studio assemble un jeu de démonstration jouable. L’écriture par IA n’est pas encore active.">
+  <meta property="og:url" content="https://thearcadian.io/studio.html">
+  <meta property="og:image" content="https://thearcadian.io/assets/og/site.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Studio : compose ton jeu multijoueur (démo)">
+  <meta name="twitter:description" content="Décris ton jeu avec tes mots : le Studio assemble un jeu de démonstration jouable. L’écriture par IA n’est pas encore active.">
+  <meta name="twitter:image" content="https://thearcadian.io/assets/og/site.png">
+  <meta name="twitter:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://thearcadian.io/#organisation","name":"Arcadian","url":"https://thearcadian.io/","logo":{"@type":"ImageObject","url":"https://thearcadian.io/assets/icons/icon-512.png","width":512,"height":512},"description":"Arcadian est un site de jeux rétro multijoueur : le jeu s’affiche sur un grand écran et chaque téléphone devient une manette par QR code, sans rien installer."},{"@type":"WebSite","@id":"https://thearcadian.io/#site","name":"Arcadian","alternateName":"thearcadian.io","url":"https://thearcadian.io/","description":"Arcadian est un site de jeux rétro multijoueur : le jeu s’affiche sur un grand écran et chaque téléphone devient une manette par QR code, sans rien installer.","inLanguage":"fr","publisher":{"@id":"https://thearcadian.io/#organisation"}},{"@type":"WebPage","@id":"https://thearcadian.io/studio.html#page","name":"Studio : compose ton jeu multijoueur (démo) | Arcadian","description":"Décris ton jeu avec tes mots : le Studio assemble un jeu de démonstration jouable. L’écriture par IA n’est pas encore active.","url":"https://thearcadian.io/studio.html","inLanguage":"fr","isPartOf":{"@id":"https://thearcadian.io/#site"},"breadcrumb":{"@id":"https://thearcadian.io/studio.html#ariane"}},{"@id":"https://thearcadian.io/studio.html#ariane","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://thearcadian.io/"},{"@type":"ListItem","position":2,"name":"Studio","item":"https://thearcadian.io/studio.html"}]}]}</script>
+  <!-- seo:fin -->
+  <link rel="stylesheet" href="/css/base.css">
+  <!-- Cartes de jeux de l'étape « Mélanger des jeux » (web/js/game-card.js) : leur style vit dans market.css. -->
+  <link rel="stylesheet" href="/css/market.css">
+  <link rel="stylesheet" href="/css/studio.css">
+  <link rel="stylesheet" href="/css/tunnel-images.css">
+  <link rel="stylesheet" href="/css/tunnel-looks.css">
+</head>
+<body class="studio-page">
+  <header data-chrome="nav">
+    <!-- chrome:debut -->
+    <div class="nav"><div class="container nav__in">
+      <a class="nav__logo" href="/" aria-label="Arcadian, accueil">ARCADIAN</a>
+      <nav aria-label="Navigation principale" style="display:flex;flex-wrap:wrap;gap:4px"><a class="btn btn--ghost btn--sm" href="/games.html">Jeux</a><a class="btn btn--ghost btn--sm" href="/comment-ca-marche.html">Comment ça marche</a><a class="btn btn--ghost btn--sm" href="/faq.html">FAQ</a><a class="btn btn--ghost btn--sm" href="/studio.html">Studio</a></nav>
+    </div></div>
+    <!-- chrome:fin -->
+  </header>
+
+  <main class="studio container" id="studio">
+    <p class="notice studio__demo hidden" id="demo-banner" role="status">Mode démonstration&nbsp;: aucune IA n’écrit encore les jeux. Le Studio assemble un jeu jouable à partir de gabarits.</p>
+
+    <noscript><p class="notice notice--error">Le Studio a besoin de JavaScript pour fonctionner.</p></noscript>
+
+    <section class="view" id="view-loading" aria-busy="true">
+      <p class="studio__loading ui">Chargement du studio…</p>
+    </section>
+
+    <section class="view view--narrow hidden" id="view-auth">
+      <span class="eyebrow">Studio</span>
+      <h2 class="title-lg" tabindex="-1">Connexion requise</h2>
+      <p class="lead">Le Studio enregistre tes jeux sur ton compte. La connexion prend quelques secondes.</p>
+      <a class="btn btn--primary btn--lg" id="auth-link" href="/account.html">Se connecter</a>
+    </section>
+
+    <section class="view view--narrow hidden" id="view-wizard">
+      <div class="wizard__head">
+        <span class="eyebrow" id="wizard-count">Étape 1 sur 4</span>
+        <ol class="wizard__dots" id="wizard-dots" aria-hidden="true"></ol>
+      </div>
+      <p class="notice notice--error wizard__alert hidden" id="wizard-alert"></p>
+
+      <!-- NOTE 2026-11 : les écrans des étapes ne sont plus écrits ici. web/js/studio.js les construit depuis web/js/tunnel.js
+           (PROTOCOL.md §11.4) et les place avant le palier ; seuls le palier et le récapitulatif appartiennent au moteur.
+           Depuis le 2026-11-29 : la description, trois questions facultatives, puis le récapitulatif et ses options avancées. -->
+      <div class="wizard__body">
+        <!-- DEPRECATED 2026-11 : palier « Personnalise ton jeu », hors du parcours depuis le 2026-11-29 (le panneau
+             « Options avancées » du récapitulatif le remplace). Gardé caché jusqu'à l'accord de suppression. -->
+        <section class="step step--bridge hidden" data-step="perso" aria-labelledby="step-perso-title">
+          <h2 class="title-lg step__title" id="step-perso-title" tabindex="-1">Personnalise ton jeu</h2>
+          <p class="lead">Ton jeu peut naître tout de suite&nbsp;: «&nbsp;Créer maintenant&nbsp;» suffit. Tu peux aussi lui donner plusieurs modes, des robots, une progression gardée, ta musique, tes images, tes règles et son nom.</p>
+          <div class="bridge">
+            <p class="step__sub ui">Ce que tu peux régler</p>
+            <div class="chips" id="bridge-list"></div>
+            <button type="button" class="btn btn--ghost btn--sm bridge__recap" id="bridge-recap">Voir le récapitulatif</button>
+          </div>
+        </section>
+
+        <section class="step hidden" data-step="recap" aria-labelledby="step-recap-title">
+          <h2 class="title-lg step__title" id="step-recap-title" tabindex="-1">Prêt à créer&nbsp;?</h2>
+          <p class="lead">L’IA part de ta description et de tes réponses, et décide du reste dans les règles du SDK. Un clic sur une ligne permet de la modifier.</p>
+          <blockquote class="recap__idea" id="recap-idea"></blockquote>
+          <p class="notice recap__notice hidden" id="recap-notice"></p>
+          <!-- PROTOCOL.md §10.5 : sans clé d'IA, le serveur assemble un gabarit ; le brief reste celui qui partira à l'IA. -->
+          <div class="notice recap__demo hidden" id="recap-demo">
+            <p>Mode démonstration&nbsp;: aucune IA n'écrit encore les jeux. Tu obtiendras un gabarit jouable, pas encore le jeu que tu décris. Le brief ci-dessous est la consigne que le Studio prépare&nbsp;: aucune IA ne la reçoit aujourd'hui, et aucune date n'est fixée.</p>
+            <button type="button" class="btn btn--sm" id="recap-prompt-btn">Voir la consigne préparée pour l’IA</button>
+            <pre class="recap__prompt hidden" id="recap-prompt" tabindex="0" aria-label="Consigne préparée pour l’IA"></pre>
+          </div>
+          <ul class="recap" id="recap-list"></ul>
+          <!-- Options avancées (2026-11-29) : les anciennes questions et personnalisations, repliées et facultatives ;
+               web/js/studio.js (renderAdvanced) remplit le corps et le compte des options réglées. -->
+          <details class="advanced" id="advanced">
+            <summary class="advanced__sum">
+              <span class="advanced__title ui">Options avancées</span>
+              <span class="advanced__count" id="advanced-count">Facultatif</span>
+            </summary>
+            <p class="advanced__lead">Envie, format, but, modes, robots, progression, musique, images, textes et règles&nbsp;: tout est facultatif. Ce que tu laisses, l’IA le décide dans les règles du SDK.</p>
+            <div class="advanced__body" id="advanced-body"></div>
+          </details>
+          <details class="recap__raw">
+            <summary>Voir le brief tel qu'il partira</summary>
+            <pre id="recap-json" tabindex="0"></pre>
+          </details>
+        </section>
+      </div>
+
+      <div class="wizard__nav">
+        <button type="button" class="btn btn--ghost" id="wizard-back">Retour</button>
+        <button type="button" class="btn btn--green wizard__create" id="wizard-create">Créer maintenant</button>
+        <button type="button" class="btn btn--primary btn--lg" id="wizard-next">Continuer</button>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-progress">
+      <span class="eyebrow" id="progress-eyebrow">Création en cours</span>
+      <h2 class="title-lg" id="progress-title" tabindex="-1">Ton jeu prend vie</h2>
+      <div class="progress">
+        <div class="progress__screen">
+          <canvas id="progress-canvas" width="320" height="180" aria-hidden="true"></canvas>
+        </div>
+        <div class="progress__side">
+          <ol class="steps" id="progress-steps"></ol>
+          <p class="progress__meta ui"><span id="progress-timer">00:00</span><span id="progress-tip"></span></p>
+        </div>
+      </div>
+      <p class="muted progress__warn">Garde cette page ouverte jusqu'à la fin.</p>
+      <p class="sr-only" id="progress-live" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="view hidden" id="view-result">
+      <div class="result__head">
+        <div class="result__id">
+          <span class="eyebrow" id="result-eyebrow">Brouillon prêt</span>
+          <!-- NOTE 2026-11 : h2 et non plus h1 (le h1 de la page est le bloc statique en bas) ; le style en ligne reprend la règle
+               `.result__head h1` de studio.css (retour à la ligne des longs titres, pas de cadre au focus), qui ne vise plus ce titre. -->
+          <h2 class="title-lg" id="result-title" tabindex="-1" style="margin-bottom: 10px; overflow-wrap: anywhere; outline: none"></h2>
+          <p class="lead" id="result-tagline"></p>
+          <!-- Puces du catalogue (web/js/game-card.js, factChips) : mêmes couleurs et pictogrammes que la carte et la fiche. -->
+          <ul class="chips result__tags" id="result-tags" aria-label="Fiche du jeu"></ul>
+        </div>
+        <span class="credits" id="result-credits"></span>
+      </div>
+
+      <div class="result__grid">
+        <div class="result__main">
+          <div class="preview" id="preview"></div>
+          <div class="preview__bar">
+            <button type="button" class="btn btn--sm" id="preview-restart">Relancer l'aperçu</button>
+            <a class="btn btn--sm" id="preview-open" target="_blank" rel="noopener">Tester avec des téléphones</a>
+            <span class="tag tag--cyan preview__mode hidden" id="preview-mode"></span>
+          </div>
+          <p class="preview__note" id="preview-note">Des robots jouent la manche en boucle. Pour prendre une place, scanne avec ton téléphone le code «&nbsp;Manette&nbsp;» affiché dans l'aperçu.</p>
+          <p class="notice preview__secret hidden" id="secret-missing" role="status"></p>
+
+          <!-- Les vraies images du jeu (PROTOCOL.md §8.4), produites à la publication : celles du catalogue. -->
+          <section class="card media hidden" id="result-media" aria-labelledby="media-title">
+            <h2 class="card__title ui" id="media-title">Ton jeu dans le catalogue</h2>
+            <p class="muted media__lead">Ces images et cette séquence viennent d'une vraie manche jouée par des robots.</p>
+            <div class="media__clip hidden" id="media-clip-wrap">
+              <canvas class="media__canvas" id="media-clip" aria-hidden="true"></canvas>
+              <button type="button" class="btn btn--sm media__play" id="media-play" aria-pressed="false">Lire la séquence</button>
+            </div>
+            <ul class="media__shots" id="media-shots" aria-label="Images d'une manche"></ul>
+          </section>
+
+          <section class="card improve" aria-labelledby="improve-title">
+            <h2 class="card__title ui" id="improve-title">Améliorer</h2>
+            <p class="muted">Dis ce qu'il faut changer, comme à un ami. Le jeu est réécrit puis revérifié.</p>
+            <div class="chips" id="improve-examples"></div>
+            <label class="sr-only" for="improve-text">Ta demande d'amélioration</label>
+            <textarea class="textarea improve__text" id="improve-text" maxlength="400" rows="2" placeholder="Rends les joueurs plus rapides et ajoute un bonus au centre"></textarea>
+            <p class="notice notice--error hidden" id="improve-error" role="alert"></p>
+            <details class="improve__report hidden" id="improve-report-wrap">
+              <summary>Voir le rapport de la tentative</summary>
+              <div id="improve-report"></div>
+            </details>
+            <div class="improve__actions">
+              <button type="button" class="btn btn--primary" id="improve-send">Améliorer</button>
+              <span class="muted improve__cost" id="improve-cost"></span>
+            </div>
+          </section>
+        </div>
+
+        <aside class="result__side">
+          <section class="card publish" aria-labelledby="publish-title">
+            <h2 class="card__title ui" id="publish-title">Publier</h2>
+            <div id="publish-draft">
+              <p class="muted">Ton jeu est un brouillon visible par toi seul. Publié, il rejoint le catalogue et tout le monde peut y jouer.</p>
+              <p class="notice notice--error hidden" id="publish-error" role="alert"></p>
+              <button type="button" class="btn btn--green" id="publish-btn">Publier le jeu</button>
+            </div>
+            <div class="hidden" id="publish-done">
+              <p class="notice notice--ok" role="status">Ton jeu est en ligne.</p>
+              <div class="publish__links">
+                <a class="btn btn--primary" id="publish-page">Voir la fiche</a>
+                <a class="btn" id="publish-play">Lancer une partie</a>
+              </div>
+              <div class="field share">
+                <label for="share-url">Lien à partager</label>
+                <div class="share__row">
+                  <input class="input" id="share-url" type="text" readonly>
+                  <button type="button" class="btn btn--sm" id="share-copy">Copier</button>
+                  <button type="button" class="btn btn--sm hidden" id="share-native">Partager</button>
+                </div>
+                <span class="field__hint"><span id="share-status" role="status"></span></span>
+              </div>
+            </div>
+          </section>
+
+          <section class="card report" id="report" aria-labelledby="report-title"></section>
+        </aside>
+      </div>
+
+      <p class="result__again"><a href="/studio.html">Créer un autre jeu</a></p>
+    </section>
+
+    <section class="view view--narrow hidden" id="view-failure">
+      <span class="eyebrow eyebrow--pink">Création interrompue</span>
+      <h2 class="title-lg" id="failure-title" tabindex="-1">Ce jeu n’a pas abouti</h2>
+      <p class="notice notice--error" id="failure-message" role="alert"></p>
+      <p class="muted" id="failure-note"></p>
+      <div class="failure__actions">
+        <button type="button" class="btn btn--primary" id="failure-retry">Réessayer</button>
+        <button type="button" class="btn" id="failure-edit">Modifier ma demande</button>
+        <a class="btn hidden" id="failure-account" href="/account.html">Voir mon compte</a>
+      </div>
+      <section class="card report hidden" id="failure-report"></section>
+    </section>
+
+    <!-- NOTE 2026-11 : bloc statique toujours visible, lisible sans JavaScript et avant toute connexion. Les vues ci-dessus ne
+         montrent que l'état du tunnel : sans ce texte, un robot ne lirait que « Chargement du studio… ». C'est le seul h1 de
+         la page. Il dit l'état réel : l'IA de création n'est pas branchée, le Studio assemble des gabarits de démonstration. -->
+    <section class="studio__about view--narrow" aria-labelledby="studio-about-title" style="margin-top: clamp(56px, 8vw, 96px); padding-top: clamp(28px, 4vw, 44px); border-top: 1px solid var(--line)">
+      <span class="eyebrow">Studio, en démonstration</span>
+      <h1 class="title-lg" id="studio-about-title">Le Studio&nbsp;: compose ton jeu multijoueur</h1>
+      <p class="lead">Décris ton jeu avec tes mots, aussi longuement que tu veux&nbsp;: le Studio assemble un jeu jouable à partir de gabarits. L’écriture par une IA, à partir de ta description, n’est pas encore active.</p>
+
+      <h2 class="card__title ui" style="margin-top: 28px">Que fait le Studio aujourd’hui&nbsp;?</h2>
+      <p>Tu racontes ton jeu librement, en une phrase ou en plusieurs paragraphes, avec les jeux qui t’inspirent si tu veux. Trois questions facultatives suivent&nbsp;: le nombre de joueurs, un écran à chacun ou non, tous en même temps ou chacun son tour. Tout le reste attend, replié, dans les options avancées&nbsp;: l’envie, le format, plusieurs modes de jeu, des robots, une progression gardée pour chaque joueur, une musique, jusqu’à huit images et tes propres textes et règles. Chaque nouveau jeu est en dessin plat, avec son propre style. Le Studio assemble alors un jeu jouable à partir de gabarits, que tu essaies tout de suite avec des robots ou avec des téléphones.</p>
+
+      <h2 class="card__title ui" style="margin-top: 28px">Que contient le brief&nbsp;?</h2>
+      <p>Ta description, jusqu’à 4&nbsp;000 caractères, et seulement les réponses que tu as données&nbsp;: ce que tu laisses, l’IA le décide dans les règles du SDK. Le Studio te montre le brief tel qu’il partira, avec la consigne préparée pour l’IA, qui n’est pas encore branchée.</p>
+
+      <h2 class="card__title ui" style="margin-top: 28px">Qu’est-ce qui est prévu&nbsp;?</h2>
+      <p>L’écriture d’un jeu par une IA à partir de ta description n’est pas active, et aucune date n’est fixée. Tout jeu publié passe le contrôle de validation du SDK, qui vérifie qu’il est jouable. Aucun paiement n’existe, et pendant la préversion, comptes et jeux créés peuvent être effacés. Un jeu composé dans le Studio reste à toi&nbsp;: seul son propriétaire peut le modifier, le publier ou le retirer. Le point sur le projet est sur la page <a href="/a-propos.html">À propos</a>.</p>
+
+      <p style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px">
+        <a class="btn" href="/games.html">Parcourir les jeux du catalogue</a>
+        <a class="btn btn--ghost" href="/comment-ca-marche.html">Comment ça marche</a>
+        <a class="btn btn--ghost" href="/faq.html">Lire la FAQ</a>
+      </p>
+    </section>
+  </main>
+
+  <footer data-chrome="footer">
+    <!-- chrome:debut -->
+    <div class="footer"><div class="container" style="display:grid;gap:24px">
+      <p><a class="nav__logo" href="/" aria-label="Arcadian, accueil">ARCADIAN</a></p>
+      <p>Des jeux rétro multijoueur. Le jeu sur un écran, ton téléphone pour manette, rien à installer.</p>
+      <nav aria-label="Pied de page" style="display:flex;flex-wrap:wrap;gap:24px 48px">
+        <div><h2 class="eyebrow">Jouer</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/games.html">Tous les jeux</a></li><li><a href="/jeux-de-soiree.html">Jeux de soirée</a></li><li><a href="/comment-ca-marche.html">Comment ça marche</a></li><li><a href="/c.html" rel="nofollow">Rejoindre une partie</a></li></ul></div>
+        <div><h2 class="eyebrow">Jeux officiels</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/jeux/balle-traqueuse.html">Balle Traqueuse</a></li><li><a href="/jeux/boom-royal.html">Boom Royal</a></li><li><a href="/jeux/canon-party.html">Canon Party</a></li><li><a href="/jeux/cavale-express.html">Cavale Express</a></li><li><a href="/jeux/chantier-piege.html">Chantier Piégé</a></li><li><a href="/jeux/chars-en-furie.html">Chars en furie</a></li><li><a href="/jeux/coffres-maudits.html">Coffres Maudits</a></li><li><a href="/jeux/colonnes-neon.html">Colonnes Néon</a></li><li><a href="/jeux/degaine.html">Dégaine !</a></li><li><a href="/jeux/envol-royal.html">Envol Royal</a></li><li><a href="/jeux/equipage-panique.html">Équipage Paniqué</a></li><li><a href="/jeux/escalier-express.html">Escalier Express</a></li><li><a href="/jeux/evasion-neon.html">Évasion Néon</a></li><li><a href="/jeux/fabrique-a-memes.html">Fabrique à Mèmes</a></li><li><a href="/jeux/foot-ressort.html">Foot Ressort</a></li><li><a href="/jeux/foule-folle.html">Foule Folle</a></li><li><a href="/jeux/gloutons-du-dedale.html">Gloutons du Dédale</a></li><li><a href="/jeux/gouffre-glouton.html">Gouffre Glouton</a></li><li><a href="/jeux/gros-bobards.html">Gros Bobards</a></li><li><a href="/jeux/ile-en-panique.html">Île en Panique</a></li><li><a href="/jeux/lave-montante.html">Lave Montante</a></li><li><a href="/jeux/le-colosse.html">Le Colosse</a></li><li><a href="/jeux/menteur-neon.html">Menteur Néon</a></li><li><a href="/jeux/micro-folies.html">Micro Folies</a></li><li><a href="/jeux/minorite-neon.html">Minorité Néon</a></li><li><a href="/jeux/mot-sur-le-front.html">Mot sur le Front</a></li><li><a href="/jeux/neon-boum.html">Néon Boum</a></li><li><a href="/jeux/paires-eclair.html">Paires Éclair</a></li><li><a href="/jeux/patate-chaude.html">Patate Chaude</a></li><li><a href="/jeux/petanque-cosmique.html">Pétanque Cosmique</a></li><li><a href="/jeux/pioche-piegee.html">Pioche Piégée</a></li><li><a href="/jeux/pluie-de-meteores.html">Pluie de Météores</a></li><li><a href="/jeux/quiz-fusee.html">Quiz Fusée</a></li><li><a href="/jeux/pong-party.html">Raquette Party</a></li><li><a href="/jeux/reflexe-couleur.html">Réflexe Couleur</a></li><li><a href="/jeux/serpents-neon.html">Serpents Néon</a></li><li><a href="/jeux/sprint-pouce.html">Sprint Pouce</a></li><li><a href="/jeux/stop-ou-fonce.html">Stop ou Fonce</a></li><li><a href="/jeux/sumo-neon.html">Sumo Néon</a></li><li><a href="/jeux/tempo-neon.html">Tempo Néon</a></li><li><a href="/jeux/territoire-neon.html">Territoire Néon</a></li><li><a href="/jeux/tir-a-la-corde.html">Tir à la corde</a></li><li><a href="/jeux/toits-branlants.html">Toits Branlants</a></li><li><a href="/jeux/tours-de-garde.html">Tours de Garde</a></li><li><a href="/jeux/traitre-a-bord.html">Traître à Bord</a></li></ul></div>
+        <div><h2 class="eyebrow">Créer</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/studio.html">Le Studio (démo)</a></li></ul></div>
+        <div><h2 class="eyebrow">Informations</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/faq.html">Questions fréquentes</a></li><li><a href="/a-propos.html">À propos</a></li><li><a href="/legal.html#mentions">Mentions légales</a></li><li><a href="/legal.html#conditions">Conditions d’utilisation</a></li><li><a href="/legal.html#confidentialite">Confidentialité</a></li></ul></div>
+      </nav>
+    </div></div>
+    <!-- chrome:fin -->
+  </footer>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/chrome.js"></script>
+  <script src="/sdk/kernel/kernel.js"></script>
+  <script src="/js/taxonomy.js"></script>
+  <script src="/js/game-card.js"></script>
+  <script src="/js/tunnel.js"></script>
+  <script src="/js/tunnel-images.js"></script>
+  <script src="/js/tunnel-looks.js"></script>
+  <script src="/js/studio.js"></script>
+</body>
+</html>

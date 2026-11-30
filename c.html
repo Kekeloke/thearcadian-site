@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3zU7rh3k+JoE80YIJmmEl4gFH69xzvzWhFrUiq+/H4M=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' data: blob: https://bomberman-online-7p0q.onrender.com; connect-src 'self' https://bomberman-online-7p0q.onrender.com wss://bomberman-online-7p0q.onrender.com https://accounts.google.com/gsi/; frame-src 'self' https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="/js/frame-guard.js"></script>
+  <!-- interactive-widget (Chrome sur Android) : le clavier rétrécit la page au lieu de la recouvrir, si bien que le
+       bouton Rejoindre reste atteignable en faisant défiler. Safari l'ignore ; la touche « Aller » du clavier y rejoint. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <!-- seo:debut -->
+  <title>Manette | Arcadian</title>
+  <meta name="description" content="Manette Arcadian : ton téléphone devient la manette du jeu affiché sur le grand écran.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/icon-48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="/assets/icons/icon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/assets/icons/icon-16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#0a0a12">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-title" content="Arcadian">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Arcadian">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Rejoins la partie sur Arcadian">
+  <meta property="og:description" content="Ouvre ce lien sur ton téléphone : il devient ta manette. Rien à installer, pas de compte.">
+  <meta property="og:image" content="https://thearcadian.io/assets/og/site.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Rejoins la partie sur Arcadian">
+  <meta name="twitter:description" content="Ouvre ce lien sur ton téléphone : il devient ta manette. Rien à installer, pas de compte.">
+  <meta name="twitter:image" content="https://thearcadian.io/assets/og/site.png">
+  <meta name="twitter:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <!-- seo:fin -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/sdk/controller/controller.css">
+</head>
+<body class="pad-page">
+  <main id="pad" class="pad" aria-live="polite"></main>
+  <noscript><p class="pad-noscript">La manette a besoin de JavaScript pour fonctionner.</p></noscript>
+  <script src="/js/config.js"></script>
+  <!-- api.js ne sert ici qu'à lire la session du site (pseudo et photo du joueur connecté, PROTOCOL §10.6) et l'adresse
+       de l'API (url). La sauvegarde du joueur (§17.5) a son propre jeton et ses propres appels, dans controller.js, qui
+       charge Google Identity Services à la demande (politique CSP de c.html dans web/.htaccess). -->
+  <script src="/js/api.js"></script>
+  <script src="/sdk/net/relay-client.js"></script>
+  <!-- Lien direct avec l'écran (PROTOCOL §14) : utilisé seulement si l'écran l'a allumé pour la salle (joined.direct). -->
+  <script src="/sdk/net/direct-link.js"></script>
+  <!-- Le noyau ne sert ici qu'à redessiner l'écran privé (ArcadianKernel.paintPhone) : aucun jeu ne tourne sur la manette. -->
+  <script src="/sdk/kernel/kernel.js"></script>
+  <script src="/sdk/controller/pad.js"></script>
+  <!-- Schémas de la fiche du jeu entre deux manches ; sans eux, la fiche reste en texte. -->
+  <script src="/js/filter-art.js"></script>
+  <script src="/sdk/controller/controller.js"></script>
+  <script>ArcadianController.mount(document.getElementById('pad'));</script>
+</body>
+</html>

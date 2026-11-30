@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://bomberman-online-7p0q.onrender.com; connect-src 'self' https://bomberman-online-7p0q.onrender.com wss://bomberman-online-7p0q.onrender.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="/js/frame-guard.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- seo:debut -->
+  <title>Page introuvable | Arcadian</title>
+  <meta name="description" content="Cette page n’existe pas ou plus. Retrouve les jeux Arcadian dans le catalogue.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/icon-48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="/assets/icons/icon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/assets/icons/icon-16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#0a0a12">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-title" content="Arcadian">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Arcadian">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Page introuvable">
+  <meta property="og:description" content="Cette page n’existe pas ou plus. Retrouve les jeux Arcadian dans le catalogue.">
+  <meta property="og:image" content="https://thearcadian.io/assets/og/site.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Page introuvable">
+  <meta name="twitter:description" content="Cette page n’existe pas ou plus. Retrouve les jeux Arcadian dans le catalogue.">
+  <meta name="twitter:image" content="https://thearcadian.io/assets/og/site.png">
+  <meta name="twitter:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <!-- seo:fin -->
+  <link rel="stylesheet" href="/css/base.css">
+  <!-- Page servie à n'importe quelle adresse inconnue : toutes les adresses sont absolues, et rien ne passe par l'API
+       (ni config.js ni api.js), pour qu'elle s'affiche même quand le serveur dort. -->
+  <style>
+    .lost__in { display: grid; gap: clamp(36px, 6vw, 72px); align-items: center; }
+    @media (min-width: 900px) { .lost__in { grid-template-columns: 1.15fr 1fr; } }
+    .lost__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    /* Au téléphone, chaque bouton prend toute la largeur : une cible facile sous le pouce. */
+    .lost__actions .btn { flex: 1 1 auto; }
+    /* NOTE 2026-11 : recherche, liens utiles et titres des trois jeux, écrits ici car la page ne charge que base.css. */
+    .lost__search { margin-top: 28px; max-width: 520px; }
+    .lost__search label { display: block; margin-bottom: 8px; font: 700 12px/1 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .lost__row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .lost__row .input { flex: 1 1 160px; width: auto; min-width: 0; }
+    .lost__links { margin-top: 34px; }
+    .lost__links ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+    a.lost__screen { display: block; color: var(--text); }
+    a.lost__screen:hover, a.lost__screen:focus-visible { border-color: var(--text); }
+    .lost__name { position: absolute; z-index: 1; left: 8px; bottom: 8px; max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 9px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 999px; background: rgba(10, 10, 18, 0.86); font: 700 11px/1 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; }
+    .lost__wall { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .lost__screen { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+    .lost__screen img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+    .lost__screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.18) 2px 3px); }
+    .lost__screen--cyan { border-color: rgba(0, 245, 255, 0.45); box-shadow: 0 0 24px -8px var(--cyan); }
+    .lost__screen--green { border-color: rgba(57, 255, 20, 0.45); box-shadow: 0 0 24px -8px var(--green); }
+    .lost__screen--yellow { border-color: rgba(255, 215, 0, 0.45); box-shadow: 0 0 24px -8px var(--yellow); }
+    .lost__screen--off { display: grid; place-content: center; gap: 10px; text-align: center; border-color: rgba(255, 45, 117, 0.5); box-shadow: 0 0 24px -8px var(--pink); background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 4px), var(--card); }
+    .lost__code { font: 400 clamp(22px, 4vw, 34px)/1 var(--font-pixel); color: var(--pink); text-shadow: var(--glow-pink); animation: lost-flicker 3.2s steps(1) infinite; }
+    .lost__nosignal { color: var(--muted); font-size: 11px; }
+    /* Bande claire qui descend l'écran éteint : seule la transformation bouge, rien ne se redessine. */
+    .lost__screen--off::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 30%; background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.06), transparent); animation: lost-scan 2.6s linear infinite; }
+    @keyframes lost-scan { from { transform: translateY(-100%); } to { transform: translateY(340%); } }
+    @keyframes lost-flicker { 0%, 100% { opacity: 1; } 92% { opacity: 0.35; } 94% { opacity: 1; } 96% { opacity: 0.6; } }
+    /* base.css ramène les boucles à 0,01 ms en mouvement réduit, ce qui ferait clignoter : on les coupe franchement. */
+    @media (prefers-reduced-motion: reduce) { .lost__code, .lost__screen--off::before { animation: none !important; } .lost__screen--off::before { display: none; } }
+  </style>
+</head>
+<body data-no-return>
+  <header data-chrome="nav">
+    <!-- chrome:debut -->
+    <div class="nav"><div class="container nav__in">
+      <a class="nav__logo" href="/" aria-label="Arcadian, accueil">ARCADIAN</a>
+      <nav aria-label="Navigation principale" style="display:flex;flex-wrap:wrap;gap:4px"><a class="btn btn--ghost btn--sm" href="/games.html">Jeux</a><a class="btn btn--ghost btn--sm" href="/comment-ca-marche.html">Comment ça marche</a><a class="btn btn--ghost btn--sm" href="/faq.html">FAQ</a><a class="btn btn--ghost btn--sm" href="/studio.html">Studio</a></nav>
+    </div></div>
+    <!-- chrome:fin -->
+  </header>
+
+  <main class="section" id="contenu">
+    <div class="container lost__in">
+      <div>
+        <span class="eyebrow">Erreur 404</span>
+        <h1 class="title-xl">Page <span class="neon-pink">introuvable</span></h1>
+        <p class="lead">Cette adresse n’existe pas, ou plus&nbsp;: le lien est peut-être incomplet ou ancien. Les jeux, eux, t’attendent toujours&nbsp;: un grand écran si tu en as un, des téléphones pour manettes, rien à installer.</p>
+
+        <!-- NOTE 2026-11 : recherche du catalogue sans JavaScript, par un formulaire GET vers /games.html dont games.js lit le
+             paramètre q. Adresses absolues et aucun appel à l'API : la page s'affiche même quand le serveur dort. -->
+        <form class="lost__search" action="/games.html" method="get" role="search">
+          <label for="lost-q">Cherche un jeu dans le catalogue</label>
+          <div class="lost__row">
+            <input class="input" id="lost-q" name="q" type="search" placeholder="Titre ou mot-clé" autocomplete="off" enterkeyhint="search">
+            <button class="btn btn--primary" type="submit">Chercher</button>
+          </div>
+        </form>
+
+        <div class="lost__actions">
+          <a class="btn btn--primary btn--lg" href="/games.html">Voir les jeux</a>
+          <a class="btn btn--lg" href="/c.html" rel="nofollow">Rejoindre une partie</a>
+        </div>
+
+        <nav class="lost__links" aria-label="Pages utiles">
+          <h2 class="eyebrow">Pages utiles</h2>
+          <ul>
+            <li><a href="/">Retour à l’accueil</a></li>
+            <li><a href="/comment-ca-marche.html">Comment ça marche</a></li>
+            <li><a href="/jeux-de-soiree.html">Jeux de soirée</a></li>
+            <li><a href="/faq.html">Questions fréquentes</a></li>
+            <li><a href="/studio.html">Le Studio (démonstration)</a></li>
+            <li><a href="/a-propos.html">À propos</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Trois jeux officiels, images commitées dans /assets/games/ (PROTOCOL.md §8.4). NOTE 2026-11 : ce sont des liens vers
+           leur fiche, plus un simple décor. Les titres sont recopiés du catalogue : à revoir si l'un des trois jeux est renommé. -->
+      <div class="lost__wall">
+        <div class="lost__screen lost__screen--off" aria-hidden="true">
+          <span class="lost__code">404</span>
+          <span class="lost__nosignal ui">Pas de signal</span>
+        </div>
+        <a class="lost__screen lost__screen--cyan" href="/jeux/serpents-neon.html"><img src="/assets/games/serpents-neon/shot-2.png" alt="" width="320" height="180" decoding="async"><span class="lost__name">Serpents Néon</span></a>
+        <a class="lost__screen lost__screen--green" href="/jeux/neon-boum.html"><img src="/assets/games/neon-boum/shot-2.png" alt="" width="320" height="180" decoding="async"><span class="lost__name">Néon Boum</span></a>
+        <a class="lost__screen lost__screen--yellow" href="/jeux/sumo-neon.html"><img src="/assets/games/sumo-neon/shot-3.png" alt="" width="320" height="180" decoding="async"><span class="lost__name">Sumo Néon</span></a>
+      </div>
+    </div>
+  </main>
+
+  <footer data-chrome="footer">
+    <!-- chrome:debut -->
+    <div class="footer"><div class="container" style="display:grid;gap:24px">
+      <p><a class="nav__logo" href="/" aria-label="Arcadian, accueil">ARCADIAN</a></p>
+      <p>Des jeux rétro multijoueur. Le jeu sur un écran, ton téléphone pour manette, rien à installer.</p>
+      <nav aria-label="Pied de page" style="display:flex;flex-wrap:wrap;gap:24px 48px">
+        <div><h2 class="eyebrow">Jouer</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/games.html">Tous les jeux</a></li><li><a href="/jeux-de-soiree.html">Jeux de soirée</a></li><li><a href="/comment-ca-marche.html">Comment ça marche</a></li><li><a href="/c.html" rel="nofollow">Rejoindre une partie</a></li></ul></div>
+        <div><h2 class="eyebrow">Jeux officiels</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/jeux/balle-traqueuse.html">Balle Traqueuse</a></li><li><a href="/jeux/boom-royal.html">Boom Royal</a></li><li><a href="/jeux/canon-party.html">Canon Party</a></li><li><a href="/jeux/cavale-express.html">Cavale Express</a></li><li><a href="/jeux/chantier-piege.html">Chantier Piégé</a></li><li><a href="/jeux/chars-en-furie.html">Chars en furie</a></li><li><a href="/jeux/coffres-maudits.html">Coffres Maudits</a></li><li><a href="/jeux/colonnes-neon.html">Colonnes Néon</a></li><li><a href="/jeux/degaine.html">Dégaine !</a></li><li><a href="/jeux/envol-royal.html">Envol Royal</a></li><li><a href="/jeux/equipage-panique.html">Équipage Paniqué</a></li><li><a href="/jeux/escalier-express.html">Escalier Express</a></li><li><a href="/jeux/evasion-neon.html">Évasion Néon</a></li><li><a href="/jeux/fabrique-a-memes.html">Fabrique à Mèmes</a></li><li><a href="/jeux/foot-ressort.html">Foot Ressort</a></li><li><a href="/jeux/foule-folle.html">Foule Folle</a></li><li><a href="/jeux/gloutons-du-dedale.html">Gloutons du Dédale</a></li><li><a href="/jeux/gouffre-glouton.html">Gouffre Glouton</a></li><li><a href="/jeux/gros-bobards.html">Gros Bobards</a></li><li><a href="/jeux/ile-en-panique.html">Île en Panique</a></li><li><a href="/jeux/lave-montante.html">Lave Montante</a></li><li><a href="/jeux/le-colosse.html">Le Colosse</a></li><li><a href="/jeux/menteur-neon.html">Menteur Néon</a></li><li><a href="/jeux/micro-folies.html">Micro Folies</a></li><li><a href="/jeux/minorite-neon.html">Minorité Néon</a></li><li><a href="/jeux/mot-sur-le-front.html">Mot sur le Front</a></li><li><a href="/jeux/neon-boum.html">Néon Boum</a></li><li><a href="/jeux/paires-eclair.html">Paires Éclair</a></li><li><a href="/jeux/patate-chaude.html">Patate Chaude</a></li><li><a href="/jeux/petanque-cosmique.html">Pétanque Cosmique</a></li><li><a href="/jeux/pioche-piegee.html">Pioche Piégée</a></li><li><a href="/jeux/pluie-de-meteores.html">Pluie de Météores</a></li><li><a href="/jeux/quiz-fusee.html">Quiz Fusée</a></li><li><a href="/jeux/pong-party.html">Raquette Party</a></li><li><a href="/jeux/reflexe-couleur.html">Réflexe Couleur</a></li><li><a href="/jeux/serpents-neon.html">Serpents Néon</a></li><li><a href="/jeux/sprint-pouce.html">Sprint Pouce</a></li><li><a href="/jeux/stop-ou-fonce.html">Stop ou Fonce</a></li><li><a href="/jeux/sumo-neon.html">Sumo Néon</a></li><li><a href="/jeux/tempo-neon.html">Tempo Néon</a></li><li><a href="/jeux/territoire-neon.html">Territoire Néon</a></li><li><a href="/jeux/tir-a-la-corde.html">Tir à la corde</a></li><li><a href="/jeux/toits-branlants.html">Toits Branlants</a></li><li><a href="/jeux/tours-de-garde.html">Tours de Garde</a></li><li><a href="/jeux/traitre-a-bord.html">Traître à Bord</a></li></ul></div>
+        <div><h2 class="eyebrow">Créer</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/studio.html">Le Studio (démo)</a></li></ul></div>
+        <div><h2 class="eyebrow">Informations</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/faq.html">Questions fréquentes</a></li><li><a href="/a-propos.html">À propos</a></li><li><a href="/legal.html#mentions">Mentions légales</a></li><li><a href="/legal.html#conditions">Conditions d’utilisation</a></li><li><a href="/legal.html#confidentialite">Confidentialité</a></li></ul></div>
+      </nav>
+    </div></div>
+    <!-- chrome:fin -->
+  </footer>
+
+  <script src="/js/chrome.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Signaler une faille de sécurité de thearcadian.io (RFC 9116).
+# Le domaine ne reçoit aucun e-mail : le signalement passe par le formulaire privé de GitHub.
+Contact: https://github.com/Kekeloke/thearcadian-site/security/advisories/new
+Expires: 2027-05-28T00:00:00Z
+Preferred-Languages: fr, en
+Canonical: https://thearcadian.io/.well-known/security.txt

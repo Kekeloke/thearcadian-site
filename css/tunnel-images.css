@@ -1,0 +1,64 @@
+/* Arcadian — import d'images du tunnel de création (web/js/tunnel-images.js, étape « images » du Studio).
+   Rôle : zone de dépôt, cartes « avant » et « dans le jeu » côte à côte, bascule Pixel art ou Image d'origine.
+   Contrat : classes ti-* posées par tunnel-images.js ; couleurs, polices et rayons par les variables de web/css/base.css.
+   Invariants : mobile d'abord (390 px sans défilement horizontal) ; la mise en page suit la largeur du conteneur
+     (requête de conteneur), pas celle de l'écran ; le pixel art s'agrandit sans flou sur le fond sombre du jeu ;
+     focus visible ; prefers-reduced-motion respecté.
+   Testé par : page de test puppeteer du 2026-11-13 à 1440 et 390 px. */
+.ti { container-type: inline-size; display: grid; gap: 14px; min-width: 0; }
+/* `.btn` de base.css pose display: inline-flex, qui l'emporterait sur l'attribut hidden (bouton photo hors tactile). */
+.ti [hidden] { display: none; }
+
+.ti-drop { display: grid; justify-items: center; gap: 12px; padding: 22px 16px; border: 2px dashed var(--line);
+  border-radius: var(--radius); background: var(--card-2); text-align: center; transition: border-color 0.2s, background 0.2s, box-shadow 0.2s; }
+.ti-drop.is-over { border-color: var(--cyan); box-shadow: var(--glow-cyan); background: color-mix(in srgb, var(--cyan) 8%, var(--card-2)); }
+.ti-drop__title { margin: 0; font: 700 15px/1.3 var(--font-ui); letter-spacing: 0.06em; color: var(--text); }
+.ti-drop__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.ti-hint { margin: 0; max-width: 46ch; color: var(--muted); font: 400 13px/1.5 var(--font-text); }
+
+.ti-error { margin: 0; padding: 10px 14px; border: 1px solid var(--pink); border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--pink) 12%, transparent); color: var(--text); font: 400 14px/1.45 var(--font-text); }
+.ti-count { margin: 0; color: var(--muted); font: 700 12px/1 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; }
+
+.ti-list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.ti-item { display: grid; gap: 14px; min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.ti-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.ti-shot { display: grid; gap: 6px; min-width: 0; margin: 0; }
+.ti-box { position: relative; display: grid; place-items: center; aspect-ratio: 1; padding: 8px; overflow: hidden;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); }
+.ti-box img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ti-box img:not([src]) { visibility: hidden; }
+.ti-shot--after .ti-box { border-color: color-mix(in srgb, var(--cyan) 40%, var(--line)); }
+/* Agrandi par le navigateur : chaque pixel du jeu reste un carré net. */
+.ti-shot--after.is-pixel img { image-rendering: crisp-edges; image-rendering: pixelated; }
+.ti-shot.is-busy .ti-box::after { content: ''; position: absolute; inset: 0;
+  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--cyan) 22%, transparent) 50%, transparent 70%);
+  background-size: 220% 100%; animation: ti-scan 1.1s linear infinite; }
+@keyframes ti-scan { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+.ti-cap { color: var(--muted); font: 400 12px/1.35 var(--font-text); text-align: center; overflow-wrap: anywhere; }
+
+.ti-fields { display: grid; align-content: start; gap: 6px; min-width: 0; }
+.ti-label { margin-top: 8px; color: var(--muted); font: 700 12px/1.2 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; }
+.ti-label:first-child { margin-top: 0; }
+.ti-name[aria-invalid="true"] { border-color: var(--pink); }
+.ti-help, .ti-status { margin: 0; color: var(--muted); font: 400 12px/1.45 var(--font-text); }
+.ti-help.is-error, .ti-status.is-error { color: var(--pink); }
+.ti-status:empty { display: none; }
+.ti-modes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 10px; }
+.ti-mode { min-height: 44px; padding: 6px 10px; border: 2px solid var(--line); border-radius: var(--radius-sm); background: transparent;
+  color: var(--muted); font: 700 12px/1.2 var(--font-ui); letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s, color 0.2s; }
+.ti-mode:hover { border-color: var(--cyan); color: var(--text); }
+.ti-mode[aria-pressed="true"] { border-color: var(--cyan); background: color-mix(in srgb, var(--cyan) 14%, transparent); color: var(--text); box-shadow: var(--glow-cyan); }
+.ti-remove { justify-self: start; margin-top: 8px; }
+
+/* Assez de place : aperçus à gauche, réglages à droite. */
+@container (min-width: 620px) {
+  .ti-drop { padding: 30px 24px; }
+  .ti-item { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; gap: 18px; padding: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ti-drop, .ti-mode { transition: none; }
+  .ti-shot.is-busy .ti-box::after { animation: none; background: color-mix(in srgb, var(--cyan) 12%, transparent); }
+}

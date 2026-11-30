@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://bomberman-online-7p0q.onrender.com; connect-src 'self' https://bomberman-online-7p0q.onrender.com wss://bomberman-online-7p0q.onrender.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="/js/frame-guard.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- NOTE 2026-11 : les schémas (.schema et .schemas, css/pages.css) sont les scènes de web/js/filter-art.js, copiées dans la
+       page par markup() pour exister sans script : la page ne charge pas filter-art.js. Si une scène change dans ce fichier,
+       la refaire ici. Sans légende : le texte voisin dit la même chose, et les réponses de la FAQ restent mot pour mot celles
+       du FAQPage produit. La scène « création » porte la pastille Démo : le Studio n'écrit pas encore le jeu qu'on décrit. -->
+  <!-- seo:debut -->
+  <title>Jeux multijoueur sur télé, téléphone en manette | Arcadian</title>
+  <meta name="description" content="Lance un jeu rétro sur ta télé ou ton ordinateur : chacun scanne le QR code et son téléphone devient sa manette. Gratuit, sans appli ni compte.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://thearcadian.io/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/icon-48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="/assets/icons/icon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/assets/icons/icon-16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#0a0a12">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-title" content="Arcadian">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Arcadian">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Jeux multijoueur sur télé, téléphone en manette">
+  <meta property="og:description" content="Lance un jeu rétro sur ta télé ou ton ordinateur : chacun scanne le QR code et son téléphone devient sa manette. Gratuit, sans appli ni compte.">
+  <meta property="og:url" content="https://thearcadian.io/">
+  <meta property="og:image" content="https://thearcadian.io/assets/og/site.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Jeux multijoueur sur télé, téléphone en manette">
+  <meta name="twitter:description" content="Lance un jeu rétro sur ta télé ou ton ordinateur : chacun scanne le QR code et son téléphone devient sa manette. Gratuit, sans appli ni compte.">
+  <meta name="twitter:image" content="https://thearcadian.io/assets/og/site.png">
+  <meta name="twitter:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://thearcadian.io/#organisation","name":"Arcadian","url":"https://thearcadian.io/","logo":{"@type":"ImageObject","url":"https://thearcadian.io/assets/icons/icon-512.png","width":512,"height":512},"description":"Arcadian est un site de jeux rétro multijoueur : le jeu s’affiche sur un grand écran et chaque téléphone devient une manette par QR code, sans rien installer."},{"@type":"WebSite","@id":"https://thearcadian.io/#site","name":"Arcadian","alternateName":"thearcadian.io","url":"https://thearcadian.io/","description":"Arcadian est un site de jeux rétro multijoueur : le jeu s’affiche sur un grand écran et chaque téléphone devient une manette par QR code, sans rien installer.","inLanguage":"fr","publisher":{"@id":"https://thearcadian.io/#organisation"}},{"@type":"FAQPage","@id":"https://thearcadian.io/#faq","mainEntity":[{"@type":"Question","name":"Faut-il installer une application ?","acceptedAnswer":{"@type":"Answer","text":"Non, ni application ni compte pour jouer : le jeu s’ouvre dans le navigateur d’un grand écran, télévision, ordinateur ou vidéoprojecteur. Chaque joueur scanne le QR code avec son téléphone, qui devient sa manette."}},{"@type":"Question","name":"Combien de joueurs peuvent jouer ensemble ?","acceptedAnswer":{"@type":"Answer","text":"Selon le jeu, de 1 à 8 joueurs, chacun avec son téléphone. En mode foule, toute la salle joue en équipes, jusqu’à 2 000 téléphones."}},{"@type":"Question","name":"Est-ce payant ?","acceptedAnswer":{"@type":"Answer","text":"Jouer est gratuit et sans compte. Aucun paiement n’existe aujourd’hui : ni achat, ni abonnement, ni publicité. Seul le Studio, en démonstration, demande un compte et utilise des crédits offerts à l’inscription."}},{"@type":"Question","name":"Quels jeux sont disponibles ?","acceptedAnswer":{"@type":"Answer","text":"Le catalogue réunit plus de vingt jeux officiels : réflexe, arène, course, bluff, mémoire, stratégie, coopération. Ils se jouent en temps réel, au tour par tour ou en rythme mixte, et chaque fiche montre le vrai jeu en images, le nombre de joueurs et la manette utilisée."}},{"@type":"Question","name":"Faut-il une télévision ?","acceptedAnswer":{"@type":"Answer","text":"Non : un grand écran rend la partie plus conviviale, mais il n’est pas obligatoire. Sans lui, le jeu s’affiche sur chaque téléphone, entre les commandes de la manette, et la partie se lance quand même."}},{"@type":"Question","name":"Peut-on jouer au clavier ?","acceptedAnswer":{"@type":"Answer","text":"Non, on joue toujours avec son téléphone. Il sert de manette, d’écran secret pour ce que toi seul dois voir (tes cartes, ton rôle, un indice) et d’écran du jeu quand il n’y a pas de télé."}},{"@type":"Question","name":"Quelle différence entre temps réel, tour par tour et mixte ?","acceptedAnswer":{"@type":"Answer","text":"En temps réel, tout le monde joue en même temps, en manches courtes. Au tour par tour, un seul joueur a la main avec un chrono par tour, pendant que les autres suivent le plateau et préparent leur coup. Le rythme mixte combine les deux : on joue chacun son tour, avec des phases où tout le monde agit en même temps."}},{"@type":"Question","name":"Peut-on l’utiliser dans un bar, une entreprise ou un événement ?","acceptedAnswer":{"@type":"Answer","text":"Oui : l’organisateur règle les options du jeu, par exemple le nom du lieu ou un message, puis affiche le QR code sur l’écran de la salle. Chacun rejoint la partie depuis son téléphone, et le mode foule fait jouer un grand public en équipes."}},{"@type":"Question","name":"Peut-on créer son propre jeu ?","acceptedAnswer":{"@type":"Answer","text":"Le Studio est en démonstration : avec un compte, tu choisis une envie, un rythme, un style et une musique, et il assemble un jeu jouable à partir de gabarits. L’écriture d’un jeu par une IA à partir de ta description n’est pas encore active."}},{"@type":"Question","name":"Les jeux sont-ils vraiment jouables ?","acceptedAnswer":{"@type":"Answer","text":"Un jeu n’entre au catalogue que s’il passe le validateur du SDK Arcadian, qui analyse son code et rejoue des parties simulées. Aucune erreur quelles que soient les entrées, une manche qui se termine toujours, aucun accès au réseau : tous les jeux officiels passent ce contrôle."}}]}]}</script>
+  <!-- seo:fin -->
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/landing.css">
+  <link rel="stylesheet" href="/css/market.css">
+  <link rel="stylesheet" href="/css/pages.css">
+</head>
+<body class="landing">
+  <header data-chrome="nav">
+    <!-- chrome:debut -->
+    <div class="nav"><div class="container nav__in">
+      <a class="nav__logo" href="/" aria-label="Arcadian, accueil">ARCADIAN</a>
+      <nav aria-label="Navigation principale" style="display:flex;flex-wrap:wrap;gap:4px"><a class="btn btn--ghost btn--sm" href="/games.html">Jeux</a><a class="btn btn--ghost btn--sm" href="/comment-ca-marche.html">Comment ça marche</a><a class="btn btn--ghost btn--sm" href="/faq.html">FAQ</a><a class="btn btn--ghost btn--sm" href="/studio.html">Studio</a></nav>
+    </div></div>
+    <!-- chrome:fin -->
+  </header>
+
+  <main id="contenu">
+    <section class="hero" aria-labelledby="hero-title">
+      <!-- Mur d'images de vrais jeux, décoratif : rempli par landing.js sur grand écran seulement. -->
+      <div class="hero__wall" id="hero-wall" aria-hidden="true"></div>
+      <div class="container hero__in">
+        <div class="hero__head">
+          <!-- NOTE 2026-11 : text-wrap: balance évite un mot seul en bout de ligne (« télé. », « manette. ») dans la colonne étroite du hero. -->
+          <h1 class="hero__title" id="hero-title" style="text-wrap: balance">
+            <span class="hero__line hero__line--pink">Le jeu sur la télé.</span>
+            <span class="hero__line hero__line--cyan">Ton téléphone pour manette.</span>
+            <span class="hero__line hero__line--green">Rien à installer.</span>
+          </h1>
+          <!-- Paragraphe définitoire de docs/SEO-GEO.md, repris dans llms.txt : la première phrase reste à la troisième personne
+               pour qu'un assistant puisse la citer seule. La changer ici, c'est la changer là-bas aussi.
+               NOTE 2026-11 : réécrit pour dire ce qui existe, jouer. L'IA de création n'est pas branchée : le Studio assemble des
+               gabarits de démonstration, et le texte ne promet plus que l'IA écrit le jeu décrit. -->
+          <p class="lead hero__lead" id="definition">Arcadian est un site de jeux rétro multijoueur&nbsp;: le jeu s’affiche sur un grand écran, chaque joueur scanne un QR code et son téléphone devient sa manette, sans rien installer. Jouer est gratuit et sans compte. Les jeux du catalogue sont écrits avec une IA dans le cadre du SDK Arcadian, puis validés&nbsp;; le Studio, où tu composes ton propre jeu, est pour l’instant en démonstration.</p>
+
+          <div class="idea__row">
+            <a class="btn btn--primary btn--lg idea__go" href="/games.html">Choisir un jeu</a>
+            <a class="btn btn--lg idea__go" href="/comment-ca-marche.html">Comment ça marche</a>
+          </div>
+        </div>
+
+        <!-- Avant la démo dans le document : l'ordre de tabulation suit l'ordre visuel sur grand écran. Sur téléphone, le CSS remonte la démo. -->
+        <div class="hero__more">
+          <p class="hero__note">Tu as reçu un code de partie&nbsp;? <a href="/c.html" rel="nofollow">Rejoins la partie</a>. Une question&nbsp;? <a href="/faq.html">La FAQ répond</a> en quelques lignes.</p>
+        </div>
+
+        <!-- Les extraits viennent de web/assets/games/ (index.json) : landing.js les enchaîne et accorde la manette au jeu affiché. -->
+        <figure class="demo" aria-labelledby="demo-legend">
+          <div class="demo__stage">
+            <div class="demo__tv">
+              <div class="demo__screen">
+                <img class="demo__still" id="demo-still" alt="" width="320" height="180" decoding="async" hidden>
+                <canvas class="demo__clip" id="demo-canvas" width="320" height="180" aria-hidden="true"></canvas>
+              </div>
+              <span class="demo__game" id="demo-game" hidden></span>
+            </div>
+            <div class="phone" aria-hidden="true">
+              <div class="phone__screen">
+                <div class="phone__bar">
+                  <span class="phone__name">Toi</span>
+                  <span class="phone__msg" id="phone-msg"></span>
+                </div>
+                <div class="phone__pad" id="phone-pad" data-pad="stick" data-btns="a">
+                  <div class="phone__stick"><span class="phone__knob" id="phone-knob"></span></div>
+                  <div class="phone__dpad"><i data-d="up"></i><i data-d="right"></i><i data-d="down"></i><i data-d="left"></i></div>
+                  <div class="phone__lr"><i data-d="left"></i><i data-d="right"></i></div>
+                  <div class="phone__tap" data-b="a"></div>
+                  <div class="phone__abcd"><i data-b="a"></i><i data-b="b"></i><i data-b="c"></i><i data-b="d"></i></div>
+                  <div class="phone__btns"><span class="phone__btn" data-b="b">B</span><span class="phone__btn" data-b="a">A</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption class="demo__caption">
+            <span id="demo-legend">Extraits de vraies parties du catalogue. La manette du téléphone prend la forme que chaque jeu demande.</span>
+            <button type="button" class="demo__toggle" id="demo-toggle">Mettre en pause</button>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section phone3" id="telephone" aria-labelledby="phone3-title">
+      <div class="container">
+        <h2 class="title-lg phone3__title" id="phone3-title">Que fait ton téléphone pendant la partie&nbsp;?</h2>
+        <p class="lead phone3__lead">Trois choses, sans appli à installer&nbsp;: le QR code ouvre une simple page, et c’est le jeu qui décide de ce qu’elle affiche.</p>
+        <ul class="phone3__list">
+          <li class="role role--pink">
+            <div class="mini" aria-hidden="true">
+              <div class="mini__screen mini__pad">
+                <span class="mini__stick"><span></span></span>
+                <span class="mini__btn">A</span>
+              </div>
+            </div>
+            <h3 class="role__name">Une manette</h3>
+            <p>Croix, joystick, gauche-droite, un bouton ou quatre boutons&nbsp;: la manette prend la forme que le jeu demande. Sur Android elle vibre quand il se passe quelque chose pour toi&nbsp;; sur iPhone, un cadre à ta couleur s’allume.</p>
+          </li>
+          <li class="role role--yellow">
+            <div class="mini" aria-hidden="true">
+              <div class="mini__screen">
+                <svg class="mini__secret" viewBox="0 0 160 90" focusable="false">
+                  <rect x="27" y="25" width="30" height="42" rx="3" fill="#161625" stroke="#00f5ff" stroke-width="2"/>
+                  <path d="M42 34l8 12-8 12-8-12z" fill="#00f5ff"/>
+                  <rect x="65" y="21" width="30" height="42" rx="3" fill="#161625" stroke="#ff2d75" stroke-width="3"/>
+                  <path d="M80 30l3 8h8l-6 5 2 8-7-5-7 5 2-8-6-5h8z" fill="#ffd700"/>
+                  <rect x="103" y="25" width="30" height="42" rx="3" fill="#161625" stroke="#39ff14" stroke-width="2"/>
+                  <path d="M118 56l-9-9a5 5 0 0 1 9-6 5 5 0 0 1 9 6z" fill="#ff2d75"/>
+                  <path d="M74 75h12l-6-6z" fill="#ff2d75"/>
+                </svg>
+              </div>
+            </div>
+            <h3 class="role__name">Un écran secret</h3>
+            <p>Tes cartes, ton rôle caché, un indice&nbsp;: le jeu les dessine sur ton téléphone, et toi seul les vois. Les jeux qui s’en servent portent la pastille «&nbsp;Écran secret&nbsp;» dans le catalogue.</p>
+          </li>
+          <li class="role role--cyan">
+            <div class="mini" aria-hidden="true">
+              <div class="mini__screen mini__pad mini__mirror">
+                <span class="mini__stick"><span></span></span>
+                <span class="mini__game" data-shot="2"></span>
+                <span class="mini__btn">A</span>
+              </div>
+            </div>
+            <h3 class="role__name">L’écran du jeu, sans télé</h3>
+            <p>Pas de grand écran sous la main&nbsp;? Le jeu s’affiche aussi sur chaque téléphone, entre les commandes de la manette, et la partie se lance quand même.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section rhythm" id="rythmes" aria-labelledby="rhythm-title">
+      <div class="container">
+        <h2 class="title-lg rhythm__title" id="rhythm-title">Trois rythmes de jeu</h2>
+        <p class="lead rhythm__lead">Chaque jeu choisit le sien une fois pour toutes, et le catalogue sait les trier pour toi&nbsp;: en même temps, chacun son tour, ou un mélange des deux.</p>
+        <div class="rhythm__cols">
+          <article class="pace pace--realtime" data-mode="realtime">
+            <div class="pace__screen" data-pace-screen></div>
+            <div class="pace__body">
+              <ul class="chips pace__chips" data-pace-chip></ul>
+              <h3 class="pace__name">En même temps</h3>
+              <p>Tout le monde joue à la fois&nbsp;: on fonce, on esquive, on bouscule les autres. Les manches sont courtes et toute la salle s’y met.</p>
+              <p class="pace__games" data-pace-games></p>
+              <a class="btn" href="/games.html?mode=realtime">Jouer en même temps</a>
+            </div>
+          </article>
+          <article class="pace pace--turns" data-mode="turns">
+            <div class="pace__screen" data-pace-screen>
+              <!-- Illustration d'attente : landing.js la remplace par un vrai extrait dès qu'un jeu au tour par tour figure dans index.json. -->
+              <svg class="turnart" viewBox="0 0 320 180" aria-hidden="true" focusable="false">
+                <defs><pattern id="turnart-hole" width="28" height="28" patternUnits="userSpaceOnUse" x="62" y="44"><circle cx="14" cy="14" r="10" fill="#161625"/></pattern></defs>
+                <rect width="320" height="180" fill="#0a0a12"/>
+                <rect width="320" height="14" fill="#0f0f1a"/>
+                <rect x="6" y="3" width="8" height="8" fill="#39ff14"/><rect x="20" y="2" width="10" height="10" fill="#ff2d75" stroke="#f4f4fa"/><rect x="36" y="3" width="8" height="8" fill="#00f5ff"/>
+                <rect class="turnart__bar" y="15" width="320" height="3" fill="#ff2d75"/>
+                <rect x="58" y="40" width="204" height="120" rx="6" fill="#00f5ff" opacity=".14"/>
+                <rect x="62" y="44" width="196" height="112" fill="url(#turnart-hole)"/>
+                <circle cx="76" cy="142" r="10" fill="#39ff14"/><circle cx="132" cy="142" r="10" fill="#ff2d75"/><circle cx="160" cy="142" r="10" fill="#00f5ff"/>
+                <circle cx="132" cy="114" r="10" fill="#00f5ff"/><circle cx="160" cy="114" r="10" fill="#ff2d75"/><circle cx="188" cy="142" r="10" fill="#39ff14"/>
+                <path class="turnart__cursor" d="M180 24h16l-8 10z" fill="#ff2d75"/>
+              </svg>
+            </div>
+            <div class="pace__body">
+              <ul class="chips pace__chips" data-pace-chip></ul>
+              <h3 class="pace__name">Chacun son tour</h3>
+              <p>Un seul joueur a la main, avec un chrono par tour qui défile à l’écran et sur son téléphone. Les autres suivent le plateau et préparent leur coup.</p>
+              <p class="pace__games" data-pace-games></p>
+              <a class="btn" href="/games.html?mode=turns">Jouer chacun son tour</a>
+            </div>
+          </article>
+        </div>
+        <!-- NOTE 2026-11 : le catalogue compte trois rythmes (taxonomy.js) ; les deux cartes ci-dessus sont remplies par landing.js
+             (data-mode), le rythme mixte tient ici en une phrase pour ne pas toucher à la grille de landing.css. -->
+        <div class="aside">
+          <div class="schema" data-art="mode-mixed" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64" aria-hidden="true" focusable="false" class="filter-art" style="stroke-width:2;stroke-linecap:square;stroke-linejoin:miter;--art-a:var(--cyan);--art-b:var(--pink);--art-c:var(--yellow);--art-d:var(--green)"><rect x="6" y="12" width="6" height="6" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="6" y="28" width="6" height="6" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="6" y="44" width="6" height="6" style="fill:var(--art-c, currentColor);stroke:none"/><path d="M16 15H62M16 31H62M16 47H62" style="fill:none;stroke:currentColor;opacity:0.35"/><rect x="16" y="13" width="14" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="32" y="29" width="14" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="48" y="45" width="14" height="4" style="fill:var(--art-c, currentColor);stroke:none"/><path d="M66 6V58" style="fill:none;stroke:currentColor;opacity:0.35;stroke-dasharray:2 3"/><rect x="70" y="13" width="12" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="70" y="29" width="12" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="70" y="45" width="12" height="4" style="fill:var(--art-c, currentColor);stroke:none"/><path d="M84 11L88 15L84 19" style="fill:none;stroke:var(--art-a, currentColor)"/><path d="M84 27L88 31L84 35" style="fill:none;stroke:var(--art-b, currentColor)"/><path d="M84 43L88 47L84 51" style="fill:none;stroke:var(--art-c, currentColor)"/></svg></div>
+          <p class="lead">Troisième rythme, <strong>mixte</strong>&nbsp;: on joue chacun son tour, avec des phases où tout le monde agit en même temps. <a href="/games.html?mode=mixed">Voir les jeux mixtes</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shelf" id="jeux" aria-labelledby="shelf-title">
+      <div class="container">
+        <div class="shelf__head">
+          <h2 class="title-lg" id="shelf-title">Quels jeux lancer ce soir&nbsp;?</h2>
+          <a class="shelf__all" href="/games.html">Parcourir tous les jeux</a>
+        </div>
+        <p class="sr-only" role="status" id="games-status"></p>
+        <!-- Les jeux officiels arrivent de web/assets/games/index.json sans attendre l'API ; l'API, si elle répond, met l'étagère à jour. -->
+        <div class="shelf__grid" id="games-grid" aria-busy="true">
+          <div class="gcard gcard--ghost" aria-hidden="true"></div>
+          <div class="gcard gcard--ghost" aria-hidden="true"></div>
+          <div class="gcard gcard--ghost" aria-hidden="true"></div>
+          <div class="gcard gcard--ghost" aria-hidden="true"></div>
+          <div class="gcard gcard--ghost" aria-hidden="true"></div>
+          <div class="gcard gcard--ghost" aria-hidden="true"></div>
+        </div>
+        <noscript><p class="notice">Active JavaScript pour voir l’aperçu, ou ouvre <a href="/games.html">la liste des jeux</a>.</p></noscript>
+      </div>
+    </section>
+
+    <section class="doors" aria-label="Deux façons d’utiliser Arcadian">
+      <div class="container doors__in">
+        <article class="door door--pink">
+          <h2 class="door__title">Tu reçois du monde</h2>
+          <p>Bar, soirée, anniversaire, événement&nbsp;: choisis un jeu, règle ses options pour le mettre à ton image (un message, le nom du lieu), affiche-le. Tes invités scannent et jouent.</p>
+          <a class="btn btn--primary" href="/jeux-de-soiree.html">Voir les jeux de soirée</a>
+        </article>
+        <article class="door door--cyan">
+          <h2 class="door__title">Tu as une idée de jeu</h2>
+          <p>Le Studio est en démonstration&nbsp;: tu choisis une envie, un rythme, un style et une musique, et il assemble un jeu jouable à partir de gabarits. L’écriture par une IA à partir de ta description n’est pas encore active (<a href="#studio-demo">où en est le Studio</a>).</p>
+          <a class="btn" href="/studio.html">Essayer le Studio</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section how" id="comment" aria-labelledby="how-title">
+      <div class="container">
+        <h2 class="title-lg how__title" id="how-title">Comment se lance une partie&nbsp;? En trois étapes</h2>
+        <ol class="steps">
+          <li class="step step--pink">
+            <span class="step__num" aria-hidden="true">1</span>
+            <div class="schema" data-art="how-tv" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64" aria-hidden="true" focusable="false" class="filter-art" style="stroke-width:2;stroke-linecap:square;stroke-linejoin:miter;--art-a:var(--cyan);--art-b:var(--pink);--art-c:var(--yellow);--art-d:var(--green)"><rect x="8" y="4" width="80" height="44" rx="2" ry="2" style="fill:none;stroke:var(--art-b, currentColor)"/><path d="M48 48V54M40 54H56" style="fill:none;stroke:var(--art-b, currentColor)"/><path d="M14 42H82" style="fill:none;stroke:currentColor;opacity:0.35"/><rect x="25" y="24" width="6" height="6" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="22" y="31.5" width="12" height="6" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="23.5" y="37.5" width="3" height="4.5" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="29.5" y="37.5" width="3" height="4.5" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="65" y="24" width="6" height="6" style="fill:var(--art-c, currentColor);stroke:none"/><rect x="62" y="31.5" width="12" height="6" style="fill:var(--art-c, currentColor);stroke:none"/><rect x="63.5" y="37.5" width="3" height="4.5" style="fill:var(--art-c, currentColor);stroke:none"/><rect x="69.5" y="37.5" width="3" height="4.5" style="fill:var(--art-c, currentColor);stroke:none"/><path d="M48 10L52 14L48 18L44 14Z" style="fill:currentColor;stroke:none"/></svg></div>
+            <h3 class="step__name">Choisir et ouvrir</h3>
+            <p>Prends un jeu dans le catalogue et ouvre-le sur une télé, un ordinateur ou un vidéoprojecteur. Règle ses options si tu veux&nbsp;: le salon s’ouvre, prêt à accueillir les joueurs.</p>
+          </li>
+          <li class="step step--cyan">
+            <span class="step__num" aria-hidden="true">2</span>
+            <div class="schema" data-art="how-scan" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64" aria-hidden="true" focusable="false" class="filter-art" style="stroke-width:2;stroke-linecap:square;stroke-linejoin:miter;--art-a:var(--cyan);--art-b:var(--pink);--art-c:var(--yellow);--art-d:var(--green)"><rect x="42" y="4" width="48" height="40" rx="2" ry="2" style="fill:none;stroke:var(--art-b, currentColor)"/><path d="M66 44V50M58 50H74" style="fill:none;stroke:var(--art-b, currentColor)"/><rect x="56" y="14" width="6" height="6" style="fill:none;stroke:currentColor"/><rect x="58" y="16" width="2" height="2" style="fill:currentColor;stroke:none"/><rect x="70" y="14" width="6" height="6" style="fill:none;stroke:currentColor"/><rect x="72" y="16" width="2" height="2" style="fill:currentColor;stroke:none"/><rect x="56" y="28" width="6" height="6" style="fill:none;stroke:currentColor"/><rect x="58" y="30" width="2" height="2" style="fill:currentColor;stroke:none"/><rect x="64" y="14" width="2" height="2" style="fill:currentColor;stroke:none"/><rect x="66" y="18" width="2" height="2" style="fill:currentColor;stroke:none"/><rect x="64" y="22" width="4" height="2" style="fill:currentColor;stroke:none"/><rect x="70" y="22" width="2" height="2" style="fill:currentColor;stroke:none"/><rect x="74" y="24" width="2" height="2" style="fill:currentColor;stroke:none"/><rect x="66" y="26" width="2" height="2" style="fill:currentColor;stroke:none"/><rect x="70" y="28" width="2" height="2" style="fill:currentColor;stroke:none"/><rect x="74" y="28" width="2" height="2" style="fill:currentColor;stroke:none"/><rect x="66" y="30" width="2" height="4" style="fill:currentColor;stroke:none"/><rect x="70" y="32" width="4" height="2" style="fill:currentColor;stroke:none"/><rect x="6" y="12" width="24" height="40" rx="4" ry="4" style="fill:none;stroke:currentColor"/><rect x="15" y="15" width="6" height="2" style="fill:currentColor;stroke:none"/><path d="M10 28V24H14M22 24H26V28M26 36V40H22M14 40H10V36" style="fill:none;stroke:var(--art-a, currentColor)"/><rect x="15" y="29" width="6" height="6" style="fill:var(--art-a, currentColor);stroke:none;opacity:0.35"/><path d="M34 26L54 14M34 38L54 34" style="fill:none;stroke:var(--art-c, currentColor);stroke-dasharray:2 3"/></svg></div>
+            <h3 class="step__name">Scanner le QR code</h3>
+            <p>Un QR code apparaît à l’écran&nbsp;: chacun le scanne avec son téléphone, sans appli ni compte. Pas de caméra sous la main&nbsp;? Un code de quatre lettres suffit.</p>
+          </li>
+          <li class="step step--green">
+            <span class="step__num" aria-hidden="true">3</span>
+            <div class="schema" data-art="how-pad" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64" aria-hidden="true" focusable="false" class="filter-art" style="stroke-width:2;stroke-linecap:square;stroke-linejoin:miter;--art-a:var(--cyan);--art-b:var(--pink);--art-c:var(--yellow);--art-d:var(--green)"><rect x="6" y="12" width="20" height="40" rx="4" ry="4" style="fill:none;stroke:currentColor;opacity:0.35"/><rect x="13" y="15" width="6" height="2" style="fill:currentColor;stroke:none;opacity:0.35"/><path d="M32 32H40" style="fill:none;stroke:var(--art-c, currentColor)"/><path d="M38 28L42 32L38 36" style="fill:none;stroke:var(--art-c, currentColor)"/><rect x="48" y="18" width="44" height="28" rx="6" ry="6" style="fill:none;stroke:currentColor"/><rect x="52" y="28" width="2" height="8" style="fill:currentColor;stroke:none"/><path d="M62 26H66V30H70V34H66V38H62V34H58V30H62Z" style="fill:var(--art-a, currentColor);stroke:none"/><circle cx="80" cy="36" r="3" style="fill:var(--art-b, currentColor);stroke:none"/><circle cx="86" cy="28" r="3" style="fill:var(--art-b, currentColor);stroke:none"/></svg></div>
+            <h3 class="step__name">Jouer</h3>
+            <p>Le téléphone devient la manette que le jeu demande. Dans certains jeux, des robots complètent la partie si vous manquez de monde, et un podium conclut chaque manche.</p>
+          </li>
+        </ol>
+        <p class="lead" style="margin-top: 36px">Tout le détail, du matériel à la fin de la partie, est dans <a href="/comment-ca-marche.html">Comment ça marche</a>.</p>
+      </div>
+    </section>
+
+    <section class="section proof" id="sdk" aria-labelledby="proof-title">
+      <div class="container proof__in">
+        <div class="proof__copy">
+          <h2 class="title-lg" id="proof-title">Pourquoi chaque jeu est-il jouable&nbsp;?</h2>
+          <p class="lead">Parce qu’il passe un contrôle avant d’entrer au catalogue. Les jeux sont écrits avec une IA, mais pas n’importe comment&nbsp;: dans un cadre, le SDK Arcadian. Salon, QR code, manette tactile, scores, pause, reconnexion et podium viennent du SDK et sont les mêmes dans tous les jeux.</p>
+          <dl class="facts">
+            <div class="fact">
+              <dt>Plus de 100 règles</dt>
+              <dd>Structure, manettes, rythme, lisibilité, équité&nbsp;: tout est écrit noir sur blanc. Celles qui se mesurent sont rejouées automatiquement sur des parties simulées.</dd>
+            </div>
+            <div class="fact">
+              <dt>Validé avant publication</dt>
+              <dd>Un jeu qui échoue au contrôle ne peut pas être publié&nbsp;: le rapport dit quelle règle n’est pas respectée, et le jeu est corrigé avant de revenir au contrôle.</dd>
+            </div>
+            <div class="fact">
+              <dt>Zéro installation</dt>
+              <dd>Le jeu tourne dans le navigateur de l’écran, isolé dans un bac à sable sans accès au réseau. Les téléphones ouvrent une simple page.</dd>
+            </div>
+          </dl>
+        </div>
+        <figure class="report">
+          <div class="report__head">
+            <span class="report__title">Rapport de validation</span>
+            <span class="tag">Exemple</span>
+          </div>
+          <ul class="report__rows">
+            <li><code>A6</code><span>Aucun accès au réseau ni au navigateur</span></li>
+            <li><code>A9</code><span>Aucune erreur, quelles que soient les entrées</span></li>
+            <li><code>B1</code><span>Jouable pour chaque nombre de joueurs annoncé</span></li>
+            <li><code>D2</code><span>La manche se termine toujours</span></li>
+            <li><code>I1</code><span>Calcul et dessin en 4 ms en moyenne par image</span></li>
+            <li><code>I2</code><span>Aucune valeur invalide dans l’état du jeu</span></li>
+          </ul>
+          <p class="report__verdict">Publiable</p>
+          <figcaption class="report__note">Exemple de rapport. Les six règles citées figurent dans la spécification du SDK.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section uses" id="usages" aria-labelledby="uses-title">
+      <div class="container">
+        <h2 class="title-lg uses__title" id="uses-title">Pour quelles occasions&nbsp;? Un jeu à l’image de ta soirée</h2>
+        <ul class="uses__list">
+          <li class="use">
+            <canvas class="use__icon" data-sprite="bar" width="12" height="12" aria-hidden="true"></canvas>
+            <div>
+              <h3 class="use__name">Au bar</h3>
+              <p>Un jeu personnalisable affiche le nom du bar, et le QR code reste sur l’écran derrière le comptoir. Les clients jouent entre deux verres, sans rien télécharger.</p>
+            </div>
+          </li>
+          <li class="use">
+            <canvas class="use__icon" data-sprite="cake" width="12" height="12" aria-hidden="true"></canvas>
+            <div>
+              <h3 class="use__name">Pour un anniversaire</h3>
+              <p>Un jeu au prénom de la star du jour, jusqu’à huit manettes dans le salon, des manches courtes pour que tout le monde passe.</p>
+            </div>
+          </li>
+          <li class="use">
+            <canvas class="use__icon" data-sprite="cup" width="12" height="12" aria-hidden="true"></canvas>
+            <div>
+              <h3 class="use__name">En entreprise</h3>
+              <p>Un tournoi entre équipes au séminaire ou à la pause. Un écran, un QR code, aucun logiciel à installer sur les postes.</p>
+            </div>
+          </li>
+          <li class="use">
+            <canvas class="use__icon" data-sprite="crowd" width="12" height="12" aria-hidden="true"></canvas>
+            <div>
+              <h3 class="use__name">En stream, mode foule</h3>
+              <p>Ton public se répartit en équipes, jusqu’à 2&nbsp;000 téléphones à la fois, et chaque équipe pilote ensemble son camp.</p>
+            </div>
+          </li>
+        </ul>
+        <p class="lead" style="margin-top: 28px">Un apéro, une soirée entre amis, un repas de famille&nbsp;? Retrouve les idées dans <a href="/jeux-de-soiree.html">les jeux de soirée sur la télé</a>.</p>
+      </div>
+    </section>
+
+    <!-- Questions de docs/SEO-GEO.md, réponses en deux phrases et sans chiffre qui vieillit (nombre de jeux, barème des crédits).
+         Le JSON-LD FAQPage de l'accueil vient de scripts/make-pages.js (#faq) : il doit dire la même chose que ce texte. -->
+    <section class="section faq" id="faq" aria-labelledby="faq-title">
+      <div class="container">
+        <h2 class="title-lg faq__title" id="faq-title">Questions fréquentes</h2>
+        <div class="faq__list">
+          <details class="faq__item">
+            <summary><h3>Faut-il installer une application&nbsp;?</h3></summary>
+            <p>Non, ni application ni compte pour jouer&nbsp;: le jeu s’ouvre dans le navigateur d’un grand écran, télévision, ordinateur ou vidéoprojecteur. Chaque joueur scanne le QR code avec son téléphone, qui devient sa manette.</p>
+            <div class="schema" data-art="how-scan" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64" aria-hidden="true" focusable="false" class="filter-art" style="stroke-width:2;stroke-linecap:square;stroke-linejoin:miter;--art-a:var(--cyan);--art-b:var(--pink);--art-c:var(--yellow);--art-d:var(--green)"><rect x="42" y="4" width="48" height="40" rx="2" ry="2" style="fill:none;stroke:var(--art-b, currentColor)"/><path d="M66 44V50M58 50H74" style="fill:none;stroke:var(--art-b, currentColor)"/><rect x="56" y="14" width="6" height="6" style="fill:none;stroke:currentColor"/><rect x="58" y="16" width="2" height="2" style="fill:currentColor;stroke:none"/><rect x="70" y="14" width="6" height="6" style="fill:none;stroke:currentColor"/><rect x="72" y="16" width="2" height="2" style="fill:currentColor;stroke:none"/><rect x="56" y="28" width="6" height="6" style="fill:none;stroke:currentColor"/><rect x="58" y="30" width="2" height="2" style="fill:currentColor;stroke:none"/><rect x="64" y="14" width="2" height="2" style="fill:currentColor;stroke:none"/><rect x="66" y="18" width="2" height="2" style="fill:currentColor;stroke:none"/><rect x="64" y="22" width="4" height="2" style="fill:currentColor;stroke:none"/><rect x="70" y="22" width="2" height="2" style="fill:currentColor;stroke:none"/><rect x="74" y="24" width="2" height="2" style="fill:currentColor;stroke:none"/><rect x="66" y="26" width="2" height="2" style="fill:currentColor;stroke:none"/><rect x="70" y="28" width="2" height="2" style="fill:currentColor;stroke:none"/><rect x="74" y="28" width="2" height="2" style="fill:currentColor;stroke:none"/><rect x="66" y="30" width="2" height="4" style="fill:currentColor;stroke:none"/><rect x="70" y="32" width="4" height="2" style="fill:currentColor;stroke:none"/><rect x="6" y="12" width="24" height="40" rx="4" ry="4" style="fill:none;stroke:currentColor"/><rect x="15" y="15" width="6" height="2" style="fill:currentColor;stroke:none"/><path d="M10 28V24H14M22 24H26V28M26 36V40H22M14 40H10V36" style="fill:none;stroke:var(--art-a, currentColor)"/><rect x="15" y="29" width="6" height="6" style="fill:var(--art-a, currentColor);stroke:none;opacity:0.35"/><path d="M34 26L54 14M34 38L54 34" style="fill:none;stroke:var(--art-c, currentColor);stroke-dasharray:2 3"/></svg></div>
+          </details>
+          <details class="faq__item">
+            <summary><h3>Combien de joueurs peuvent jouer ensemble&nbsp;?</h3></summary>
+            <p>Selon le jeu, de 1 à 8 joueurs, chacun avec son téléphone. En mode foule, toute la salle joue en équipes, jusqu’à 2&nbsp;000 téléphones.</p>
+            <div class="schemas schemas--quad" aria-hidden="true"><div class="schema" data-art="players-2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64" aria-hidden="true" focusable="false" class="filter-art" style="stroke-width:2;stroke-linecap:square;stroke-linejoin:miter;--art-a:var(--cyan);--art-b:var(--pink);--art-c:var(--yellow);--art-d:var(--green)"><rect x="30" y="18" width="8" height="8" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="26" y="28" width="16" height="8" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="28" y="36" width="4" height="6" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="36" y="36" width="4" height="6" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="58" y="18" width="8" height="8" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="54" y="28" width="16" height="8" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="56" y="36" width="4" height="6" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="64" y="36" width="4" height="6" style="fill:var(--art-b, currentColor);stroke:none"/><path d="M14 48H82" style="fill:none;stroke:currentColor;opacity:0.35"/></svg></div><div class="schema" data-art="players-3-4"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64" aria-hidden="true" focusable="false" class="filter-art" style="stroke-width:2;stroke-linecap:square;stroke-linejoin:miter;--art-a:var(--cyan);--art-b:var(--pink);--art-c:var(--yellow);--art-d:var(--green)"><rect x="19" y="22" width="6" height="6" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="16" y="29.5" width="12" height="6" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="17.5" y="35.5" width="3" height="4.5" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="23.5" y="35.5" width="3" height="4.5" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="37" y="22" width="6" height="6" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="34" y="29.5" width="12" height="6" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="35.5" y="35.5" width="3" height="4.5" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="41.5" y="35.5" width="3" height="4.5" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="55" y="22" width="6" height="6" style="fill:var(--art-c, currentColor);stroke:none"/><rect x="52" y="29.5" width="12" height="6" style="fill:var(--art-c, currentColor);stroke:none"/><rect x="53.5" y="35.5" width="3" height="4.5" style="fill:var(--art-c, currentColor);stroke:none"/><rect x="59.5" y="35.5" width="3" height="4.5" style="fill:var(--art-c, currentColor);stroke:none"/><rect x="73" y="22" width="6" height="6" style="fill:currentColor;stroke:none;opacity:0.35"/><rect x="70" y="29.5" width="12" height="6" style="fill:currentColor;stroke:none;opacity:0.35"/><rect x="71.5" y="35.5" width="3" height="4.5" style="fill:currentColor;stroke:none;opacity:0.35"/><rect x="77.5" y="35.5" width="3" height="4.5" style="fill:currentColor;stroke:none;opacity:0.35"/><path d="M10 46H86" style="fill:none;stroke:currentColor;opacity:0.35"/></svg></div><div class="schema" data-art="players-5-8"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64" aria-hidden="true" focusable="false" class="filter-art" style="stroke-width:2;stroke-linecap:square;stroke-linejoin:miter;--art-a:var(--cyan);--art-b:var(--pink);--art-c:var(--yellow);--art-d:var(--green)"><rect x="24" y="10" width="4" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="22" y="15" width="8" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="23" y="19" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="27" y="19" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="38" y="10" width="4" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="36" y="15" width="8" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="37" y="19" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="41" y="19" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="52" y="10" width="4" height="4" style="fill:var(--art-c, currentColor);stroke:none"/><rect x="50" y="15" width="8" height="4" style="fill:var(--art-c, currentColor);stroke:none"/><rect x="51" y="19" width="2" height="3" style="fill:var(--art-c, currentColor);stroke:none"/><rect x="55" y="19" width="2" height="3" style="fill:var(--art-c, currentColor);stroke:none"/><rect x="66" y="10" width="4" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="64" y="15" width="8" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="65" y="19" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="69" y="19" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="30" y="30" width="4" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="28" y="35" width="8" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="29" y="39" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="33" y="39" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="44" y="30" width="4" height="4" style="fill:var(--art-c, currentColor);stroke:none;opacity:0.35"/><rect x="42" y="35" width="8" height="4" style="fill:var(--art-c, currentColor);stroke:none;opacity:0.35"/><rect x="43" y="39" width="2" height="3" style="fill:var(--art-c, currentColor);stroke:none;opacity:0.35"/><rect x="47" y="39" width="2" height="3" style="fill:var(--art-c, currentColor);stroke:none;opacity:0.35"/><rect x="58" y="30" width="4" height="4" style="fill:var(--art-a, currentColor);stroke:none;opacity:0.35"/><rect x="56" y="35" width="8" height="4" style="fill:var(--art-a, currentColor);stroke:none;opacity:0.35"/><rect x="57" y="39" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none;opacity:0.35"/><rect x="61" y="39" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none;opacity:0.35"/><rect x="72" y="30" width="4" height="4" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="70" y="35" width="8" height="4" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="71" y="39" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="75" y="39" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><path d="M10 48H86" style="fill:none;stroke:currentColor;opacity:0.35"/></svg></div><div class="schema" data-art="players-foule"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64" aria-hidden="true" focusable="false" class="filter-art" style="stroke-width:2;stroke-linecap:square;stroke-linejoin:miter;--art-a:var(--cyan);--art-b:var(--pink);--art-c:var(--yellow);--art-d:var(--green)"><rect x="8" y="6" width="4" height="4" style="fill:var(--art-a, currentColor);stroke:none;opacity:0.35"/><rect x="6" y="11" width="8" height="4" style="fill:var(--art-a, currentColor);stroke:none;opacity:0.35"/><rect x="7" y="15" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none;opacity:0.35"/><rect x="11" y="15" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none;opacity:0.35"/><rect x="18" y="6" width="4" height="4" style="fill:var(--art-a, currentColor);stroke:none;opacity:0.35"/><rect x="16" y="11" width="8" height="4" style="fill:var(--art-a, currentColor);stroke:none;opacity:0.35"/><rect x="17" y="15" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none;opacity:0.35"/><rect x="21" y="15" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none;opacity:0.35"/><rect x="28" y="6" width="4" height="4" style="fill:var(--art-a, currentColor);stroke:none;opacity:0.35"/><rect x="26" y="11" width="8" height="4" style="fill:var(--art-a, currentColor);stroke:none;opacity:0.35"/><rect x="27" y="15" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none;opacity:0.35"/><rect x="31" y="15" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none;opacity:0.35"/><rect x="38" y="6" width="4" height="4" style="fill:var(--art-a, currentColor);stroke:none;opacity:0.35"/><rect x="36" y="11" width="8" height="4" style="fill:var(--art-a, currentColor);stroke:none;opacity:0.35"/><rect x="37" y="15" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none;opacity:0.35"/><rect x="41" y="15" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none;opacity:0.35"/><rect x="48" y="6" width="4" height="4" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="46" y="11" width="8" height="4" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="47" y="15" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="51" y="15" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="58" y="6" width="4" height="4" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="56" y="11" width="8" height="4" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="57" y="15" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="61" y="15" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="68" y="6" width="4" height="4" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="66" y="11" width="8" height="4" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="67" y="15" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="71" y="15" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="78" y="6" width="4" height="4" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="76" y="11" width="8" height="4" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="77" y="15" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="81" y="15" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="88" y="6" width="4" height="4" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="86" y="11" width="8" height="4" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="87" y="15" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="91" y="15" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="14" y="20" width="4" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="12" y="25" width="8" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="13" y="29" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="17" y="29" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="24" y="20" width="4" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="22" y="25" width="8" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="23" y="29" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="27" y="29" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="34" y="20" width="4" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="32" y="25" width="8" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="33" y="29" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="37" y="29" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="44" y="20" width="4" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="42" y="25" width="8" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="43" y="29" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="47" y="29" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="54" y="20" width="4" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="52" y="25" width="8" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="53" y="29" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="57" y="29" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="64" y="20" width="4" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="62" y="25" width="8" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="63" y="29" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="67" y="29" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="74" y="20" width="4" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="72" y="25" width="8" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="73" y="29" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="77" y="29" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="84" y="20" width="4" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="82" y="25" width="8" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="83" y="29" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="87" y="29" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="8" y="34" width="4" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="6" y="39" width="8" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="7" y="43" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="11" y="43" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="18" y="34" width="4" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="16" y="39" width="8" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="17" y="43" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="21" y="43" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="28" y="34" width="4" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="26" y="39" width="8" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="27" y="43" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="31" y="43" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="38" y="34" width="4" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="36" y="39" width="8" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="37" y="43" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="41" y="43" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="48" y="34" width="4" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="46" y="39" width="8" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="47" y="43" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="51" y="43" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="58" y="34" width="4" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="56" y="39" width="8" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="57" y="43" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="61" y="43" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="68" y="34" width="4" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="66" y="39" width="8" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="67" y="43" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="71" y="43" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="78" y="34" width="4" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="76" y="39" width="8" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="77" y="43" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="81" y="43" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="88" y="34" width="4" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="86" y="39" width="8" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="87" y="43" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="91" y="43" width="2" height="3" style="fill:var(--art-b, currentColor);stroke:none"/><path d="M4 50H92" style="fill:none;stroke:currentColor;opacity:0.35"/></svg></div></div>
+          </details>
+          <details class="faq__item">
+            <summary><h3>Est-ce payant&nbsp;?</h3></summary>
+            <p>Jouer est gratuit et sans compte. Aucun paiement n’existe aujourd’hui&nbsp;: ni achat, ni abonnement, ni publicité. Seul le Studio, en démonstration, demande un compte et utilise des crédits offerts à l’inscription.</p>
+          </details>
+          <details class="faq__item">
+            <summary><h3>Quels jeux sont disponibles&nbsp;?</h3></summary>
+            <p>Le catalogue réunit plus de vingt jeux officiels&nbsp;: réflexe, arène, course, bluff, mémoire, stratégie, coopération. Ils se jouent en temps réel, au tour par tour ou en rythme mixte, et chaque fiche montre le vrai jeu en images, le nombre de joueurs et la manette utilisée.</p>
+          </details>
+          <details class="faq__item">
+            <summary><h3>Faut-il une télévision&nbsp;?</h3></summary>
+            <p>Non&nbsp;: un grand écran rend la partie plus conviviale, mais il n’est pas obligatoire. Sans lui, le jeu s’affiche sur chaque téléphone, entre les commandes de la manette, et la partie se lance quand même.</p>
+          </details>
+          <details class="faq__item">
+            <summary><h3>Peut-on jouer au clavier&nbsp;?</h3></summary>
+            <p>Non, on joue toujours avec son téléphone. Il sert de manette, d’écran secret pour ce que toi seul dois voir (tes cartes, ton rôle, un indice) et d’écran du jeu quand il n’y a pas de télé.</p>
+            <div class="schemas" aria-hidden="true"><div class="schema" data-art="how-pad"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64" aria-hidden="true" focusable="false" class="filter-art" style="stroke-width:2;stroke-linecap:square;stroke-linejoin:miter;--art-a:var(--cyan);--art-b:var(--pink);--art-c:var(--yellow);--art-d:var(--green)"><rect x="6" y="12" width="20" height="40" rx="4" ry="4" style="fill:none;stroke:currentColor;opacity:0.35"/><rect x="13" y="15" width="6" height="2" style="fill:currentColor;stroke:none;opacity:0.35"/><path d="M32 32H40" style="fill:none;stroke:var(--art-c, currentColor)"/><path d="M38 28L42 32L38 36" style="fill:none;stroke:var(--art-c, currentColor)"/><rect x="48" y="18" width="44" height="28" rx="6" ry="6" style="fill:none;stroke:currentColor"/><rect x="52" y="28" width="2" height="8" style="fill:currentColor;stroke:none"/><path d="M62 26H66V30H70V34H66V38H62V34H58V30H62Z" style="fill:var(--art-a, currentColor);stroke:none"/><circle cx="80" cy="36" r="3" style="fill:var(--art-b, currentColor);stroke:none"/><circle cx="86" cy="28" r="3" style="fill:var(--art-b, currentColor);stroke:none"/></svg></div><div class="schema" data-art="how-secret"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64" aria-hidden="true" focusable="false" class="filter-art" style="stroke-width:2;stroke-linecap:square;stroke-linejoin:miter;--art-a:var(--purple);--art-b:var(--pink);--art-c:var(--yellow);--art-d:var(--green)"><rect x="18" y="8" width="28" height="48" rx="4" ry="4" style="fill:none;stroke:currentColor"/><rect x="29" y="11" width="6" height="2" style="fill:currentColor;stroke:none"/><rect x="24" y="18" width="16" height="24" rx="2" ry="2" style="fill:none;stroke:var(--art-a, currentColor)"/><path d="M32 23L37 30L32 37L27 30Z" style="fill:var(--art-a, currentColor);stroke:none"/><path d="M56 32Q68 20 80 32Q68 44 56 32Z" style="fill:none;stroke:var(--art-c, currentColor)"/><circle cx="68" cy="32" r="3" style="fill:var(--art-c, currentColor);stroke:none"/><path d="M58 44L78 20" style="fill:none;stroke:var(--art-c, currentColor)"/></svg></div></div>
+          </details>
+          <details class="faq__item">
+            <summary><h3>Quelle différence entre temps réel, tour par tour et mixte&nbsp;?</h3></summary>
+            <p>En temps réel, tout le monde joue en même temps, en manches courtes. Au tour par tour, un seul joueur a la main avec un chrono par tour, pendant que les autres suivent le plateau et préparent leur coup. Le rythme mixte combine les deux&nbsp;: on joue chacun son tour, avec des phases où tout le monde agit en même temps.</p>
+            <div class="schemas" aria-hidden="true"><div class="schema" data-art="mode-realtime"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64" aria-hidden="true" focusable="false" class="filter-art" style="stroke-width:2;stroke-linecap:square;stroke-linejoin:miter;--art-a:var(--cyan);--art-b:var(--pink);--art-c:var(--yellow);--art-d:var(--green)"><rect x="6" y="12" width="6" height="6" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="6" y="28" width="6" height="6" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="6" y="44" width="6" height="6" style="fill:var(--art-c, currentColor);stroke:none"/><rect x="18" y="13" width="60" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="18" y="29" width="60" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="18" y="45" width="60" height="4" style="fill:var(--art-c, currentColor);stroke:none"/><path d="M80 11L84 15L80 19" style="fill:none;stroke:var(--art-a, currentColor)"/><path d="M80 27L84 31L80 35" style="fill:none;stroke:var(--art-b, currentColor)"/><path d="M80 43L84 47L80 51" style="fill:none;stroke:var(--art-c, currentColor)"/><path d="M90 6V58" style="fill:none;stroke:currentColor;opacity:0.35;stroke-dasharray:2 3"/></svg></div><div class="schema" data-art="mode-turns"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64" aria-hidden="true" focusable="false" class="filter-art" style="stroke-width:2;stroke-linecap:square;stroke-linejoin:miter;--art-a:var(--yellow);--art-b:var(--cyan);--art-c:var(--yellow);--art-d:var(--green)"><rect x="11" y="30" width="6" height="6" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="8" y="37.5" width="12" height="6" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="9.5" y="43.5" width="3" height="4.5" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="15.5" y="43.5" width="3" height="4.5" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="33" y="30" width="6" height="6" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="30" y="37.5" width="12" height="6" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="31.5" y="43.5" width="3" height="4.5" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="37.5" y="43.5" width="3" height="4.5" style="fill:var(--art-b, currentColor);stroke:none;opacity:0.35"/><rect x="55" y="30" width="6" height="6" style="fill:var(--art-c, currentColor);stroke:none;opacity:0.35"/><rect x="52" y="37.5" width="12" height="6" style="fill:var(--art-c, currentColor);stroke:none;opacity:0.35"/><rect x="53.5" y="43.5" width="3" height="4.5" style="fill:var(--art-c, currentColor);stroke:none;opacity:0.35"/><rect x="59.5" y="43.5" width="3" height="4.5" style="fill:var(--art-c, currentColor);stroke:none;opacity:0.35"/><rect x="77" y="30" width="6" height="6" style="fill:currentColor;stroke:none;opacity:0.35"/><rect x="74" y="37.5" width="12" height="6" style="fill:currentColor;stroke:none;opacity:0.35"/><rect x="75.5" y="43.5" width="3" height="4.5" style="fill:currentColor;stroke:none;opacity:0.35"/><rect x="81.5" y="43.5" width="3" height="4.5" style="fill:currentColor;stroke:none;opacity:0.35"/><path d="M16 24Q26 6 36 22" style="fill:none;stroke:var(--art-c, currentColor)"/><path d="M32 20L36 24L40 20" style="fill:none;stroke:var(--art-c, currentColor)"/><path d="M58 24Q68 10 78 22" style="fill:none;stroke:var(--art-c, currentColor);opacity:0.35;stroke-dasharray:2 3"/><path d="M4 52H92" style="fill:none;stroke:currentColor;opacity:0.35"/></svg></div><div class="schema" data-art="mode-mixed"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64" aria-hidden="true" focusable="false" class="filter-art" style="stroke-width:2;stroke-linecap:square;stroke-linejoin:miter;--art-a:var(--cyan);--art-b:var(--pink);--art-c:var(--yellow);--art-d:var(--green)"><rect x="6" y="12" width="6" height="6" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="6" y="28" width="6" height="6" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="6" y="44" width="6" height="6" style="fill:var(--art-c, currentColor);stroke:none"/><path d="M16 15H62M16 31H62M16 47H62" style="fill:none;stroke:currentColor;opacity:0.35"/><rect x="16" y="13" width="14" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="32" y="29" width="14" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="48" y="45" width="14" height="4" style="fill:var(--art-c, currentColor);stroke:none"/><path d="M66 6V58" style="fill:none;stroke:currentColor;opacity:0.35;stroke-dasharray:2 3"/><rect x="70" y="13" width="12" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="70" y="29" width="12" height="4" style="fill:var(--art-b, currentColor);stroke:none"/><rect x="70" y="45" width="12" height="4" style="fill:var(--art-c, currentColor);stroke:none"/><path d="M84 11L88 15L84 19" style="fill:none;stroke:var(--art-a, currentColor)"/><path d="M84 27L88 31L84 35" style="fill:none;stroke:var(--art-b, currentColor)"/><path d="M84 43L88 47L84 51" style="fill:none;stroke:var(--art-c, currentColor)"/></svg></div></div>
+          </details>
+          <details class="faq__item">
+            <summary><h3>Peut-on l’utiliser dans un bar, une entreprise ou un événement&nbsp;?</h3></summary>
+            <p>Oui&nbsp;: l’organisateur règle les options du jeu, par exemple le nom du lieu ou un message, puis affiche le QR code sur l’écran de la salle. Chacun rejoint la partie depuis son téléphone, et le mode foule fait jouer un grand public en équipes.</p>
+          </details>
+          <details class="faq__item">
+            <summary><h3>Peut-on créer son propre jeu&nbsp;?</h3></summary>
+            <p>Le Studio est en démonstration&nbsp;: avec un compte, tu choisis une envie, un rythme, un style et une musique, et il assemble un jeu jouable à partir de gabarits. L’écriture d’un jeu par une IA à partir de ta description n’est pas encore active.</p>
+            <div class="schema" data-art="how-create" data-tag="Démo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64" aria-hidden="true" focusable="false" class="filter-art" style="stroke-width:2;stroke-linecap:square;stroke-linejoin:miter;--art-a:var(--cyan);--art-b:var(--pink);--art-c:var(--yellow);--art-d:var(--green)"><rect x="4" y="12" width="36" height="26" rx="4" ry="4" style="fill:none;stroke:var(--art-a, currentColor)"/><path d="M12 38V46L20 38" style="fill:none;stroke:var(--art-a, currentColor)"/><path d="M10 20H34M10 26H34M10 32H26" style="fill:none;stroke:var(--art-a, currentColor);opacity:0.35"/><path d="M44 26H52" style="fill:none;stroke:var(--art-c, currentColor)"/><path d="M50 22L54 26L50 30" style="fill:none;stroke:var(--art-c, currentColor)"/><rect x="58" y="10" width="34" height="32" rx="2" ry="2" style="fill:none;stroke:var(--art-b, currentColor)"/><path d="M62 36H88" style="fill:none;stroke:var(--art-b, currentColor);opacity:0.35"/><rect x="68" y="24" width="4" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="66" y="29" width="8" height="4" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="67" y="33" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none"/><rect x="71" y="33" width="2" height="3" style="fill:var(--art-a, currentColor);stroke:none"/><circle cx="82" cy="22" r="3" style="fill:var(--art-c, currentColor);stroke:none"/><path d="M54 2V10M50 6H58" style="fill:none;stroke:var(--art-c, currentColor)"/><path d="M90 46V54M86 50H94" style="fill:none;stroke:var(--art-c, currentColor)"/></svg></div>
+          </details>
+          <details class="faq__item">
+            <summary><h3>Les jeux sont-ils vraiment jouables&nbsp;?</h3></summary>
+            <p>Un jeu n’entre au catalogue que s’il passe le validateur du SDK Arcadian, qui analyse son code et rejoue des parties simulées. Aucune erreur quelles que soient les entrées, une manche qui se termine toujours, aucun accès au réseau&nbsp;: tous les jeux officiels passent ce contrôle.</p>
+          </details>
+          <!-- Dans la liste (et non après) : sur grand écran, .faq .container est une grille à deux colonnes, la phrase irait sous le titre. -->
+          <p class="lead" style="margin-top: 18px">Il te reste une question&nbsp;? <a href="/faq.html">La FAQ complète</a> répond sur le matériel, les joueurs, le prix et les données.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOTE 2026-11 : le champ d'idée a quitté le hero. L'IA de création n'est pas branchée, le Studio assemble des gabarits :
+         la page le dit avant de proposer le champ. landing.js lie #idea-form et #idea-chips où qu'ils soient dans la page. -->
+    <section class="section money" id="studio-demo" aria-labelledby="studio-demo-title">
+      <div class="container">
+        <h2 class="title-lg money__title" id="studio-demo-title">Où en est le Studio&nbsp;?</h2>
+        <div class="money__cols">
+          <div class="money__col money__col--now">
+            <h3 class="money__when">Aujourd’hui, en démonstration</h3>
+            <ul>
+              <li>Tu choisis une envie, un rythme, un but, un style et une musique.</li>
+              <li>Le Studio assemble un jeu jouable à partir de gabarits, que tu essaies aussitôt.</li>
+              <li>Un jeu composé dans le Studio reste à toi. Pendant la préversion, comptes et jeux créés peuvent être effacés.</li>
+            </ul>
+          </div>
+          <div class="money__col money__col--soon">
+            <h3 class="money__when">Pas encore là <span class="tag">Aucune date</span></h3>
+            <ul>
+              <li>L’écriture d’un jeu par une IA à partir de ta description&nbsp;: pas active, aucune date annoncée.</li>
+              <li>Un catalogue durable pour les jeux des créateurs&nbsp;: il manque encore une base de données.</li>
+            </ul>
+          </div>
+        </div>
+
+        <form class="idea" action="/studio.html" method="get" id="idea-form" style="margin-top: 36px; max-width: 880px">
+          <label class="idea__label" for="idea-input">Ton idée de jeu, pour essayer le Studio</label>
+          <div class="idea__row">
+            <textarea class="idea__input" id="idea-input" name="idea" rows="2" maxlength="300" required
+              placeholder="Des robots sumo qui se poussent hors d’un ring…"></textarea>
+            <button class="btn btn--primary idea__go" type="submit">Essayer le Studio</button>
+          </div>
+          <p class="hero__note">En démonstration, ton idée part dans le brief du Studio, qui assemble un gabarit jouable.</p>
+        </form>
+        <div class="ideas" id="idea-chips" style="margin-top: 16px; max-width: 880px">
+          <span class="ideas__label">Pas d’idée&nbsp;? Pars de là&nbsp;:</span>
+          <button type="button" class="ideas__chip">Course de limaces sur le comptoir d’un bar</button>
+          <button type="button" class="ideas__chip">Un jeu de cartes où chacun cache sa main sur son téléphone</button>
+          <button type="button" class="ideas__chip">Deux équipes tirent sur une corde, toute la salle joue</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section money" id="modele" aria-labelledby="money-title">
+      <div class="container">
+        <h2 class="title-lg money__title" id="money-title">Combien ça coûte, et qui gagne quoi&nbsp;?</h2>
+        <div class="money__cols">
+          <div class="money__col money__col--now">
+            <h3 class="money__when">Aujourd’hui</h3>
+            <ul>
+              <li>Créer est offert&nbsp;: tu reçois des crédits de bienvenue à l’inscription.</li>
+              <li>Une génération qui échoue au contrôle ne te coûte aucun crédit.</li>
+              <li>Lancer une partie et la rejoindre ne coûte rien.</li>
+            </ul>
+          </div>
+          <div class="money__col money__col--soon">
+            <h3 class="money__when">Prévu <span class="tag">Pas encore actif</span></h3>
+            <ul>
+              <li>Une part des dépenses faites dans un jeu sera reversée à son créateur.</li>
+              <li>Arcadian prendra une commission sur ces dépenses&nbsp;: c’est notre modèle, autant le dire tout de suite.</li>
+              <li>D’ici là, aucun paiement n’est demandé et aucun revenu n’est versé.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="lead" style="margin-top: 28px">Où en est le projet, et qui l’édite&nbsp;? La page <a href="/a-propos.html">À propos</a> fait le point.</p>
+      </div>
+    </section>
+
+    <section class="outro" aria-labelledby="outro-title">
+      <img class="outro__bg" src="/assets/arcade-room.jpg" alt="" width="1024" height="1024" loading="lazy" decoding="async">
+      <div class="container outro__in">
+        <h2 class="title-xl outro__title" id="outro-title">Prêt pour la première partie&nbsp;?</h2>
+        <p class="lead outro__lead">Choisis un jeu, affiche-le sur l’écran et fais scanner le QR code&nbsp;: ta soirée peut commencer.</p>
+        <div class="outro__cta">
+          <a class="btn btn--primary btn--lg" href="/games.html">Choisir un jeu</a>
+          <a class="btn btn--lg" href="/comment-ca-marche.html">Comment ça marche</a>
+          <!-- Bouton révélé par /js/home-share.js : menu de partage du téléphone, ou copie du lien (l'adresse vient de config.js). -->
+          <button type="button" class="btn btn--lg hidden" data-share data-share-title="Arcadian : jeux rétro multijoueur" data-share-text="Le jeu sur la télé, les téléphones pour manettes, rien à installer. Gratuit et sans compte." data-share-url="/">Partager Arcadian</button>
+          <p class="sr-only" role="status" data-share-status></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer data-chrome="footer">
+    <!-- chrome:debut -->
+    <div class="footer"><div class="container" style="display:grid;gap:24px">
+      <p><a class="nav__logo" href="/" aria-label="Arcadian, accueil">ARCADIAN</a></p>
+      <p>Des jeux rétro multijoueur. Le jeu sur un écran, ton téléphone pour manette, rien à installer.</p>
+      <nav aria-label="Pied de page" style="display:flex;flex-wrap:wrap;gap:24px 48px">
+        <div><h2 class="eyebrow">Jouer</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/games.html">Tous les jeux</a></li><li><a href="/jeux-de-soiree.html">Jeux de soirée</a></li><li><a href="/comment-ca-marche.html">Comment ça marche</a></li><li><a href="/c.html" rel="nofollow">Rejoindre une partie</a></li></ul></div>
+        <div><h2 class="eyebrow">Jeux officiels</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/jeux/balle-traqueuse.html">Balle Traqueuse</a></li><li><a href="/jeux/boom-royal.html">Boom Royal</a></li><li><a href="/jeux/canon-party.html">Canon Party</a></li><li><a href="/jeux/cavale-express.html">Cavale Express</a></li><li><a href="/jeux/chantier-piege.html">Chantier Piégé</a></li><li><a href="/jeux/chars-en-furie.html">Chars en furie</a></li><li><a href="/jeux/coffres-maudits.html">Coffres Maudits</a></li><li><a href="/jeux/colonnes-neon.html">Colonnes Néon</a></li><li><a href="/jeux/degaine.html">Dégaine !</a></li><li><a href="/jeux/envol-royal.html">Envol Royal</a></li><li><a href="/jeux/equipage-panique.html">Équipage Paniqué</a></li><li><a href="/jeux/escalier-express.html">Escalier Express</a></li><li><a href="/jeux/evasion-neon.html">Évasion Néon</a></li><li><a href="/jeux/fabrique-a-memes.html">Fabrique à Mèmes</a></li><li><a href="/jeux/foot-ressort.html">Foot Ressort</a></li><li><a href="/jeux/foule-folle.html">Foule Folle</a></li><li><a href="/jeux/gloutons-du-dedale.html">Gloutons du Dédale</a></li><li><a href="/jeux/gouffre-glouton.html">Gouffre Glouton</a></li><li><a href="/jeux/gros-bobards.html">Gros Bobards</a></li><li><a href="/jeux/ile-en-panique.html">Île en Panique</a></li><li><a href="/jeux/lave-montante.html">Lave Montante</a></li><li><a href="/jeux/le-colosse.html">Le Colosse</a></li><li><a href="/jeux/menteur-neon.html">Menteur Néon</a></li><li><a href="/jeux/micro-folies.html">Micro Folies</a></li><li><a href="/jeux/minorite-neon.html">Minorité Néon</a></li><li><a href="/jeux/mot-sur-le-front.html">Mot sur le Front</a></li><li><a href="/jeux/neon-boum.html">Néon Boum</a></li><li><a href="/jeux/paires-eclair.html">Paires Éclair</a></li><li><a href="/jeux/patate-chaude.html">Patate Chaude</a></li><li><a href="/jeux/petanque-cosmique.html">Pétanque Cosmique</a></li><li><a href="/jeux/pioche-piegee.html">Pioche Piégée</a></li><li><a href="/jeux/pluie-de-meteores.html">Pluie de Météores</a></li><li><a href="/jeux/quiz-fusee.html">Quiz Fusée</a></li><li><a href="/jeux/pong-party.html">Raquette Party</a></li><li><a href="/jeux/reflexe-couleur.html">Réflexe Couleur</a></li><li><a href="/jeux/serpents-neon.html">Serpents Néon</a></li><li><a href="/jeux/sprint-pouce.html">Sprint Pouce</a></li><li><a href="/jeux/stop-ou-fonce.html">Stop ou Fonce</a></li><li><a href="/jeux/sumo-neon.html">Sumo Néon</a></li><li><a href="/jeux/tempo-neon.html">Tempo Néon</a></li><li><a href="/jeux/territoire-neon.html">Territoire Néon</a></li><li><a href="/jeux/tir-a-la-corde.html">Tir à la corde</a></li><li><a href="/jeux/toits-branlants.html">Toits Branlants</a></li><li><a href="/jeux/tours-de-garde.html">Tours de Garde</a></li><li><a href="/jeux/traitre-a-bord.html">Traître à Bord</a></li></ul></div>
+        <div><h2 class="eyebrow">Créer</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/studio.html">Le Studio (démo)</a></li></ul></div>
+        <div><h2 class="eyebrow">Informations</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/faq.html">Questions fréquentes</a></li><li><a href="/a-propos.html">À propos</a></li><li><a href="/legal.html#mentions">Mentions légales</a></li><li><a href="/legal.html#conditions">Conditions d’utilisation</a></li><li><a href="/legal.html#confidentialite">Confidentialité</a></li></ul></div>
+      </nav>
+    </div></div>
+    <!-- chrome:fin -->
+  </footer>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/chrome.js"></script>
+  <script src="/js/taxonomy.js"></script>
+  <script src="/js/game-card.js"></script>
+  <script src="/js/landing.js"></script>
+  <script src="/js/home-share.js"></script>
+</body>
+</html>

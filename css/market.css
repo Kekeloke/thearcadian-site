@@ -1,0 +1,325 @@
+/* Arcadian — marketplace : catalogue (games.html), fiche (game.html) et carte de jeu partagée (web/js/game-card.js).
+   index.html charge aussi ce fichier pour les cartes de son aperçu du catalogue : les noms de classes restent propres
+   au marketplace (game-*, chip, shots, gallery) pour ne rien toucher sur la page d'accueil.
+   Complète /css/base.css, ne le redéfinit pas. */
+
+/* ---------- Catalogue ---------- */
+.market-head { padding-block: clamp(40px, 7vw, 88px) clamp(20px, 3vw, 32px); }
+.market-head .lead { margin-bottom: 0; }
+
+.filters { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; margin-bottom: 18px; }
+.filters .field { margin-bottom: 0; }
+/* Tri caché depuis le 2026-11-29 (DEPRECATED, games.html) : `hidden` doit l'emporter sur le display de .field. */
+.filters .field[hidden] { display: none; }
+.filters__label { font: 700 12px/1 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.filters__search { position: relative; }
+.filters__search .input { padding-left: 44px; }
+.filters__search svg { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+
+/* Panneau « Trouve ton jeu » (questions illustrées, choix, pastilles) : /css/filters.css, chargée par games.html seule. */
+
+.catalog-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 40px; margin-bottom: 14px; }
+.select { appearance: none; padding-right: 40px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat; }
+.select option { background: var(--card-2); color: var(--text); }
+
+.seg { display: inline-flex; padding: 4px; gap: 4px; min-height: 48px; background: var(--card-2); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.seg__btn { min-height: 38px; padding: 0 16px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font: 700 12px/1 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: background 0.2s, color 0.2s; }
+.seg__btn:hover { color: var(--text); }
+.seg__btn[aria-pressed='true'] { background: var(--cyan); color: #04121a; }
+
+.catalog-count { margin: 0; font: 700 12px/1.6 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.game-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); padding-bottom: clamp(56px, 9vw, 120px); }
+/* Les cartes écartées par les puces restent dans la page : `hidden` doit l'emporter sur leur display. */
+.game-grid > [hidden] { display: none; }
+/* Petits jeux (games.js, 2026-11-29) : les jeux d'avant, en pixel, repliés sous un bouton pleine largeur après les gros
+   jeux ; .is-small-open sur la grille les montre (bouton, ou recherche en cours). */
+.game-grid:not(.is-small-open) > .game-card--small { display: none; }
+/* Vitrine : au catalogue, un gros jeu prend deux colonnes dès qu'il y en a au moins trois. */
+@media (min-width: 900px) {
+  #catalog > .game-card:not(.game-card--small) { grid-column: span 2; }
+}
+/* Sans le tri caché, la recherche prend toute la largeur. */
+.filters:has(> .field[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.catalog-more {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px;
+  min-height: 56px; margin: 8px 0; padding: 10px 20px;
+  border: 1px dashed color-mix(in srgb, var(--cyan) 55%, transparent); border-radius: 12px; background: transparent;
+  color: var(--text); cursor: pointer; transition: border-color 0.2s, background 0.2s;
+}
+@media (hover: hover) {
+  .catalog-more:hover { border-style: solid; background: color-mix(in srgb, var(--cyan) 8%, transparent); }
+}
+.catalog-more:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+.catalog-more__title { font: 400 13px/1.4 var(--font-pixel); text-transform: uppercase; }
+.catalog-more__count { min-width: 26px; height: 24px; padding: 0 8px; border-radius: 999px; background: var(--cyan); color: var(--bg); font: 700 12px/24px var(--font-text); text-align: center; }
+.catalog-more__hint { color: var(--muted); font: 400 14px/1.4 var(--font-text); }
+.catalog-more::after {
+  content: ''; width: 8px; height: 8px; border: solid var(--cyan); border-width: 0 2.5px 2.5px 0;
+  transform: translateY(-3px) rotate(45deg); transition: transform 0.2s;
+}
+.catalog-more[aria-expanded='true']::after { transform: translateY(2px) rotate(-135deg); }
+
+/* ---------- Carte de jeu (game-card.js) ---------- */
+.game-card { display: flex; flex-direction: column; padding: 0; overflow: hidden; color: var(--text); }
+.game-card:hover { text-decoration: none; }
+.game-card:focus-visible { border-radius: var(--radius); }
+.game-card__thumb { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #06060c; border-bottom: 1px solid var(--line); }
+.thumb { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+/* En bas : le haut de chaque image de jeu porte le bandeau du SDK (scores, chrono), qu'il ne faut pas cacher. */
+.game-card__badge { position: absolute; z-index: 2; bottom: 10px; left: 10px; background: rgba(10, 10, 18, 0.85); }
+/* Pastille « Écran secret » (SPEC.md §13) : violet, teinte qu'aucun mode ni genre n'emploie. */
+.tag--secret { display: inline-flex; align-items: center; gap: 6px; color: var(--purple); border-color: rgba(191, 90, 242, 0.6); }
+.tag--secret .icon { width: 22px; height: 14px; }
+.game-card__secret { position: absolute; z-index: 2; bottom: 10px; right: 10px; background: rgba(10, 10, 18, 0.88); box-shadow: 0 0 14px rgba(191, 90, 242, 0.35); }
+.game-card__body { display: flex; flex-direction: column; flex: 1; gap: 10px; padding: 16px 18px 16px; }
+/* Jeu mis en avant (game-card.js, NEW_UNTIL) : liseré rose et pastille « Nouveau » au-dessus du titre, hors de l'image,
+   dont le haut porte le bandeau du SDK et le bas les pastilles « Officiel » et « Écran secret ». */
+.game-card--new {
+  border-color: color-mix(in srgb, var(--pink) 70%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pink) 45%, transparent), 0 0 28px color-mix(in srgb, var(--pink) 22%, transparent);
+}
+.game-card__new { align-self: flex-start; background: color-mix(in srgb, var(--pink) 12%, transparent); }
+.game-card__title { margin: 0; font: 400 13px/1.5 var(--font-pixel); text-transform: uppercase; overflow-wrap: anywhere; }
+.game-card__tagline { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+.game-card__chips { margin-top: 2px; }
+
+/* Images fixes du jeu, en fondu : 4 images de 3 s (SHOT_COUNT et SHOT_SECONDS de game-card.js), chacune décalée
+   de --i images et la carte de --offset secondes. En pause hors écran (.is-paused) et en mouvement réduit. */
+.shots { position: absolute; inset: 0; }
+.shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; opacity: 0; animation: shot-cycle 12s linear infinite; animation-delay: calc(var(--offset, 0s) + var(--i, 0) * 3s - 12s); }
+.shots.is-paused .shot { animation-play-state: paused; }
+.shots--still .shot { animation: none; }
+.shots--still .shot:first-child { opacity: 1; }
+@keyframes shot-cycle { 0% { opacity: 0; } 4% { opacity: 1; } 25% { opacity: 1; } 29% { opacity: 0; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .shot { animation: none; }
+  .shot:first-child { opacity: 1; }
+}
+.game-card__clip { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: 0; transition: opacity 0.18s; }
+.game-card__clip.is-playing { opacity: 1; }
+
+/* Puces d'un jeu, identiques sur la carte et sur la fiche. */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; font: 600 11px/1.3 var(--font-ui); letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.chip--realtime { color: var(--pink); border-color: rgba(255, 45, 117, 0.45); }
+.chip--turns { color: var(--yellow); border-color: rgba(255, 215, 0, 0.5); }
+/* Mixte : entre le rose du temps réel et le jaune du tour par tour, l'orange de la charte. */
+.chip--mixed { color: var(--orange); border-color: rgba(255, 107, 53, 0.5); }
+.chip--genre { color: var(--cyan); border-color: rgba(0, 245, 255, 0.4); }
+/* Mots-clés de la fiche (PROTOCOL.md §10.1) : des liens vers le catalogue filtré par la recherche, plus discrets que les puces. */
+.game-keywords { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 16px; padding: 0; list-style: none; }
+.game-keywords__label { margin-right: 4px; font: 700 11px/1.3 var(--font-ui); letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.keyword { display: inline-flex; align-items: center; min-height: 26px; padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); font: 600 12px/1.3 var(--font-text); color: var(--text); text-decoration: none; overflow-wrap: anywhere; transition: background 0.2s, color 0.2s; }
+.keyword::before { content: '#'; margin-right: 2px; color: var(--muted); }
+.keyword:hover, .keyword:focus-visible { background: rgba(0, 245, 255, 0.14); color: var(--cyan); }
+.chip--pad { color: var(--text); }
+/* Formats et buts (PROTOCOL.md §11.3). La manche chacun pour soi, valeur de tous les jeux d'avant, reste sobre ; ce qui
+   change l'expérience se voit : aventure en vert, survie en violet, coopération en aplat vert, record en aplat jaune. */
+.chip--format-round, .chip--goal-versus { color: var(--text); }
+.chip--format-adventure { color: var(--green); border-color: rgba(57, 255, 20, 0.45); }
+.chip--format-survival { color: var(--purple); border-color: rgba(153, 69, 255, 0.6); }
+/* v1.7 (PROTOCOL §17) : match en manches, « 3 modes », aperçus lissés d'un jeu en rendu plat. */
+.chip--format-match { color: var(--cyan); border-color: rgba(0, 245, 255, 0.45); }
+.chip--variants { color: var(--yellow); border-color: rgba(255, 215, 0, 0.5); }
+.game-card__thumb--flat .shot, .game-card__thumb--flat .game-card__clip,
+.gallery--flat .gallery__still, .gallery--flat .gallery__clip, .gallery--flat .gallery__pick img { image-rendering: auto; }
+.chip--goal-coop { color: var(--green); border-color: rgba(57, 255, 20, 0.45); background: rgba(57, 255, 20, 0.1); }
+.chip--record { color: var(--yellow); border-color: rgba(255, 215, 0, 0.5); background: rgba(255, 215, 0, 0.1); text-transform: none; letter-spacing: 0.02em; }
+/* Fiche : phrase du format et rangée « Habillage » (style du créateur, musique déclarée). */
+.game-format { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+.game-look { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 16px; }
+.look-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); font: 600 12px/1.3 var(--font-text); color: var(--text); }
+.look-tag .icon { color: var(--cyan); }
+.look-tag--music .icon { color: var(--pink); }
+.icon { flex: none; width: 14px; height: 14px; }
+.icon--pad, .icon--phone { width: 24px; height: 15px; }
+.game-card__foot { display: flex; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.game-card__author { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-card__plays { flex: none; color: var(--text); font-weight: 600; }
+
+/* Squelettes : mêmes dimensions que le contenu final pour éviter tout saut de mise en page */
+.skeleton { position: relative; overflow: hidden; background: var(--card-2); border-radius: 6px; }
+.skeleton::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent); animation: market-shimmer 1.3s infinite; }
+@keyframes market-shimmer { to { transform: translateX(100%); } }
+/* base.css réduit la durée à presque rien : en boucle infinie, le reflet deviendrait un scintillement. */
+@media (prefers-reduced-motion: reduce) { .skeleton::after { animation: none; } }
+.game-card--skeleton .game-card__thumb { border-radius: 0; }
+.sk-line { height: 14px; }
+.sk-line--title { height: 20px; width: 70%; }
+.sk-line--short { width: 45%; }
+
+.state { grid-column: 1 / -1; display: grid; justify-items: center; gap: 14px; padding: clamp(36px, 7vw, 72px) 24px; text-align: center; }
+.state__icon { width: 56px; height: 56px; image-rendering: pixelated; }
+.state__title { margin: 0; font: 400 14px/1.6 var(--font-pixel); text-transform: uppercase; }
+.state__text { margin: 0; max-width: calc(46 * var(--ch-inter)); color: var(--muted); }
+.state__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+/* ---------- Fiche d'un jeu ---------- */
+.crumb { display: inline-flex; align-items: center; gap: 8px; margin: clamp(20px, 3vw, 32px) 0; color: var(--muted); font: 700 12px/1 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; }
+.crumb:hover { color: var(--text); text-decoration: none; }
+
+.game-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding-bottom: clamp(36px, 6vw, 72px); }
+.cover { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid rgba(0, 245, 255, 0.35); border-radius: var(--radius); background: #06060c; box-shadow: 0 0 40px rgba(0, 245, 255, 0.14), 0 0 90px rgba(255, 45, 117, 0.1); }
+/* Galerie de la fiche : la séquence ou l'image choisie en grand, les vignettes dessous. */
+.gallery { display: grid; gap: 10px; min-width: 0; }
+.gallery__still, .gallery__clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.gallery__clip { opacity: 0; }
+/* La séquence reste visible en pause (elle garde sa dernière image) ; avant la première lecture, le canvas vide laisse voir l'image fixe. */
+.gallery--clip .gallery__clip { opacity: 1; }
+.gallery__toggle[hidden] { display: none; }
+.gallery__thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.gallery__pick { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #06060c; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; }
+.gallery__pick img { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; opacity: 0.7; transition: opacity 0.2s; }
+.gallery__pick:hover img, .gallery__pick[aria-pressed='true'] img { opacity: 1; }
+.gallery__pick[aria-pressed='true'] { border-color: var(--cyan); box-shadow: var(--glow-cyan); }
+.gallery__pick--clip { display: grid; place-items: center; gap: 2px; align-content: center; color: var(--yellow); font: 700 10px/1 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; }
+.gallery__pick--clip img { position: absolute; inset: 0; opacity: 0.35; }
+.gallery__pick--clip svg, .gallery__pick--clip span { position: relative; }
+.gallery__pick--clip svg { width: 18px; height: 18px; }
+/* Vignettes et bouton Pause sur une même rangée, sous l'image : rien ne recouvre le jeu. */
+.gallery__bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.gallery__bar .gallery__thumbs { flex: 1; min-width: 0; }
+.gallery__toggle { flex: none; margin-left: auto; }
+.gallery__toggle:disabled { opacity: 0.45; cursor: default; }
+.game-hero__tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.game-hero__chips { margin-bottom: 18px; }
+.game-hero__title { margin-bottom: 14px; overflow-wrap: anywhere; }
+.game-hero__author { margin: 0 0 22px; color: var(--muted); font-size: 14px; }
+.game-hero__author strong { color: var(--text); font-weight: 600; }
+.game-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 240px)); gap: 12px; margin: 0 0 clamp(36px, 6vw, 72px); padding: 0; list-style: none; }
+.stat { padding: 16px 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.stat__value { display: block; font: 700 clamp(15px, 1.7vw, 19px)/1.3 var(--font-ui); letter-spacing: 0.04em; color: var(--text); }
+.stat__label { display: block; margin-top: 4px; font: 700 11px/1.4 var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+
+/* NOTE 2026-11 : deux colonnes égales et de même hauteur : « Le jeu », plus court, laissait un grand vide à côté. */
+.game-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: stretch; margin-bottom: 20px; }
+.block__title { margin-bottom: 16px; font: 400 13px/1.6 var(--font-pixel); text-transform: uppercase; }
+.game-desc { margin: 0; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
+
+.how-steps { display: grid; gap: 12px; margin: 22px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.how-steps li { position: relative; padding-left: 44px; min-height: 30px; color: var(--muted); counter-increment: step; }
+.how-steps li::before { content: counter(step); position: absolute; left: 0; top: -2px; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid rgba(0, 245, 255, 0.4); border-radius: 8px; color: var(--cyan); font: 400 11px/1 var(--font-pixel); }
+.how-steps strong { color: var(--text); font-weight: 600; }
+
+.pad { display: block; width: 100%; max-width: 380px; margin: 0 0 16px; }
+.pad__body { fill: #0a0a12; stroke: rgba(255, 255, 255, 0.28); stroke-width: 2; }
+.pad__screen { fill: var(--card-2); }
+.pad__dir { fill: #20203a; stroke: var(--cyan); stroke-width: 2; }
+.pad__arrow { fill: var(--cyan); }
+.pad__knob { fill: var(--cyan); }
+/* Boutons de la manette dessinée par scripts/make-pages.js (fiche statique) ; js/game.js pose les mêmes couleurs en attribut. */
+.pad__btn--a { fill: var(--pink); }
+.pad__btn--b { fill: var(--cyan); }
+.pad__btn--c { fill: var(--green); }
+.pad__btn--d { fill: var(--yellow); }
+.pad__letter { fill: #0a0a12; font: 900 22px var(--font-ui); text-anchor: middle; dominant-baseline: central; }
+/* Tout à gauche sous le dessin : but, notes, légendes et astuces partent du même bord. */
+.pad-note { margin: 0; color: var(--muted); font-size: 14px; }
+
+/* ---------- Comment jouer : le but, la manette, une légende par commande (SPEC.md §18) ---------- */
+/* La pastille d'une commande a la couleur de son bouton sur le dessin (A rose, B cyan, C vert, D jaune) : on fait le
+   lien d'un coup d'œil sans lire la lettre. */
+.howto-aim { margin: 0 0 16px; overflow-wrap: anywhere; }
+.howto-keys, .howto-tips { display: grid; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+.howto-key { display: flex; align-items: center; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.howto-key__mark { flex: none; display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 10px; border-radius: 999px; background: var(--cyan); color: var(--bg); font: 900 13px/1 var(--font-ui); }
+.howto-key__mark--dir { border: 2px solid var(--cyan); background: transparent; color: var(--cyan); font-weight: 700; letter-spacing: 0.04em; }
+.howto-key__mark--a { background: var(--pink); }
+.howto-key__mark--c { background: var(--green); }
+.howto-key__mark--d { background: var(--yellow); }
+.howto-tips { gap: 6px; color: var(--muted); font-size: 14px; }
+.howto-tips strong { color: var(--yellow); font-weight: 600; }
+
+/* ---------- En bref : une scène de web/js/filter-art.js par fait du jeu ---------- */
+/* Les scènes se peignent avec --art-a, --art-b, --art-c ; currentColor trace les cadres et le sol. */
+.brief { margin-bottom: 20px; }
+.brief__grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.brief__item { --art-a: var(--cyan); --art-b: var(--pink); --art-c: var(--yellow); display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card-2); }
+.brief__art { display: grid; place-items: center; aspect-ratio: 3 / 2; margin-bottom: 6px; overflow: hidden; border-radius: 8px; color: var(--text); background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--art-a) 14%, transparent), transparent 70%), var(--bg); }
+.brief__art svg { display: block; width: 100%; height: 100%; }
+.brief__art .pad { width: 88%; height: auto; max-width: none; margin: 0; }
+.pad-note + .howto-keys { margin-top: 14px; }
+.brief__kicker { margin: 0; font: 700 10px/1.4 var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.brief__label { margin: 0; font: 700 14px/1.3 var(--font-ui); letter-spacing: 0.03em; color: var(--text); overflow-wrap: anywhere; }
+.brief__text { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+
+/* ---------- Personnalisation pour un événement ---------- */
+.custom { margin-bottom: 20px; border-color: rgba(255, 45, 117, 0.35); box-shadow: 0 0 50px rgba(255, 45, 117, 0.07); }
+.custom__lead { margin-bottom: 22px; max-width: calc(68 * var(--ch-inter)); color: var(--muted); }
+.custom__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; }
+.custom__grid .field--wide { grid-column: 1 / -1; }
+.custom__submit { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 8px; }
+.custom__hint { margin: 0; color: var(--muted); font-size: 13px; }
+.custom .notice { margin-top: 16px; }
+.field__hint { color: var(--muted); font-size: 12.5px; }
+
+.opt-range { display: flex; align-items: center; gap: 14px; min-height: 48px; }
+.opt-range input { flex: 1; min-width: 0; height: 28px; accent-color: var(--pink); cursor: pointer; }
+.opt-range output { flex: none; min-width: 44px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card-2); text-align: center; font: 700 14px/1 var(--font-ui); color: var(--cyan); }
+
+.opt-toggle { position: relative; display: inline-flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
+.opt-toggle input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.opt-toggle__track { position: relative; flex: none; width: 54px; height: 30px; border: 1px solid var(--line); border-radius: 999px; background: var(--card-2); transition: background 0.2s, border-color 0.2s; }
+.opt-toggle__track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--muted); transition: transform 0.2s var(--ease), background 0.2s; }
+.opt-toggle input:checked + .opt-toggle__track { background: rgba(57, 255, 20, 0.18); border-color: var(--green); }
+.opt-toggle input:checked + .opt-toggle__track::after { transform: translateX(24px); background: var(--green); }
+.opt-toggle input:focus-visible + .opt-toggle__track { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.opt-toggle__state { font: 700 12px/1 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+
+.opt-colors { display: flex; flex-wrap: wrap; gap: 8px; min-height: 48px; align-items: center; }
+.opt-color { position: relative; width: 36px; height: 36px; }
+.opt-color input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.opt-color span { display: block; width: 100%; height: 100%; border: 2px solid rgba(255, 255, 255, 0.18); border-radius: 8px; background: var(--swatch); transition: transform 0.15s var(--ease), box-shadow 0.2s; }
+.opt-color input:checked + span { border-color: #fff; transform: scale(1.12); box-shadow: 0 0 14px var(--swatch); }
+.opt-color input:focus-visible + span { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+.share { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; }
+.share__title { margin-bottom: 8px; font: 400 13px/1.6 var(--font-pixel); text-transform: uppercase; color: var(--green); text-shadow: var(--glow-green); }
+.share__text { color: var(--muted); }
+.share__row { display: flex; gap: 10px; margin-bottom: 12px; }
+.share__row .input { flex: 1; min-width: 0; font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
+.share__row .btn { flex: none; white-space: nowrap; }
+.share__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.share__code { font: 700 13px/1 var(--font-ui); letter-spacing: 0.14em; color: var(--muted); }
+.share__code strong { color: var(--cyan); }
+/* Marge blanche de 16 px : la zone calme dont un lecteur de QR code a besoin autour des modules. */
+.share__qr { width: 184px; height: 184px; padding: 16px; border-radius: var(--radius-sm); background: #fff; }
+.share__qr canvas, .share__qr svg, .share__qr img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+
+.remix { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: clamp(56px, 9vw, 120px); }
+.remix p { margin: 0; color: var(--muted); max-width: calc(60 * var(--ch-inter)); }
+.remix .block__title { margin-bottom: 8px; }
+
+.sk-hero-title { height: 44px; width: 80%; margin-bottom: 16px; }
+.sk-hero-line { height: 18px; margin-bottom: 10px; }
+.sk-hero-btn { height: 58px; width: 260px; max-width: 100%; margin-top: 18px; border-radius: var(--radius-sm); }
+
+@media (max-width: 900px) {
+  .filters { grid-template-columns: minmax(0, 1fr) auto; }
+  .filters__search { grid-column: 1 / -1; }
+  .game-hero { grid-template-columns: minmax(0, 1fr); }
+  .game-cols { grid-template-columns: minmax(0, 1fr); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .brief__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .brief__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .brief__item { padding: 10px; }
+}
+@media (max-width: 600px) {
+  .filters { grid-template-columns: minmax(0, 1fr); }
+  .gallery__thumbs { gap: 6px; }
+  /* Vignette trop étroite pour le mot : le triangle suffit, le bouton garde son nom pour les lecteurs d'écran. */
+  .gallery__pick--clip span { display: none; }
+  .seg { display: flex; }
+  .seg__btn { flex: 1; }
+  .game-hero__actions .btn { width: 100%; }
+  .custom__grid { grid-template-columns: minmax(0, 1fr); }
+  .custom__submit .btn { width: 100%; }
+  .share { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .share > div:first-child { width: 100%; }
+  .share__row { flex-direction: column; }
+  .remix .btn { width: 100%; }
+}

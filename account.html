@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://bomberman-online-7p0q.onrender.com; connect-src 'self' https://bomberman-online-7p0q.onrender.com wss://bomberman-online-7p0q.onrender.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="/js/frame-guard.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- seo:debut -->
+  <title>Mon compte | Arcadian</title>
+  <meta name="description" content="Tes jeux Arcadian, brouillons et publiés, et ton solde de crédits.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/icon-48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="/assets/icons/icon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/assets/icons/icon-16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#0a0a12">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-title" content="Arcadian">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Arcadian">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Mon compte">
+  <meta property="og:description" content="Tes jeux Arcadian, brouillons et publiés, et ton solde de crédits.">
+  <meta property="og:image" content="https://thearcadian.io/assets/og/site.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mon compte">
+  <meta name="twitter:description" content="Tes jeux Arcadian, brouillons et publiés, et ton solde de crédits.">
+  <meta name="twitter:image" content="https://thearcadian.io/assets/og/site.png">
+  <meta name="twitter:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <!-- seo:fin -->
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/market.css">
+  <link rel="stylesheet" href="/css/account.css">
+</head>
+<body>
+  <header data-chrome="nav">
+    <!-- chrome:debut -->
+    <div class="nav"><div class="container nav__in">
+      <a class="nav__logo" href="/" aria-label="Arcadian, accueil">ARCADIAN</a>
+      <nav aria-label="Navigation principale" style="display:flex;flex-wrap:wrap;gap:4px"><a class="btn btn--ghost btn--sm" href="/games.html">Jeux</a><a class="btn btn--ghost btn--sm" href="/comment-ca-marche.html">Comment ça marche</a><a class="btn btn--ghost btn--sm" href="/faq.html">FAQ</a><a class="btn btn--ghost btn--sm" href="/studio.html">Studio</a></nav>
+    </div></div>
+    <!-- chrome:fin -->
+  </header>
+
+  <main class="section account-main">
+    <div class="container account">
+      <div class="account__head">
+        <div>
+          <span class="eyebrow">Mon compte</span>
+          <h1 class="title-lg" id="account-name">Mon compte</h1>
+          <p class="account__email muted" id="account-email"></p>
+        </div>
+        <button class="btn btn--sm" id="account-logout" type="button">Déconnexion</button>
+      </div>
+
+      <section class="card profile" aria-labelledby="profile-title">
+        <h2 class="block__title profile__title" id="profile-title">Mon profil</h2>
+        <div class="profile__photo">
+          <div class="profile__frame">
+            <img class="profile__img hidden" id="profile-img" alt="Ta photo de profil" width="128" height="128">
+            <span class="profile__initial" id="profile-initial" aria-hidden="true"></span>
+          </div>
+          <div class="profile__buttons">
+            <button class="btn btn--sm" id="profile-pick" type="button">Choisir une photo</button>
+            <button class="btn btn--sm hidden" id="profile-shoot" type="button">Prendre une photo</button>
+            <button class="btn btn--sm btn--danger hidden" id="profile-remove" type="button">Enlever la photo</button>
+          </div>
+          <input class="sr-only" id="profile-file" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+          <input class="sr-only" id="profile-camera" type="file" accept="image/*" capture="user" tabindex="-1" aria-hidden="true">
+        </div>
+        <form class="profile__form" id="profile-form" novalidate>
+          <p class="profile__lead">Quand tu joues connecté, ce pseudo et cette photo sont ceux que les autres joueurs voient dans le salon de la partie, puis sur le podium. Dans le jeu lui-même, ton personnage garde la couleur que la partie te donne.</p>
+          <div class="field profile__field">
+            <label for="profile-name">Pseudo</label>
+            <div class="profile__row">
+              <input class="input" id="profile-name" name="name" type="text" minlength="2" maxlength="16" autocomplete="nickname" spellcheck="false" aria-describedby="profile-name-hint" required>
+              <button class="btn btn--primary btn--sm" id="profile-save" type="submit">Enregistrer</button>
+            </div>
+            <p class="profile__hint" id="profile-name-hint">De 2 à 16 caractères.</p>
+          </div>
+          <p class="profile__note">Ta photo est recadrée en carré et réduite à 128 × 128 pixels sur ton appareil : rien n’est envoyé en taille d’origine.</p>
+          <p class="notice hidden" id="profile-status" role="status"></p>
+        </form>
+      </section>
+
+      <div class="account__top">
+        <section class="card balance" aria-labelledby="balance-title">
+          <div class="balance__figure">
+            <h2 class="block__title" id="balance-title">Mes crédits</h2>
+            <p class="balance__value" id="balance-value">…</p>
+            <p class="balance__reach" id="balance-reach" aria-live="polite"></p>
+          </div>
+          <div class="balance__body">
+            <ul class="prices" aria-label="Ce que coûte le Studio">
+              <li class="price">
+                <span class="price__what">Créer un jeu</span>
+                <span class="price__cost" id="cost-generate"></span>
+              </li>
+              <li class="price">
+                <span class="price__what">Améliorer un jeu</span>
+                <span class="price__cost" id="cost-iterate"></span>
+              </li>
+            </ul>
+            <p class="balance__note">Si le jeu ne passe pas la vérification, rien n’est débité.</p>
+            <a class="btn btn--primary btn--sm" href="/studio.html">Créer un jeu</a>
+          </div>
+        </section>
+
+        <section class="card hidden" id="ledger-card" aria-labelledby="ledger-title">
+          <h2 class="block__title" id="ledger-title">Historique des crédits</h2>
+          <ol class="ledger" id="ledger-list"></ol>
+        </section>
+      </div>
+
+      <section aria-labelledby="games-title">
+        <div class="block__head">
+          <h2 class="title-lg" id="games-title">Mes jeux <span class="block__count" id="games-count"></span></h2>
+          <a class="btn btn--sm hidden" href="/studio.html" id="games-new">Nouveau jeu</a>
+        </div>
+        <p class="notice account__status hidden" id="account-status" role="status"></p>
+        <div id="games-root" aria-busy="true">
+          <p class="muted">Chargement de tes jeux…</p>
+        </div>
+      </section>
+
+      <section class="card erase" aria-labelledby="erase-title">
+        <h2 class="block__title" id="erase-title">Supprimer mon compte</h2>
+        <p class="erase__lead">Tout ce qui t’appartient sera effacé : ton compte (adresse e-mail, pseudo et photo), les jeux que tu as créés, brouillons comme publiés, et tes crédits avec leur historique. Un jeu publié quitte aussitôt le catalogue. C’est sans retour : rien ne pourra être récupéré.</p>
+        <form class="erase__form" id="erase-form" novalidate>
+          <div class="field erase__field">
+            <label for="erase-confirm">Tape <span class="erase__word">SUPPRIMER</span> pour confirmer</label>
+            <div class="erase__row">
+              <input class="input" id="erase-confirm" name="confirm" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-describedby="erase-hint" required>
+              <button class="btn btn--sm btn--danger" id="erase-submit" type="submit" disabled>Supprimer mon compte</button>
+            </div>
+            <p class="erase__hint" id="erase-hint">En majuscules. Le bouton s’active quand le mot est juste.</p>
+          </div>
+          <p class="notice hidden" id="erase-status" role="status"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <dialog class="confirm" id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <h2 class="confirm__title" id="confirm-title"></h2>
+    <p class="confirm__text" id="confirm-text"></p>
+    <form class="confirm__actions" method="dialog">
+      <button class="btn btn--sm" value="cancel">Annuler</button>
+      <button class="btn btn--sm btn--danger" id="confirm-ok" value="ok"></button>
+    </form>
+  </dialog>
+
+  <footer data-chrome="footer">
+    <!-- chrome:debut -->
+    <div class="footer"><div class="container" style="display:grid;gap:24px">
+      <p><a class="nav__logo" href="/" aria-label="Arcadian, accueil">ARCADIAN</a></p>
+      <p>Des jeux rétro multijoueur. Le jeu sur un écran, ton téléphone pour manette, rien à installer.</p>
+      <nav aria-label="Pied de page" style="display:flex;flex-wrap:wrap;gap:24px 48px">
+        <div><h2 class="eyebrow">Jouer</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/games.html">Tous les jeux</a></li><li><a href="/jeux-de-soiree.html">Jeux de soirée</a></li><li><a href="/comment-ca-marche.html">Comment ça marche</a></li><li><a href="/c.html" rel="nofollow">Rejoindre une partie</a></li></ul></div>
+        <div><h2 class="eyebrow">Jeux officiels</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/jeux/balle-traqueuse.html">Balle Traqueuse</a></li><li><a href="/jeux/boom-royal.html">Boom Royal</a></li><li><a href="/jeux/canon-party.html">Canon Party</a></li><li><a href="/jeux/cavale-express.html">Cavale Express</a></li><li><a href="/jeux/chantier-piege.html">Chantier Piégé</a></li><li><a href="/jeux/chars-en-furie.html">Chars en furie</a></li><li><a href="/jeux/coffres-maudits.html">Coffres Maudits</a></li><li><a href="/jeux/colonnes-neon.html">Colonnes Néon</a></li><li><a href="/jeux/degaine.html">Dégaine !</a></li><li><a href="/jeux/envol-royal.html">Envol Royal</a></li><li><a href="/jeux/equipage-panique.html">Équipage Paniqué</a></li><li><a href="/jeux/escalier-express.html">Escalier Express</a></li><li><a href="/jeux/evasion-neon.html">Évasion Néon</a></li><li><a href="/jeux/fabrique-a-memes.html">Fabrique à Mèmes</a></li><li><a href="/jeux/foot-ressort.html">Foot Ressort</a></li><li><a href="/jeux/foule-folle.html">Foule Folle</a></li><li><a href="/jeux/gloutons-du-dedale.html">Gloutons du Dédale</a></li><li><a href="/jeux/gouffre-glouton.html">Gouffre Glouton</a></li><li><a href="/jeux/gros-bobards.html">Gros Bobards</a></li><li><a href="/jeux/ile-en-panique.html">Île en Panique</a></li><li><a href="/jeux/lave-montante.html">Lave Montante</a></li><li><a href="/jeux/le-colosse.html">Le Colosse</a></li><li><a href="/jeux/menteur-neon.html">Menteur Néon</a></li><li><a href="/jeux/micro-folies.html">Micro Folies</a></li><li><a href="/jeux/minorite-neon.html">Minorité Néon</a></li><li><a href="/jeux/mot-sur-le-front.html">Mot sur le Front</a></li><li><a href="/jeux/neon-boum.html">Néon Boum</a></li><li><a href="/jeux/paires-eclair.html">Paires Éclair</a></li><li><a href="/jeux/patate-chaude.html">Patate Chaude</a></li><li><a href="/jeux/petanque-cosmique.html">Pétanque Cosmique</a></li><li><a href="/jeux/pioche-piegee.html">Pioche Piégée</a></li><li><a href="/jeux/pluie-de-meteores.html">Pluie de Météores</a></li><li><a href="/jeux/quiz-fusee.html">Quiz Fusée</a></li><li><a href="/jeux/pong-party.html">Raquette Party</a></li><li><a href="/jeux/reflexe-couleur.html">Réflexe Couleur</a></li><li><a href="/jeux/serpents-neon.html">Serpents Néon</a></li><li><a href="/jeux/sprint-pouce.html">Sprint Pouce</a></li><li><a href="/jeux/stop-ou-fonce.html">Stop ou Fonce</a></li><li><a href="/jeux/sumo-neon.html">Sumo Néon</a></li><li><a href="/jeux/tempo-neon.html">Tempo Néon</a></li><li><a href="/jeux/territoire-neon.html">Territoire Néon</a></li><li><a href="/jeux/tir-a-la-corde.html">Tir à la corde</a></li><li><a href="/jeux/toits-branlants.html">Toits Branlants</a></li><li><a href="/jeux/tours-de-garde.html">Tours de Garde</a></li><li><a href="/jeux/traitre-a-bord.html">Traître à Bord</a></li></ul></div>
+        <div><h2 class="eyebrow">Créer</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/studio.html">Le Studio (démo)</a></li></ul></div>
+        <div><h2 class="eyebrow">Informations</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/faq.html">Questions fréquentes</a></li><li><a href="/a-propos.html">À propos</a></li><li><a href="/legal.html#mentions">Mentions légales</a></li><li><a href="/legal.html#conditions">Conditions d’utilisation</a></li><li><a href="/legal.html#confidentialite">Confidentialité</a></li></ul></div>
+      </nav>
+    </div></div>
+    <!-- chrome:fin -->
+  </footer>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/chrome.js"></script>
+  <script src="/js/taxonomy.js"></script>
+  <script src="/js/game-card.js"></script>
+  <script src="/js/account.js"></script>
+</body>
+</html>

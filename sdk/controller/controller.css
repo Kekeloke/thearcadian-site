@@ -1,0 +1,549 @@
+/* Arcadian — manette téléphone. Complète /css/base.css (variables, polices, .btn, .input, .notice).
+   --me est la couleur du joueur, posée par controller.js dès que le relais l'a attribuée.
+   Les classes pad-deck, pad-zone, pad-cross, pad-stick, pad-lr et pad-key habillent aussi les commandes de pad.js
+   que l'écran hôte pose sur le siège local (PROTOCOL §9.4) : il fournit --me et --ink sur un ancêtre.
+   Écran privé (§9.2) et miroir (§9.3) : data-private, data-mirror et data-offer sur .pad, posés par controller.js. */
+
+/* Un geste de jeu ne doit jamais faire défiler, zoomer, sélectionner ni ouvrir le menu contextuel du navigateur. */
+/* Deux règles séparées : un navigateur qui ignore :has() jetterait sinon la règle entière, corps compris. */
+html:has(.pad-page) { height: 100%; overflow: hidden; overscroll-behavior: none; }
+.pad-page { position: fixed; inset: 0; height: 100%; min-height: 0; overflow: hidden; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+
+.pad { --me: var(--cyan); --ink: #06060c; position: fixed; inset: 0; display: flex; flex-direction: column; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: var(--bg); touch-action: none; }
+.pad-noscript { position: fixed; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; text-align: center; }
+
+/* Bandeau : repère discret, jamais une cible tactile pendant la manche. */
+.pad-top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding: 0 14px; pointer-events: none; }
+.pad-top__logo { font: 400 11px/1 var(--font-pixel); color: var(--text); text-shadow: var(--glow-pink); }
+/* Qui est qui (SPEC B6, PROTOCOL §10.6) : le pseudo du joueur, à sa couleur, se lit d'un coup d'œil pendant toute la partie. */
+.pad-top__who { flex: none; max-width: 62%; display: flex; align-items: center; gap: 8px; min-width: 0; font: 700 16px/1 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--me); }
+.pad-top__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--me); text-shadow: 0 0 10px var(--me); }
+.pad-top__face { flex: none; width: 28px; height: 28px; border: 2px solid var(--me); border-radius: 50%; object-fit: cover; background: var(--card-2); }
+.pad-top__face[hidden] { display: none; }
+.pad-top__dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--me); box-shadow: 0 0 10px var(--me); }
+.pad[data-link='down'] .pad-top__dot { background: #ff1744; box-shadow: 0 0 10px #ff1744; animation: pad-blink 0.9s steps(2) infinite; }
+/* Lien direct (PROTOCOL §14) : anneau plein quand le canal est ouvert, pointillé pendant la tentative, aucun sinon. Il
+   reste à la couleur du joueur (SPEC B6) et hors du flux : le bandeau ne bouge pas. Relais coupé, la pastille rouge
+   clignotante passe avant tout. */
+.pad-top__dot { position: relative; }
+.pad-top__dot[data-direct='on']::after, .pad-top__dot[data-direct='trying']::after { content: ''; position: absolute; inset: -5px; border: 2px solid var(--me); border-radius: 50%; }
+.pad-top__dot[data-direct='trying']::after { border-style: dotted; opacity: 0.8; }
+.pad[data-link='down'] .pad-top__dot::after { display: none; }
+.pad[data-screen='join'] .pad-top__who, .pad[data-screen='fail'] .pad-top__who { visibility: hidden; }
+
+.pad-screen { flex: 1; min-height: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 12px 20px 20px; text-align: center; }
+.pad[data-screen='join'] .pad-join, .pad[data-screen='wait'] .pad-wait, .pad[data-screen='play'] .pad-play, .pad[data-screen='over'] .pad-over, .pad[data-screen='fail'] .pad-fail { display: flex; }
+
+/* Saisie : seul écran où le texte doit rester sélectionnable et la page défilable (clavier ouvert, petit écran). */
+.pad-join { justify-content: flex-start; overflow-y: auto; touch-action: pan-y; padding-top: 18px; }
+.pad-join > * { width: min(100%, 380px); flex: none; }
+.pad-title { margin: 0; font: 400 16px/1.5 var(--font-pixel); text-transform: uppercase; color: var(--text); }
+.pad-label { margin: 6px 0 -6px; font: 700 12px/1 var(--font-ui); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); text-align: left; }
+.pad-code { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.pad-code__cell { display: grid; place-items: center; min-height: 76px; border: 2px solid var(--line); border-radius: var(--radius-sm); background: var(--card-2); font: 400 30px/1 var(--font-pixel); color: var(--cyan); text-shadow: var(--glow-cyan); }
+.pad-code__cell.is-next { border-color: var(--cyan); box-shadow: var(--glow-cyan); }
+/* Un seul vrai champ, transparent, par-dessus les quatre cases : le clavier du téléphone ne se referme pas entre deux lettres. */
+.pad-code__input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; color: transparent; caret-color: transparent; font-size: 16px; letter-spacing: 0; opacity: 0.01; -webkit-user-select: text; user-select: text; }
+.pad-code__input:focus { outline: none; }
+.pad-name { min-height: 64px; font: 700 22px/1 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; text-align: center; -webkit-user-select: text; user-select: text; }
+.pad-go { min-height: 68px; font-size: 18px; margin-top: 6px; }
+.pad-join .notice { text-align: left; }
+
+/* Attente : le téléphone entier prend la couleur du joueur, lisible de loin et du coin de l'œil. */
+.pad[data-screen='wait'], .pad[data-screen='over'] { background: radial-gradient(120% 90% at 50% 40%, rgba(255, 255, 255, 0.06), var(--bg) 70%); background: radial-gradient(120% 90% at 50% 40%, color-mix(in srgb, var(--me) 30%, var(--bg)), var(--bg) 72%); }
+.pad-wait__label, .pad-over__label { margin: 0; font: 700 15px/1 var(--font-ui); letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+.pad-wait__color { margin: 0; font: 400 clamp(34px, 15vmin, 84px)/1.15 var(--font-pixel); text-transform: uppercase; color: var(--me); text-shadow: 0 0 26px var(--me); overflow-wrap: anywhere; }
+.pad-wait__name { margin: 0; padding: 8px 18px; border: 2px solid var(--me); border-radius: 999px; font: 700 18px/1.2 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text); }
+.pad-wait__info { margin: 6px 0 0; max-width: 30ch; color: var(--muted); font-size: 15px; }
+.pad-wait__game { margin: 0; font: 400 11px/1.6 var(--font-pixel); text-transform: uppercase; color: var(--text); }
+/* Chemin des entrées (PROTOCOL §14), hors manche : discret quand tout va bien, en jaune quand c'est un conseil. */
+.pad-wait__net { margin: 4px 0 0; max-width: min(100%, 34ch); font: 500 13px/1.4 var(--font-text); color: var(--muted); text-align: center; overflow-wrap: anywhere; }
+.pad-wait__net[data-mode='on'] { color: var(--text); }
+.pad-wait__net[data-mode='off'] { color: var(--yellow); }
+.pad-wait__net[hidden] { display: none; }
+
+.pad-over__rank { margin: 0; font: 400 clamp(40px, 20vmin, 110px)/1.1 var(--font-pixel); color: var(--me); text-shadow: 0 0 26px var(--me); }
+.pad-over__rank small { font-size: 0.34em; margin-left: 0.2em; }
+.pad-over__score { margin: 0; font: 700 22px/1.2 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); }
+/* Titre de fin (PROTOCOL §16.4) : sous le rang, en police pixel, à la couleur du joueur. Le mot vient du jeu (a.award),
+   l'hôte et le relais l'ont borné ; chacun repart avec quelque chose, même le dernier. */
+.pad-over__award { margin: 0; max-width: min(100%, 26ch); padding: 8px 16px; border: 2px solid var(--me); border-radius: var(--radius); font: 400 clamp(13px, 4.6vmin, 22px)/1.4 var(--font-pixel); text-transform: uppercase; color: var(--me); text-shadow: 0 0 14px var(--me); overflow-wrap: anywhere; animation: pad-award-in 0.5s var(--ease) 0.2s both; }
+.pad-over__award small { display: block; margin-bottom: 6px; font: 700 11px/1 var(--font-ui); letter-spacing: 0.18em; color: var(--muted); text-shadow: none; }
+@keyframes pad-award-in { from { opacity: 0; transform: scale(0.85); } }
+@media (prefers-reduced-motion: reduce) { .pad-over__award { animation: none; } }
+.pad-over__info { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+/* Sauvegarde du joueur (PROTOCOL §17.5) : le mot dit l'état, la couleur ne fait que le souligner. */
+.pad-over__save { margin: 4px 0 0; font: 700 14px/1.3 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.pad-over__save[data-state='ok'] { color: var(--green); }
+.pad-over__save[data-state='fail'] { color: var(--orange); }
+/* Fin de partie coopérative et record de survie (§11.2) : le mot porte le sens, la couleur ne fait que le souligner. */
+/* NOTE 2026-11 : « VICTOIRE » se coupait en deux à 390 px de large ; un seul mot, taillé pour tenir en entier. */
+.pad-over__outcome { margin: 0; font: 400 clamp(22px, 9.5vmin, 64px)/1.15 var(--font-pixel); text-transform: uppercase; white-space: nowrap; color: var(--green); text-shadow: 0 0 26px var(--green); }
+.pad-over__outcome[data-outcome='lose'] { color: var(--pink); text-shadow: 0 0 26px var(--pink); }
+.pad-over__record { margin: 0; padding: 8px 16px; border: 2px solid var(--yellow); border-radius: 999px; font: 400 clamp(11px, 3.6vmin, 16px)/1.4 var(--font-pixel); text-transform: uppercase; color: var(--yellow); text-shadow: 0 0 12px rgba(255, 215, 0, 0.6); }
+
+.pad-fail__title { margin: 0; font: 400 15px/1.6 var(--font-pixel); text-transform: uppercase; color: #ff1744; text-shadow: 0 0 18px rgba(255, 23, 68, 0.55); }
+.pad-fail__text { margin: 0; max-width: 32ch; color: var(--muted); }
+.pad-fail .btn { min-height: 64px; width: min(100%, 320px); }
+.pad-fail .btn:disabled { opacity: 0.6; }
+.pad[data-fail='calm'] .pad-fail__title { color: var(--cyan); text-shadow: 0 0 18px rgba(0, 245, 255, 0.45); }
+
+/* NOTE 2026-11 (PROTOCOL §12.6, soirée durable) : l'écran de l'hôte est parti un moment (il change de jeu ou recharge sa
+   page) et revient seul. Surcouche au-dessus de tous les écrans, sous le bandeau du haut (le pseudo et la couleur du joueur
+   restent visibles) et sous « Connexion perdue » ; elle prend le toucher, les commandes dessous ne servent à rien. */
+.pad-away { position: absolute; inset: 0; z-index: 5; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: calc(48px + env(safe-area-inset-top)) 24px 24px; text-align: center; background: var(--bg); background: radial-gradient(120% 90% at 50% 40%, color-mix(in srgb, var(--me) 24%, var(--bg)), var(--bg) 72%); touch-action: none; }
+.pad[data-away='on']:not([data-screen='join']):not([data-screen='fail']) .pad-away { display: flex; }
+.pad[data-away='on'] .pad-top { position: relative; z-index: 6; }
+/* Le jeu à voir est parti avec l'écran : l'œil du miroir ne montrerait rien sous la surcouche. */
+.pad[data-away='on'] .pad-top__view { visibility: hidden; }
+.pad-away__title { margin: 0; font: 400 clamp(16px, 6vmin, 30px)/1.5 var(--font-pixel); text-transform: uppercase; color: var(--me); text-shadow: 0 0 22px var(--me); overflow-wrap: anywhere; }
+.pad-away__text { margin: 0; max-width: 30ch; color: var(--muted); font-size: 15px; text-wrap: balance; }
+.pad-away__dots { display: flex; gap: 10px; margin-top: 6px; }
+.pad-away__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--me); box-shadow: 0 0 10px var(--me); animation: pad-away-dot 1.2s ease-in-out infinite; }
+.pad-away__dot:nth-child(2) { animation-delay: 0.2s; }
+.pad-away__dot:nth-child(3) { animation-delay: 0.4s; }
+/* Invisible les 20 premières secondes : la page de l'hôte met rarement plus de quelques secondes à revenir. Le délai
+   repart à chaque ouverture de la surcouche (display: none vers flex relance l'animation). */
+.pad-away__hint { margin: 10px 0 0; max-width: 28ch; color: var(--cyan); font: 700 13px/1.4 var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; text-wrap: balance; opacity: 0; animation: pad-away-hint 0.4s ease 20s forwards; }
+@keyframes pad-away-dot { 0%, 70%, 100% { opacity: 0.25; transform: scale(0.8); } 35% { opacity: 1; transform: scale(1); } }
+@keyframes pad-away-hint { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pad-away__dot { animation: none; opacity: 0.8; } .pad-away__hint { animation-duration: 0.01s; } }
+
+/* Manche : les zones remplissent tout l'écran, le pouce n'a pas à viser. */
+.pad-play { padding: 6px 10px 10px; gap: 0; align-items: stretch; justify-content: stretch; }
+.pad-deck { flex: 1; min-height: 0; display: grid; gap: 10px; grid-template-columns: 1fr; grid-template-rows: 1fr; }
+.pad-deck[data-split='1'] { grid-template-columns: 1.15fr 1fr; }
+@media (orientation: portrait) { .pad-deck[data-split='1'] { grid-template-columns: 1fr; grid-template-rows: 1.25fr 1fr; } }
+
+.pad-zone { position: relative; min-width: 64px; min-height: 64px; border-radius: var(--radius); touch-action: none; overflow: hidden; container-type: size; }
+.pad-zone--dir { display: grid; place-items: center; background: var(--card); border: 1px solid var(--line); }
+.pad-zone--keys { display: grid; gap: 10px; overflow: visible; container-type: normal; }
+.pad-zone--keys[data-count='2'] { grid-template-rows: 1fr 1fr; }
+.pad-zone--keys[data-count='4'] { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+/* Manette ab (PROTOCOL §16.3) : deux gros boutons côte à côte, chacun la moitié de la zone, un pouce par bouton. */
+.pad-zone--keys[data-row='1'] { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+
+/* Flèches dessinées en CSS : les caractères ▲ ◀ ▶ sont remplacés par des émojis sur certains téléphones. */
+.pad-arrow { width: 0; height: 0; border: 0.5em solid transparent; border-top-width: 0; border-bottom: 0.82em solid currentColor; }
+.pad-arrow[data-to='down'] { transform: rotate(180deg); }
+.pad-arrow[data-to='left'] { transform: rotate(-90deg); }
+.pad-arrow[data-to='right'] { transform: rotate(90deg); }
+
+/* Croix : le dessin guide l'œil, mais toute la zone répond (direction = angle par rapport au centre). */
+.pad-cross { position: relative; width: min(86%, 62vmin); width: min(86cqw, 86cqh); aspect-ratio: 1; pointer-events: none; }
+.pad-cross__arm { position: absolute; display: grid; place-items: center; background: var(--card-2); border: 2px solid var(--line); color: var(--muted); font: 400 18px/1 var(--font-pixel); transition: background 0.06s, box-shadow 0.06s; }
+.pad-cross__arm[data-arm='up'] { left: 34%; right: 34%; top: 0; height: 36%; border-radius: 12px 12px 0 0; border-bottom: 0; }
+.pad-cross__arm[data-arm='down'] { left: 34%; right: 34%; bottom: 0; height: 36%; border-radius: 0 0 12px 12px; border-top: 0; }
+.pad-cross__arm[data-arm='left'] { top: 34%; bottom: 34%; left: 0; width: 36%; border-radius: 12px 0 0 12px; border-right: 0; }
+.pad-cross__arm[data-arm='right'] { top: 34%; bottom: 34%; right: 0; width: 36%; border-radius: 0 12px 12px 0; border-left: 0; }
+.pad-cross__hub { position: absolute; inset: 34%; background: var(--card-2); }
+.pad-cross__arm.is-on { background: var(--me); border-color: var(--me); color: var(--ink); box-shadow: 0 0 22px var(--me); }
+
+/* Joystick flottant : la base se pose là où le pouce arrive, donc aucun besoin de regarder le téléphone. */
+.pad-stick { position: absolute; left: 50%; top: 50%; width: calc(2 * var(--r, 64px)); height: calc(2 * var(--r, 64px)); margin: calc(-1 * var(--r, 64px)) 0 0 calc(-1 * var(--r, 64px)); border: 2px dashed var(--line); border-radius: 50%; pointer-events: none; }
+.pad-stick.is-on { border: 2px solid var(--me); box-shadow: 0 0 22px var(--me), inset 0 0 22px rgba(255, 255, 255, 0.05); }
+.pad-stick__knob { position: absolute; left: 50%; top: 50%; width: 46%; height: 46%; margin: -23% 0 0 -23%; border-radius: 50%; background: var(--card-2); border: 2px solid var(--muted); will-change: transform; }
+.pad-stick.is-on .pad-stick__knob { background: var(--me); border-color: var(--me); }
+.pad-zone__cap { position: absolute; left: 0; right: 0; bottom: 10px; margin: 0; font: 700 11px/1 var(--font-ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); text-align: center; pointer-events: none; }
+
+/* Gauche / droite : deux moitiés d'une même zone, on glisse de l'une à l'autre sans lever le pouce. */
+.pad-lr { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; pointer-events: none; }
+.pad-lr__side { display: grid; place-items: center; color: var(--muted); font: 400 clamp(28px, 12vmin, 64px)/1 var(--font-pixel); transition: background 0.06s; }
+.pad-lr__side + .pad-lr__side { border-left: 2px solid var(--line); }
+.pad-lr__side.is-on { background: var(--me); color: var(--ink); box-shadow: inset 0 0 30px rgba(255, 255, 255, 0.25); }
+
+/* v1.8 (PROTOCOL §18.7, opts.dirStyle 'keys' d'un jeu stick) : quatre boutons séparés en losange, H en haut, G à
+   gauche, D à droite, B en bas, chacun avec sa flèche dessinée et sa lettre. Les boutons restent carrés quelle que soit
+   la forme de la zone ; toute la zone répond (pad.js : le bouton sous le doigt, sinon l'angle autour du centre, la
+   diagonale entre deux voisins, qui s'allument tous deux). Un jeu à croix ou à gauche/droite garde ses flèches.
+   NOTE 2026-11 : la taille vient des unités de conteneur, écrites sur les boutons et non sur la zone : sur la zone, qui
+   est elle-même le conteneur, elles se mesureraient sur l'écran entier et le losange débordait (vu à 829 × 690). */
+.pad-zone--dir[data-dir='keys'] { grid-template-columns: repeat(3, auto); grid-template-rows: repeat(3, auto); place-content: center; gap: 8px; }
+.pad-zone--dir.has-legend[data-dir='keys'] { padding-bottom: 34px; }
+.pad-dkey { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3em; width: min(29cqw, 29cqh); height: min(29cqw, 29cqh); min-width: 0; min-height: 0; border: 2px solid var(--line); border-radius: 22%; background: var(--card-2); color: var(--muted); font-size: clamp(16px, min(8cqw, 8cqh), 40px); pointer-events: none; transition: background 0.06s, box-shadow 0.06s; }
+.pad-dkey[data-to='up'] { grid-area: 1 / 2; }
+.pad-dkey[data-to='left'] { grid-area: 2 / 1; }
+.pad-dkey[data-to='right'] { grid-area: 2 / 3; }
+.pad-dkey[data-to='down'] { grid-area: 3 / 2; }
+.pad-dkey__tag { font: 700 clamp(10px, 0.4em, 14px)/1 var(--font-ui); letter-spacing: 0.1em; }
+.pad-dkey.is-on { background: var(--me); border-color: var(--me); color: var(--ink); box-shadow: 0 0 22px var(--me); }
+
+.pad-key { --key: var(--pink); position: relative; display: grid; place-items: center; min-width: 64px; min-height: 64px; padding: 0; border: 3px solid var(--key); border-radius: 22px; background: var(--card); color: var(--key); font: 400 clamp(26px, 13vmin, 72px)/1 var(--font-pixel); text-shadow: 0 0 16px var(--key); touch-action: none; -webkit-appearance: none; appearance: none; transition: transform 0.05s, background 0.05s; }
+.pad-key[data-key='b'] { --key: var(--cyan); }
+.pad-key[data-key='c'] { --key: var(--green); }
+.pad-key[data-key='d'] { --key: var(--yellow); }
+.pad-key.is-on { background: var(--key); color: var(--ink); text-shadow: none; box-shadow: 0 0 34px var(--key); transform: scale(0.97); }
+.pad-key:focus-visible { outline: none; }
+
+/* Tour par tour (PROTOCOL §8.2) : --turn est la couleur du joueur dont c'est le tour, posée par controller.js.
+   Le bandeau est dans le flux, au-dessus des commandes : il ne recouvre jamais une zone tactile. */
+.pad-tour { flex: none; display: none; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 8px; padding: 10px 14px; border: 3px solid var(--turn, var(--text)); border-radius: var(--radius); text-align: center; text-transform: uppercase; }
+.pad[data-tour] .pad-tour { display: flex; }
+.pad-tour__label, .pad-tour__name { font: 400 clamp(15px, 5.5vmin, 28px)/1.3 var(--font-pixel); }
+.pad-tour__name { color: var(--turn); text-shadow: 0 0 16px var(--turn); overflow-wrap: anywhere; }
+.pad-tour__clock { min-width: 2ch; font: 400 clamp(22px, 9vmin, 46px)/1 var(--font-pixel); }
+.pad-tour__name:empty, .pad-tour__clock:empty { display: none; }
+/* v1.7 : sens du tour (ordre tiré), en tête du bandeau ; police système, la police pixel n'a pas de flèches. */
+.pad-tour__dir { order: -1; font: 900 clamp(24px, 9vmin, 46px)/1 system-ui, sans-serif; }
+.pad-tour__dir:empty { display: none; }
+/* a.holdTurn : chrono figé, deux barres de pause devant le nombre (dessinées, pour ne dépendre d'aucune police). */
+.pad[data-held='on'] .pad-tour__clock { opacity: 0.75; }
+.pad[data-held='on'] .pad-tour__clock::before { content: ''; display: inline-block; box-sizing: content-box; width: 0.22em; height: 0.8em; margin-right: 0.3em; border-left: 0.22em solid currentColor; border-right: 0.22em solid currentColor; vertical-align: -0.05em; }
+/* À toi, ou tous ensemble (§10.2, --turn vaut alors --me) : le bandeau prend ta couleur et l'écran s'en éclaire. */
+.pad:is([data-tour='me'], [data-tour='all']) .pad-tour { background: var(--turn); color: var(--ink); box-shadow: 0 0 30px var(--turn); animation: pad-tour-in 0.45s var(--ease); }
+.pad[data-tour='all'] .pad-tour__label { animation: pad-blink 0.9s steps(2) 3; }
+.pad:is([data-tour='me'], [data-tour='all'])[data-screen='play'] { background: radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.06), var(--bg) 70%); background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--turn) 26%, var(--bg)), var(--bg) 70%); }
+/* Tour d'un autre : commandes grisées, et elles ne prennent plus le toucher. */
+.pad[data-tour='wait'] .pad-tour { background: var(--card); color: var(--muted); }
+/* Coup en résolution (§9.1) : un état neutre, le même pour tous. Le grisé vise les zones, car la grille du paysage
+   peut dissoudre le conteneur des commandes (display: contents) ; .is-off vient de pad.js. */
+.pad[data-tour='played'] .pad-tour { background: var(--card); border-color: var(--line); color: var(--text); }
+.pad[data-tour='wait'] .pad-zone, .pad[data-tour='played'] .pad-zone, .pad-deck.is-off > .pad-zone { opacity: 0.3; filter: grayscale(1); pointer-events: none; }
+@keyframes pad-tour-in { from { transform: scale(0.9); } }
+@media (orientation: landscape) and (max-height: 480px) { .pad-tour { margin-bottom: 6px; padding: 6px 12px; } }
+
+/* Surcouches : elles ne prennent jamais le toucher, la manche continue dessous. */
+.pad-tell { position: absolute; left: 12px; right: 12px; top: 50%; transform: translateY(-50%) scale(0.9); display: grid; place-items: center; padding: 22px 16px; border: 3px solid var(--me); border-radius: var(--radius); background: rgba(10, 10, 18, 0.92); color: var(--text); font: 400 clamp(18px, 7.2vmin, 40px)/1.45 var(--font-pixel); text-transform: uppercase; text-align: center; overflow-wrap: anywhere; box-shadow: 0 0 34px var(--me); opacity: 0; pointer-events: none; transition: opacity 0.18s, transform 0.18s var(--ease); z-index: 5; }
+.pad-tell.is-on { opacity: 1; transform: translateY(-50%) scale(1); }
+/* Annonce du niveau en aventure (PROTOCOL §11.2) : plus haut que les messages du jeu, pour ne jamais les recouvrir. */
+.pad-stage { position: absolute; left: 50%; top: 22%; transform: translateX(-50%) scale(0.9); max-width: calc(100% - 24px); padding: 14px 22px; border: 3px solid var(--yellow); border-radius: var(--radius); background: rgba(10, 10, 18, 0.94); color: var(--yellow); font: 400 clamp(16px, 6vmin, 30px)/1.3 var(--font-pixel); text-transform: uppercase; white-space: nowrap; text-shadow: 0 0 14px rgba(255, 215, 0, 0.6); box-shadow: 0 0 30px rgba(255, 215, 0, 0.35); opacity: 0; pointer-events: none; transition: opacity 0.18s, transform 0.18s var(--ease); z-index: 5; }
+.pad-stage.is-on { opacity: 1; transform: translateX(-50%) scale(1); }
+.pad:not([data-screen='play']) .pad-stage { display: none; }
+.pad-count { position: absolute; left: 0; right: 0; top: 46px; margin: 0; font: 400 13px/1 var(--font-pixel); text-transform: uppercase; color: var(--yellow); text-shadow: 0 0 14px rgba(255, 215, 0, 0.6); text-align: center; pointer-events: none; display: none; z-index: 4; }
+.pad[data-phase='countdown'][data-screen='play'] .pad-count { display: block; animation: pad-blink 1s steps(2) infinite; }
+.pad-turn { position: absolute; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: none; align-items: center; gap: 10px; max-width: calc(100% - 24px); padding: 10px 16px; border: 1px solid var(--cyan); border-radius: 999px; background: rgba(10, 10, 18, 0.94); color: var(--cyan); font: 700 12px/1.3 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; pointer-events: none; z-index: 4; }
+.pad-turn::before { content: ''; flex: none; width: 14px; height: 22px; border: 2px solid var(--cyan); border-radius: 4px; animation: pad-turn 1.6s var(--ease) infinite; }
+@media (orientation: portrait) { .pad[data-screen='play'][data-wide='1'] .pad-turn { display: flex; } }
+/* NOTE 2026-11 : au banc, l'écran de la manche n'a aucune commande : ni « Tourne ton téléphone », ni « Prêt ? ».
+   L'essai du banc garde sa pastille, il passe par data-screen='brief'. Après les deux règles du dessus, à égalité. */
+.pad[data-seat='bench'][data-screen='play'] :is(.pad-turn, .pad-count) { display: none; }
+.pad-link { position: absolute; left: 0; right: 0; top: 0; display: none; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; background: #ff1744; color: #fff; font: 700 13px/1.3 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; text-align: center; pointer-events: none; z-index: 6; }
+.pad[data-link='down']:not([data-screen='join']):not([data-screen='fail']) .pad-link { display: block; }
+
+@keyframes pad-blink { 50% { opacity: 0.35; } }
+@keyframes pad-turn { 0%, 30% { transform: rotate(0); } 70%, 100% { transform: rotate(90deg); } }
+
+/* Bouton du miroir (PROTOCOL §9.3) : seule cible tactile du bandeau, loin des pouces et hors de la fiche du jeu.
+   NOTE 2026-11 : demande du propriétaire, le miroir est « masqué par défaut » ; le long libellé est devenu une petite
+   icône grise (œil : ouvrir ; écran barré, en cyan : fermer). La cible fait 44 px, ses marges négatives laissent au
+   bandeau sa hauteur (40 px, 34 px couché) ; elle passe au-dessus du haut de l'écran suivant, loin des commandes. */
+.pad-top__view { pointer-events: auto; position: relative; z-index: 1; flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -6px auto -6px -11px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); opacity: 0.75; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.pad-top__view svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pad-top__view:focus-visible { outline: 2px solid var(--cyan); outline-offset: -4px; }
+.pad[data-mirror='on'] .pad-top__view { color: var(--cyan); opacity: 1; }
+.pad[data-mirror='on'] .pad-top__view [data-icon='show'], .pad:not([data-mirror='on']) .pad-top__view [data-icon='hide'] { display: none; }
+.pad-top__view[hidden] { display: none; }
+@media (max-width: 480px) { .pad[data-offer='1'] .pad-top__logo { display: none; } }
+
+/* Écran privé (§9.2) et miroir (§9.3) : chacun en 16:9, jamais plus haut que sa part de l'écran (--box-h). */
+.pad-play { --box-h: 34vh; --view-w: 100%; }
+.pad[data-private='on'][data-mirror='on'] .pad-play { --box-h: 24vh; }
+.pad-view { display: none; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 0; margin-bottom: 8px; }
+.pad[data-private='on'] .pad-view, .pad[data-mirror='on'] .pad-view { display: flex; }
+.pad-phone, .pad-mirror { position: relative; flex: none; width: min(100%, calc(var(--box-h) * 16 / 9)); aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; background: #000; }
+/* Le cadre à la couleur du joueur dit « ceci n'est qu'à toi » ; la surface du noyau s'y centre en pixels entiers. */
+.pad-phone { display: none; border: 2px solid var(--me); box-shadow: 0 0 18px rgba(0, 0, 0, 0.6); box-shadow: 0 0 18px color-mix(in srgb, var(--me) 40%, transparent); }
+.pad-phone.is-on { display: block; }
+.pad-phone__canvas { position: absolute; left: 0; top: 0; }
+.pad-mirror { display: none; border: 1px solid var(--line); }
+.pad[data-mirror='on'] .pad-mirror { display: block; }
+.pad-mirror[data-state='late'] { border-color: var(--yellow); }
+.pad-mirror__frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
+
+/* Couché, les écrans passent entre les commandes : croix à gauche, boutons à droite, le jeu au centre.
+   Une disposition à une seule zone garde le jeu à gauche et la zone à droite. */
+@media (orientation: landscape) {
+  .pad-play { --box-h: calc(100vh - 92px); --view-w: min(40vw, calc(var(--box-h) * 16 / 9)); }
+  .pad[data-private='on'][data-mirror='on'] .pad-play { --box-h: calc(50vh - 50px); }
+  .pad[data-screen='play']:is([data-private='on'], [data-mirror='on']) .pad-play { display: grid; column-gap: 10px; grid-template-columns: var(--view-w) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: 'tour deck' 'view deck'; }
+  .pad[data-screen='play'][data-wide='1']:is([data-private='on'], [data-mirror='on']) .pad-play { grid-template-columns: minmax(0, 1.15fr) var(--view-w) minmax(0, 1fr); grid-template-areas: 'dir tour keys' 'dir view keys'; }
+  /* Dans la colonne des écrans, le bandeau du tour tient sur une ligne : sur deux, il chevauchait l'écran privé
+     et poussait le miroir hors de l'écran (mesuré en 844 × 390). */
+  .pad:is([data-private='on'], [data-mirror='on']) .pad-tour { grid-area: tour; flex-wrap: nowrap; gap: 8px; margin-bottom: 6px; padding: 4px 10px; border-width: 2px; }
+  .pad:is([data-private='on'], [data-mirror='on']) :is(.pad-tour__label, .pad-tour__name) { overflow: hidden; font-size: clamp(11px, 3.6vmin, 16px); white-space: nowrap; text-overflow: ellipsis; }
+  .pad:is([data-private='on'], [data-mirror='on']) .pad-tour__clock { font-size: clamp(14px, 5.4vmin, 22px); }
+  .pad:is([data-private='on'], [data-mirror='on']) .pad-view { grid-area: view; margin: 0; }
+  .pad:is([data-private='on'], [data-mirror='on']) .pad-deck { grid-area: deck; }
+  .pad[data-wide='1']:is([data-private='on'], [data-mirror='on']) .pad-deck { display: contents; }
+  .pad[data-wide='1']:is([data-private='on'], [data-mirror='on']) .pad-zone--dir { grid-area: dir; }
+  .pad[data-wide='1']:is([data-private='on'], [data-mirror='on']) .pad-zone--keys { grid-area: keys; }
+}
+
+/* Téléphone couché : le bandeau se fait mince mais reste, car il porte le pseudo du joueur (SPEC B6, PROTOCOL §10.6). */
+@media (orientation: landscape) and (max-height: 480px) {
+  .pad[data-screen='play'] .pad-top { min-height: 34px; }
+  .pad[data-screen='play'] .pad-top__face { width: 24px; height: 24px; }
+  .pad-count { top: 10px; }
+  .pad-wait, .pad-over { gap: 8px; padding-top: 0; }
+  .pad-wait__color { font-size: clamp(30px, 16vmin, 64px); }
+}
+
+/* Secousse sans vibreur (iPhone) : un cadre à la couleur du joueur, posé par controller.js (is-shake), qui ne prend
+   jamais le toucher. */
+.pad::after { content: ''; position: absolute; inset: 0; border: 6px solid var(--me); box-shadow: inset 0 0 28px var(--me); opacity: 0; pointer-events: none; transition: opacity 0.08s; z-index: 7; }
+.pad.is-shake::after { opacity: 1; }
+
+/* Sur iPhone, aucune page ne peut forcer le paysage : si l'écran ne pivote pas, c'est le verrou de rotation. */
+.pad-turn__hint { display: block; margin-top: 2px; font-weight: 400; letter-spacing: 0.02em; text-transform: none; color: var(--muted); }
+
+/* NOTE 2026-11 : 100vh compte la barre d'adresse comme repliée ; ici elle ne se replie jamais, car la page ne défile pas.
+   Sur un vrai iPhone couché, écran privé et miroir réunis dépassaient donc du bas. dvh mesure ce qui se voit vraiment ;
+   @supports, car un navigateur qui l'ignore rendrait invalide tout calcul qui lit --box-h. */
+@supports (height: 1dvh) {
+  .pad-play { --box-h: 34dvh; }
+  .pad[data-private='on'][data-mirror='on'] .pad-play { --box-h: 24dvh; }
+  @media (orientation: landscape) {
+    .pad-play { --box-h: calc(100dvh - 92px); }
+    .pad[data-private='on'][data-mirror='on'] .pad-play { --box-h: calc(50dvh - 50px); }
+  }
+}
+
+/* Soirée (PROTOCOL §12.4) : en attente du choix de l'hôte ou de la manche suivante, la consigne se lit de loin.
+   data-seat sur .pad, posé par controller.js : 'choosing' (pas encore de jeu), 'bench' (en attente), 'in' (joue). */
+.pad:is([data-seat='choosing'], [data-seat='bench']) .pad-wait__info { max-width: 22ch; font: 700 clamp(16px, 5vmin, 22px)/1.3 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); }
+.pad[data-seat='bench'] .pad-wait__game { color: var(--yellow); text-shadow: 0 0 12px rgba(255, 215, 0, 0.5); }
+
+/* Saisie (PROTOCOL §13.2) : le panneau prend la place des commandes, désactivées et cachées dessous ; le bandeau du
+   tour et l'écran privé restent visibles, car la question peut porter sur ce qu'ils montrent. Seul endroit de la manche
+   où le texte se sélectionne. Calé en haut : le clavier ouvert rétrécit la page (interactive-widget de c.html).
+   NOTE 2026-11 : [data-screen] donne à ces règles le poids de celle du paysage qui dissout .pad-deck (display: contents),
+   qu'elles suivent dans la feuille : sans lui, les zones des commandes restaient visibles à côté du panneau. */
+.pad-ask { display: none; flex: 1; min-height: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 12px; padding: 8px 6px; overflow-y: auto; touch-action: pan-y; }
+.pad-ask > * { flex: none; width: min(100%, 420px); margin-left: auto; margin-right: auto; }
+.pad[data-ask='on'][data-screen] .pad-deck { display: none; }
+.pad[data-ask='on'][data-screen] .pad-ask.is-on { display: flex; }
+.pad-ask__text { margin: 0; font: 400 clamp(14px, 5vmin, 22px)/1.5 var(--font-pixel); text-transform: uppercase; text-align: center; color: var(--me); text-shadow: 0 0 14px var(--me); overflow-wrap: anywhere; }
+.pad-ask__text[hidden] { display: none; }
+.pad-ask__field { min-height: 60px; border-color: var(--me); font: 700 20px/1.2 var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; text-align: center; -webkit-user-select: text; user-select: text; touch-action: manipulation; }
+.pad-ask__field::placeholder { font-size: 13px; letter-spacing: 0.1em; color: var(--muted); }
+.pad-ask__count { margin: -6px auto 0; font: 700 12px/1 var(--font-ui); letter-spacing: 0.14em; text-align: right; color: var(--muted); }
+.pad-ask__go { min-height: 60px; font-size: 18px; touch-action: manipulation; }
+.pad-ask[data-state='sent'] .pad-ask__field { opacity: 0.6; }
+@media (orientation: landscape) {
+  .pad[data-ask='on'][data-screen] .pad-ask { grid-area: ask; }
+  .pad[data-screen='play'][data-ask='on']:is([data-private='on'], [data-mirror='on']) .pad-play { grid-template-columns: var(--view-w) minmax(0, 1fr); grid-template-areas: 'tour ask' 'view ask'; }
+}
+
+/* Siège en attente pendant une manche (PROTOCOL §12.4) : ni commandes ni tour ; la consigne prend leur place, sous le
+   miroir si le joueur l'a ouvert (un siège en attente peut regarder, §12.5). */
+.pad-bench { display: none; flex: 1; min-height: 0; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12px; text-align: center; }
+.pad[data-seat='bench'][data-screen='play'] .pad-bench { display: flex; }
+/* NOTE 2026-11 : limité à .pad-play, car les commandes de l'essai (§15.5) restent visibles au banc. */
+.pad[data-seat='bench'][data-screen] .pad-play :is(.pad-deck, .pad-tour, .pad-ask) { display: none; }
+.pad-bench__info { margin: 0; max-width: 22ch; font: 700 clamp(16px, 5vmin, 22px)/1.3 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); }
+.pad-bench__game { margin: 0; font: 400 11px/1.6 var(--font-pixel); text-transform: uppercase; color: var(--yellow); }
+@media (orientation: landscape) {
+  .pad[data-seat='bench'][data-screen] .pad-bench { grid-area: ask; }
+  .pad[data-screen='play'][data-seat='bench']:is([data-private='on'], [data-mirror='on']) .pad-play { grid-template-columns: var(--view-w) minmax(0, 1fr); grid-template-areas: 'tour ask' 'view ask'; }
+}
+
+/* Entre deux jeux (PROTOCOL §15.5) : fiche, essai de la manette et « Je suis prêt », posés par controller.js.
+   data-brief sur .pad : 'card' (fiche), 'short' (fiche abrégée, jeu déjà vu) ou 'try' (essai, rien ne part) ;
+   data-ready 'on' quand le relais tient le prêt ; data-secret 'on' pour un jeu à écran privé. */
+.pad[data-screen='brief'] .pad-brief { display: flex; }
+.pad[data-screen='brief'] { background: radial-gradient(120% 90% at 50% 30%, rgba(255, 255, 255, 0.05), var(--bg) 70%); background: radial-gradient(120% 90% at 50% 30%, color-mix(in srgb, var(--me) 18%, var(--bg)), var(--bg) 72%); }
+.pad-brief { padding: 6px 10px 10px; gap: 0; align-items: stretch; justify-content: stretch; }
+/* Signal « nouveau jeu » pour qui regardait la télé : un fondu, en plus de la vibration. */
+.pad-brief.is-new { animation: pad-brief-in 0.5s var(--ease); }
+@keyframes pad-brief-in { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .pad-brief.is-new { animation: none; } }
+
+/* Fiche : défile sur un petit écran couché (exception du touchmove dans controller.js). */
+.pad-card { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; justify-content: safe center; gap: 12px; padding: 8px 10px 12px; overflow-y: auto; touch-action: pan-y; text-align: center; }
+.pad-card > * { flex: none; width: min(100%, 420px); margin: 0; }
+.pad[data-brief='try'] .pad-card, .pad:not([data-brief='try']) .pad-try { display: none; }
+.pad-card__title { font: 400 clamp(16px, 6vmin, 26px)/1.4 var(--font-pixel); text-transform: uppercase; color: var(--me); text-shadow: 0 0 18px var(--me); overflow-wrap: anywhere; }
+.pad-card__tagline { color: var(--muted); font-size: 15px; }
+.pad-card__aim { font: 700 clamp(17px, 5.4vmin, 22px)/1.35 var(--font-ui); color: var(--text); }
+.pad-card__lead { color: var(--yellow); }
+.pad-card__facts { font: 700 12px/1.5 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cyan); }
+.pad-card__facts:empty, .pad-card__tagline:empty { display: none; }
+.pad-card__chips, .pad-card__tips { display: flex; flex-direction: column; gap: 8px; padding: 0; list-style: none; }
+.pad-card__chips[hidden], .pad-card__tips[hidden], .pad-card [hidden] { display: none; }
+.pad-card__chips li { padding: 8px 14px; border: 2px solid var(--yellow); border-radius: 999px; color: var(--yellow); font: 700 13px/1.35 var(--font-ui); }
+.pad-card__tips li { color: var(--text); font-size: 15px; line-height: 1.4; }
+.pad-card__tips li::before { content: '›'; margin-right: 8px; color: var(--pink); font-weight: 700; }
+.pad-card__again, .pad-card__bench { font: 700 clamp(16px, 5vmin, 21px)/1.3 var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text); }
+.pad-card__bench { color: var(--yellow); }
+.pad-card .btn { min-height: 64px; font-size: 17px; touch-action: manipulation; }
+/* Fiche abrégée : le titre, « Prêt pour la suite ? », le bouton ; le reste attend derrière « Revoir la manette ». */
+/* Fiche en images (web/js/filter-art.js) : but, format et rythme, trois scènes légendées sur une rangée à 390 px, assez
+   grandes pour se lire (la palette vient du <svg>). L'effectif et la durée restent en texte, juste dessous. */
+.pad-card__scenes { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 10px; }
+.pad-scene { display: grid; justify-items: center; align-content: start; gap: 4px; margin: 0; min-width: 0; }
+.pad-scene svg {
+  display: block; width: 100%; max-width: 120px; height: auto; aspect-ratio: 3 / 2; padding: 4px;
+  border: 2px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text);
+}
+.pad-scene figcaption { font: 700 11px/1.25 var(--font-ui); letter-spacing: 0.06em; text-align: center; text-transform: uppercase; color: var(--muted); overflow-wrap: anywhere; }
+.pad[data-brief='short'] :is(.pad-card__tagline, .pad-card__scenes, .pad-card__aim, .pad-card__facts, .pad-card__chips, .pad-card__tips) { display: none; }
+.pad[data-brief='short'] .pad-card__try { min-height: 44px; border-color: transparent; background: transparent; color: var(--cyan); font-size: 14px; box-shadow: none; text-decoration: underline; }
+/* v1.7 (PROTOCOL §17.2) : mode choisi à l'écran, sous le titre ; rien pour un jeu sans modes. */
+.pad-card__variant { font: 700 13px/1.3 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--yellow); }
+.pad-card__variant:empty { display: none; }
+/* Sauvegarde du joueur (PROTOCOL §17.5) : un cadre à part, sur la fiche entière seulement. Le bouton de Google se
+   dessine dans .pad-save__google (cadre de Google, de 200 à 400 px de large) ; sa place est réservée pour ne pas sauter. */
+.pad-save { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 12px 6px; border: 2px solid var(--line); border-radius: var(--radius); }
+.pad[data-brief='short'] .pad-save { display: none; }
+.pad-save__title { margin: 0; font: 700 12px/1.3 var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.pad-save__on, .pad-save__off, .pad-save__guested { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+.pad-save__name { margin: 0; font: 400 clamp(13px, 4.4vmin, 18px)/1.4 var(--font-pixel); color: var(--me); overflow-wrap: anywhere; }
+.pad-save__lead, .pad-save__how { margin: 0; color: var(--text); font-size: 15px; line-height: 1.35; }
+.pad-save__how { color: var(--muted); }
+.pad-save__google { display: flex; justify-content: center; width: 100%; min-height: 44px; }
+.pad-card .pad-save__dev { min-height: 48px; width: 100%; font-size: 15px; }
+.pad-save__msg { margin: 0; color: var(--yellow); font-size: 14px; line-height: 1.35; }
+/* Effacement (RGPD) : un lien plus petit et gris que « Se déconnecter », pour qu'on ne le touche pas en voulant jouer ;
+   la confirmation se détache par un cadre rose. */
+.pad .pad-save__erase { min-height: 36px; font-size: 11px; color: var(--muted); }
+.pad-save__confirm { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; padding: 8px; border: 2px solid var(--pink); border-radius: var(--radius); }
+.pad-card .pad-save__yes { min-height: 44px; width: 100%; border-color: var(--pink); color: var(--pink); font-size: 14px; }
+/* NOTE 2026-11 (audit de sécurité, B10) : phrase fixe de la plateforme sous la saisie, lisible sans crier. */
+.pad-ask__warn { margin: 0; font: 700 12px/1.35 var(--font-ui); letter-spacing: 0.04em; text-align: center; color: var(--muted); }
+
+/* Essai : la vraie disposition, dans la même grille que pendant la manche ; le bandeau reste en haut, loin des pouces. */
+.pad-try { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.pad-try__bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; margin-bottom: 8px; padding: 6px 10px; border: 2px dashed var(--line); border-radius: var(--radius); }
+.pad-try__text { margin: 0; font: 700 12px/1.3 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.pad[data-ready='on'] .pad-try__bar { border-style: solid; border-color: var(--green); }
+.pad[data-ready='on'] .pad-try__text { font: 400 clamp(11px, 3.6vmin, 15px)/1.4 var(--font-pixel); color: var(--green); text-shadow: 0 0 12px rgba(57, 255, 20, 0.5); }
+.pad-try__bar .btn { min-height: 48px; padding: 0 18px; font-size: 15px; touch-action: manipulation; }
+.pad-try__bar [hidden], .pad-bench [hidden] { display: none; }
+/* « Prêt ! » : vert, aussitôt l'appui, puis confirmé par l'accusé du relais. */
+.pad .pad-ready[aria-pressed='true'] { border-color: var(--green); background: var(--green); color: var(--ink); box-shadow: 0 0 24px rgba(57, 255, 20, 0.5); }
+.pad-link-btn { min-height: 40px; padding: 4px 8px; border: 0; background: transparent; color: var(--cyan); font: 700 13px/1.2 var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; text-decoration: underline; touch-action: manipulation; }
+.pad-link-btn[hidden] { display: none; }
+/* Jeu à écran privé : un cadre vide à la place de l'écran qu'il montrera pendant la manche. */
+.pad-try__secret { display: none; flex: none; place-items: center; width: min(100%, calc(24vh * 16 / 9)); aspect-ratio: 16 / 9; margin: 0 auto 8px; border: 2px dashed var(--me); border-radius: 10px; color: var(--muted); font: 700 13px/1.3 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; }
+.pad[data-secret='on'] .pad-try__secret { display: grid; }
+@media (orientation: landscape) {
+  /* Couché, le cadre secret passe entre la croix et les boutons, comme l'écran privé pendant la manche. */
+  .pad[data-secret='on'][data-brief='try'] .pad-try { display: grid; column-gap: 10px; grid-template-columns: minmax(0, 1fr) min(34vw, 40vh) ; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: 'bar bar' 'deck view'; }
+  .pad[data-secret='on'][data-wide='1'][data-brief='try'] .pad-try { grid-template-columns: minmax(0, 1.15fr) min(30vw, 40vh) minmax(0, 1fr); grid-template-areas: 'bar bar bar' 'dir view keys'; }
+  .pad[data-secret='on'] .pad-try__bar { grid-area: bar; }
+  .pad[data-secret='on'] .pad-try__secret { grid-area: view; align-self: center; width: 100%; max-height: none; margin: 0; }
+  .pad[data-secret='on'] .pad-try__deck { grid-area: deck; }
+  .pad[data-secret='on'][data-wide='1'] .pad-try__deck { display: contents; }
+  .pad[data-secret='on'][data-wide='1'] .pad-try__deck > .pad-zone--dir { grid-area: dir; }
+  .pad[data-secret='on'][data-wide='1'] .pad-try__deck > .pad-zone--keys { grid-area: keys; }
+}
+/* Croix et boutons ensemble : il faut le téléphone couché, pendant l'essai comme pendant la manche. */
+@media (orientation: portrait) { .pad[data-screen='brief'][data-brief='try'][data-wide='1'] .pad-turn { display: flex; } }
+
+/* Légendes de pad.js (opts.labels) : sous la croix, le joystick ou entre les flèches, dans chaque bouton sous la lettre.
+   Texte venu du jeu, écrit par textContent ; allumé (is-on) tant que sa commande est tenue. */
+.pad-legend { display: block; max-width: 100%; font: 700 14px/1.2 var(--font-ui); letter-spacing: 0.04em; color: var(--text); text-shadow: none; text-align: center; overflow-wrap: anywhere; pointer-events: none; transition: transform 0.08s, opacity 0.6s, background 0.06s; }
+.pad-key.has-legend { align-content: center; gap: 6px; }
+.pad-key .pad-legend { padding: 0 6px; color: var(--key); }
+.pad-key.is-on .pad-legend { color: var(--ink); }
+.pad-key .pad-legend.is-on { transform: scale(1.12); }
+.pad-zone--dir .pad-legend { position: absolute; left: 50%; bottom: 8px; max-width: calc(100% - 16px); padding: 4px 12px; border-radius: 999px; background: rgba(10, 10, 18, 0.88); transform: translateX(-50%); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 1; }
+.pad-zone--dir[data-dir='stick'] .pad-legend { bottom: 30px; }
+.pad-zone--dir .pad-legend.is-on { background: var(--me); color: var(--ink); transform: translateX(-50%) scale(1.15); }
+/* La croix laisse sous elle la place de sa légende. */
+.pad-zone--dir.has-legend[data-dir='dpad'] .pad-cross { width: min(80%, 52vmin); width: min(80cqw, calc(86cqh - 36px)); margin-bottom: 30px; }
+
+/* Pendant la manche, petites et à demi effacées, au décompte puis 5 s après le début (data-legend, controller.js).
+   NOTE 2026-11 : effacées par l'opacité seule ; la croix garde sa taille et sa marge toute la manche, sinon elle
+   sautait de 15 px sous le pouce à l'effacement. */
+.pad-play .pad-legend { font-size: 10px; opacity: 0.6; }
+.pad-play .pad-legend.is-on { opacity: 1; }
+.pad:not([data-legend='on']) .pad-play .pad-legend { opacity: 0; }
+.pad-try .pad-legend.is-on { font-size: 16px; }
+
+/* Décompte en chiffres (« 3, 2, 1 ») quand l'hôte donne ses secondes ; « Prêt ? » clignote sinon, comme avant. */
+.pad[data-count='n'][data-phase='countdown'][data-screen='play'] .pad-count { top: 40px; font-size: clamp(26px, 10vmin, 44px); animation: none; }
+
+/* Rappels de l'arrivée et rappel des légendes au banc (§15.5). */
+.pad-wait__tip { margin: 6px 0 0; max-width: 26ch; min-height: 2.8em; font: 700 13px/1.4 var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--cyan); }
+.pad-wait__tip:empty { display: none; }
+.pad-bench__keys { margin: 0; max-width: 32ch; color: var(--muted); font: 700 13px/1.4 var(--font-ui); letter-spacing: 0.04em; }
+.pad-bench__try { min-height: 52px; padding: 0 18px; font-size: 15px; touch-action: manipulation; }
+
+/* Aperçu inerte de l'écran hôte (opts.preview, PROTOCOL §15.4) : un dessin, jamais une cible. */
+.pad-deck[data-preview='1'] { pointer-events: none; }
+
+/* v1.8 (PROTOCOL §18) : pliant déplié (recherche-pliants.md). controller.js pose data-fold quand la manette doit tenir
+   sur une seule moitié : 'bottom' (pli horizontal), 'left' ou 'right' (pli vertical). Toute la manette, bandeau compris,
+   se range dans cette moitié, à 24 px du pli : Samsung et Android déconseillent toute commande près du pli, et
+   aucune source ne chiffre la bande ; 24 px est la valeur proposée par la recherche. L'ombre pleine peint l'autre
+   moitié au fond de la manette (celui du jeu quand elle est habillée) au lieu de laisser voir la page dessous.
+   NOTE 2026-11 : l'attribut est lu sur .pad ou sur un ancêtre, pour ne pas lier ces règles à l'endroit où controller.js
+   le pose. La moitié n'a pas l'orientation de l'écran : .pad devient un conteneur et les règles portrait et paysage
+   de la grille sont redites par requête de conteneur (après les règles d'écran, pour l'emporter). */
+:is(.pad[data-fold='bottom'], [data-fold='bottom'] .pad) { top: calc(50% + 24px); padding-top: 0; }
+:is(.pad[data-fold='left'], [data-fold='left'] .pad) { right: calc(50% + 24px); padding-right: 0; }
+:is(.pad[data-fold='right'], [data-fold='right'] .pad) { left: calc(50% + 24px); padding-left: 0; }
+/* NOTE 2026-11 : livre entrouvert, l'écran donne la place du pli (deux segments) ; posée au milieu de la fenêtre, la
+   moitié tombait à côté du pli dès que la barre du navigateur décalait la fenêtre (barre d'adresse en bas). Les
+   variables indexées ne se lisent que sous ces requêtes : un navigateur qui ne connaît pas les segments n'y entre pas,
+   alors qu'une variable qu'il ne saurait pas lire rendrait la position invalide. */
+@media (vertical-viewport-segments: 2) {
+  :is(.pad[data-fold='bottom'], [data-fold='bottom'] .pad) { top: calc(env(viewport-segment-top 0 1, 50%) + 24px); }
+}
+@media (horizontal-viewport-segments: 2) {
+  :is(.pad[data-fold='left'], [data-fold='left'] .pad) { right: calc(100% - env(viewport-segment-right 0 0, 50%) + 24px); }
+  :is(.pad[data-fold='right'], [data-fold='right'] .pad) { left: calc(env(viewport-segment-left 1 0, 50%) + 24px); }
+}
+/* Bandeau d'une moitié (321 px de large sur un pliant carré debout) : le pseudo passe avant le reste (qui est qui,
+   SPEC B6). Le logo s'efface, « Plein écran » devient une icône de 44 px, et le pseudo rétrécit, coupé par des points
+   de suspension, au lieu de sortir de l'écran. Ailleurs, le bouton du pliant garde son libellé. */
+.pad-top__fold svg { display: none; }
+:is(.pad[data-fold], [data-fold] .pad) .pad-top { gap: 8px; }
+:is(.pad[data-fold], [data-fold] .pad) .pad-top__logo { display: none; }
+:is(.pad[data-fold], [data-fold] .pad) .pad-top__who { flex: 0 1 auto; min-width: 0; }
+:is(.pad[data-fold], [data-fold] .pad) .pad-top__fold:not([hidden]) { display: inline-grid; place-items: center; width: 44px; height: 44px; min-height: 44px; margin: -6px 0; padding: 0; }
+:is(.pad[data-fold], [data-fold] .pad) .pad-top__fold-text { display: none; }
+:is(.pad[data-fold], [data-fold] .pad) .pad-top__fold svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:is(.pad[data-fold='bottom'], .pad[data-fold='left'], .pad[data-fold='right'], [data-fold='bottom'] .pad, [data-fold='left'] .pad, [data-fold='right'] .pad) { container: pad / size; box-shadow: 0 0 0 100vmax var(--bg); }
+/* Cadre de l'écran secret pendant l'essai : 24 % de la hauteur de la moitié, et non de l'écran. NOTE 2026-11 : en vh,
+   il prenait 224 px de la moitié du bas d'un pliant passeport debout, et la manette n'en gardait que 37. */
+@container pad (min-height: 0px) { .pad .pad-try__secret { width: min(100%, calc(24cqh * 16 / 9)); } }
+@container pad (orientation: portrait) {
+  .pad-deck[data-split='1'] { grid-template-columns: 1fr; grid-template-rows: 1.25fr 1fr; }
+  .pad .pad-play { --box-h: 26cqh; --view-w: 100%; }
+  .pad[data-private='on'][data-mirror='on'] .pad-play { --box-h: 18cqh; }
+  /* Écran privé et miroir au-dessus des commandes, comme sur un téléphone debout, même si l'écran est couché. */
+  .pad[data-screen='play']:is([data-private='on'], [data-mirror='on']) .pad-play { display: flex; }
+  /* Saisie et banc gardent la main : leurs règles cachent les commandes (voir plus haut). */
+  .pad[data-wide='1']:is([data-private='on'], [data-mirror='on']):not([data-ask='on']):not([data-seat='bench']) .pad-deck { display: grid; }
+  .pad:is([data-private='on'], [data-mirror='on']) .pad-view { margin: 0 0 8px; }
+}
+@container pad (orientation: landscape) {
+  .pad-deck[data-split='1'] { grid-template-columns: 1.15fr 1fr; grid-template-rows: 1fr; }
+  /* Écran debout : la grille couchée des écrans (règles d'écran plus haut) ne s'applique pas, ils restent au-dessus. */
+  .pad .pad-play { --box-h: 30cqh; --view-w: 100%; }
+  .pad[data-private='on'][data-mirror='on'] .pad-play { --box-h: 20cqh; }
+  @media (orientation: landscape) {
+    .pad .pad-play { --box-h: calc(100cqh - 92px); --view-w: min(40cqw, calc(var(--box-h) * 16 / 9)); }
+    .pad[data-private='on'][data-mirror='on'] .pad-play { --box-h: calc(50cqh - 50px); }
+  }
+  /* Moitié couchée d'un écran debout (pliant passeport) : les deux pouces y tiennent déjà, rien à tourner. */
+  .pad.pad[data-screen][data-wide='1'] .pad-turn { display: none; }
+}
+
+/* v1.8 (PROTOCOL §18, SPEC theme, décision 5 du contrat) : manette d'un jeu plat qui déclare theme. controller.js pose
+   data-themed sur .pad et les variables --t-bg, --t-panel, --t-ink, --t-muted, --t-accent, --t-accent2 (#rrggbb),
+   --t-font-title, --t-font-text (familles), --t-radius et --t-border (px). Plus rien d'Arcadian : ni police pixel, ni
+   néon. Les jetons de base.css sont redéfinis sur .pad, donc toutes les règles de la manette suivent le jeu sans être
+   réécrites ; --me reste la couleur du joueur (qui est qui, SPEC B6) et --ink le texte posé sur elle.
+   NOTE 2026-11 : seules les polices ont un repli (system-ui), pour qu'une variable oubliée ne ramène jamais la police
+   pixel ; une couleur oubliée laisse le fond de la page, sans retomber sur le néon. */
+.pad[data-themed] {
+  --bg: var(--t-bg); --card: var(--t-panel); --card-2: var(--t-panel);
+  --text: var(--t-ink); --muted: var(--t-muted); --line: color-mix(in srgb, var(--t-muted) 45%, transparent);
+  --pink: var(--t-accent); --cyan: var(--t-accent2); --yellow: var(--t-accent); --green: var(--t-good, var(--t-accent2)); --orange: var(--t-bad, var(--t-accent));
+  --font-pixel: var(--t-font-title, system-ui, sans-serif); --font-ui: var(--t-font-text, system-ui, sans-serif); --font-text: var(--t-font-text, system-ui, sans-serif);
+  --radius: var(--t-radius, 12px); --radius-sm: var(--t-radius, 12px);
+  --glow-pink: none; --glow-cyan: none;
+  font-family: var(--font-text); color: var(--text); background: var(--bg);
+}
+/* NOTE 2026-11 : les lueurs néon sont partout (texte, cadres, boutons allumés) et à des poids variés ; !important les
+   retire toutes d'un coup, plutôt que de redire chaque règle. Un état allumé se lit encore par son fond plein. */
+.pad[data-themed] *, .pad[data-themed]::after { text-shadow: none !important; box-shadow: none !important; }
+.pad[data-themed] :is(.pad-key, .pad-dkey, .pad-zone--dir, .pad-stick, .pad-stick__knob, .pad-tour, .pad-tell, .pad-stage, .pad-over__award) { border-width: var(--t-border, 2px); }
+.pad[data-themed] :is(.pad-key, .pad-dkey) { border-radius: var(--radius); }
+/* Fonds de surcouche : le panneau du jeu à la place du noir bleuté d'Arcadian. */
+.pad[data-themed] :is(.pad-tell, .pad-stage, .pad-turn, .pad-zone--dir .pad-legend:not(.is-on)) { background: var(--card); }
+.pad[data-themed] .pad-top__logo { font: 700 12px/1 var(--font-pixel); letter-spacing: 0.06em; text-transform: none; }
+.pad[data-themed] .pad-key { font-family: var(--font-pixel); font-weight: 700; }

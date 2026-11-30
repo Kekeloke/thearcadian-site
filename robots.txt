@@ -1,0 +1,45 @@
+# Arcadian : règles pour les robots d'exploration.
+# produit par scripts/make-pages.js, ne pas éditer (table PAGES, champ private).
+# Tout est ouvert aux moteurs et aux robots d'IA, sauf les pages d'une partie en cours, qui ouvrent une salle sur le
+# relais et réveillent le serveur sans rien à indexer. /js/, /css/, /sdk/ et /assets/ restent ouverts : les moteurs en
+# ont besoin pour afficher les pages. login.html, account.html et 404.html restent ouvertes pour que leur noindex soit lu.
+
+User-agent: *
+Allow: /
+Disallow: /play.html
+Disallow: /c.html
+Disallow: /v.html
+
+# Robots d'IA, nommés pour que la règle soit explicite ; un robot nommé ne lit que son groupe.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Meta-ExternalAgent
+User-agent: Amazonbot
+User-agent: DuckAssistBot
+User-agent: MistralAI-User
+User-agent: CCBot
+Allow: /
+Disallow: /play.html
+Disallow: /c.html
+Disallow: /v.html
+
+# Aperçus de lien des messageries : aucune exclusion, une invitation doit s'afficher avec son titre.
+User-agent: facebookexternalhit
+User-agent: Facebot
+User-agent: Twitterbot
+User-agent: LinkedInBot
+User-agent: Slackbot-LinkExpanding
+User-agent: Discordbot
+User-agent: TelegramBot
+User-agent: WhatsApp
+Allow: /
+
+Sitemap: https://thearcadian.io/sitemap.xml

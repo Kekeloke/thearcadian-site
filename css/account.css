@@ -1,0 +1,139 @@
+/* Arcadian — pages de l'espace créateur : connexion (login.html) et compte (account.html).
+   La carte d'un jeu vient de market.css (composant partagé web/js/game-card.js) : ici, seulement ce qui l'entoure. */
+
+/* Connexion */
+.auth { display: grid; gap: clamp(28px, 5vw, 64px); align-items: center; }
+@media (min-width: 900px) { .auth { grid-template-columns: 1.1fr minmax(340px, 440px); } }
+.auth__points { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 12px; }
+.auth__points li { display: flex; align-items: center; gap: 12px; font: 700 12px/1.4 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; }
+.auth__points li::before { content: ''; flex: none; width: 8px; height: 8px; background: var(--green); box-shadow: var(--glow-green); }
+.auth__card { padding: clamp(22px, 4vw, 32px); border-top: 2px solid var(--pink); box-shadow: 0 -8px 32px -12px rgba(255, 45, 117, 0.45); }
+.auth__title { font-size: 15px; margin-bottom: 20px; }
+.auth__submit { width: 100%; margin-top: 8px; }
+.auth__hint { font-size: 13px; margin: 16px 0 0; }
+.input[aria-invalid] { border-color: rgba(255, 23, 68, 0.7); }
+
+/* Compte */
+/* Moins de marge en haut que les pages vitrines : un nouveau compte doit voir ses crédits et l'état vide sans défiler. */
+.account-main { padding-top: clamp(28px, 5vw, 56px); }
+.account { display: grid; gap: clamp(28px, 4vw, 44px); }
+.account__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+/* Press Start 2P n'a pas de capitales accentuées : en majuscules, « Hélène » s'afficherait de travers. Le nom garde
+   donc la casse saisie, dont les minuscules accentuées existent dans la police. */
+.account__head .title-lg { margin: 0; overflow-wrap: anywhere; text-transform: none; }
+.account__email { margin: 8px 0 0; overflow-wrap: anywhere; }
+/* auto-fit : sans historique, la carte du solde occupe seule toute la largeur. */
+.account__top { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: start; }
+.account__status { margin-bottom: 16px; scroll-margin-top: 84px; }
+
+/* Mon profil : la photo dans un cadre néon à côté du pseudo. Sur un téléphone, les boutons passent sous le cadre
+   quand ils ne tiennent plus à côté. */
+.profile { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px 40px; border-top: 2px solid var(--cyan); box-shadow: 0 -8px 32px -14px rgba(0, 245, 255, 0.45); }
+.profile__title { flex: 1 1 100%; margin-bottom: -8px; }
+/* Centré : quand les boutons passent sous le cadre, le cadre seul sur sa ligne ne reste pas collé à gauche. */
+.profile__photo { flex: 0 1 360px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 18px; }
+.profile__frame { flex: none; position: relative; display: grid; place-items: center; width: 128px; height: 128px; overflow: hidden; border: 2px solid var(--cyan); border-radius: var(--radius-sm); background: var(--card-2); box-shadow: var(--glow-cyan), inset 0 0 18px rgba(0, 245, 255, 0.18); transition: opacity 0.2s; }
+/* L'image fait 128 × 128 pixels pour un cadre de 128 px : sur un écran dense, chaque pixel grossit sans flou. */
+.profile__img { width: 100%; height: 100%; image-rendering: pixelated; }
+.profile__initial { font: 400 44px/1 var(--font-pixel); color: var(--cyan); text-shadow: var(--glow-cyan); }
+.profile__buttons { flex: 1 1 170px; display: grid; gap: 8px; }
+.profile__form { flex: 1 1 300px; min-width: 0; display: grid; gap: 14px; }
+.profile__form p, .profile__field { margin: 0; }
+.profile__lead { max-width: calc(64 * var(--ch-inter)); color: var(--muted); }
+.profile__row { display: flex; flex-wrap: wrap; gap: 10px; }
+.profile__row .input { flex: 1 1 200px; width: auto; min-width: 0; }
+.profile__row .btn { min-height: 48px; }
+.profile__hint, .profile__note { font-size: 13px; color: var(--muted); }
+/* Pendant un envoi, le cadre pâlit : l'aperçu montré n'est pas encore enregistré. */
+.profile.is-busy .profile__frame { opacity: 0.55; }
+@media (prefers-reduced-motion: reduce) { .profile__frame { transition: none; } }
+
+.block__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.block__head .title-lg { margin: 0; }
+.block__title { margin: 0; font: 700 15px/1.3 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; }
+.block__count { color: var(--muted); font-weight: 500; }
+
+/* Solde : le chiffre, ce qu'il permet, et le prix de chaque passage dans le Studio. */
+.balance { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 40px; border-top: 2px solid var(--green); box-shadow: 0 -8px 32px -14px rgba(57, 255, 20, 0.45); }
+.balance__figure { flex: none; display: grid; gap: 8px; }
+.balance__value { margin: 0; font: 400 clamp(34px, 6vw, 52px)/1.1 var(--font-pixel); color: var(--green); text-shadow: var(--glow-green); font-variant-numeric: tabular-nums; }
+.balance__reach { margin: 0; font: 700 12px/1.4 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; }
+.balance__body { flex: 1 1 260px; display: grid; gap: 14px; justify-items: start; }
+.balance__note { margin: 0; font-size: 14px; color: var(--muted); }
+.prices { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; width: 100%; }
+.price { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 14px; background: var(--card-2); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.price__what { font-weight: 600; }
+.price__cost { flex: none; font: 700 13px/1 var(--font-ui); letter-spacing: 0.06em; color: var(--yellow); font-variant-numeric: tabular-nums; }
+
+.ledger { list-style: none; margin: 16px 0 0; padding: 0; }
+.ledger__row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+.ledger__reason { font-weight: 600; }
+.ledger__date { grid-column: 1; font-size: 13px; color: var(--muted); }
+.ledger__delta { grid-column: 2; grid-row: 1 / span 2; font: 700 14px/1 var(--font-ui); font-variant-numeric: tabular-nums; }
+.ledger__delta--plus { color: var(--green); }
+.ledger__delta--minus { color: var(--pink); }
+
+/* Mes jeux : la carte du catalogue, et collée dessous la barre d'actions du propriétaire, dans un même cadre. */
+.owned-group + .owned-group { margin-top: 36px; }
+.owned-group__title { margin-bottom: 14px; }
+.owned-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.owned { display: flex; flex-direction: column; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; transition: border-color 0.2s, box-shadow 0.25s; }
+.owned:hover, .owned:focus-within { border-color: rgba(0, 245, 255, 0.45); box-shadow: 0 0 24px -6px rgba(0, 245, 255, 0.35); }
+/* Le cadre est porté par .owned : la carte n'a plus ni bord ni soulèvement, sinon elle se décollerait des actions. */
+.owned > .game-card, .owned > .game-card:hover { flex: 1; border: 0; border-radius: 0; background: transparent; box-shadow: none; transform: none; }
+.owned > .game-card:focus-visible { outline-offset: -4px; }
+/* Ici le pied porte la date de la dernière retouche, pas un nom d'auteur : il passe à la ligne plutôt que de la couper. */
+.owned .game-card__foot { flex-wrap: wrap; row-gap: 4px; }
+.owned .game-card__author { white-space: normal; }
+/* En bas à gauche, à la place du badge « Officiel » qu'un jeu de créateur n'a pas : le haut de l'image porte le bandeau
+   des scores du jeu, qu'il ne faut pas masquer. L'écran secret, lui, est en bas à droite (market.css). */
+.owned__state { position: absolute; z-index: 2; bottom: 10px; left: 10px; background: rgba(10, 10, 18, 0.88); }
+/* Sur une carte de 280 px, « Brouillon » et « Écran secret » ne tiennent pas sur une même ligne : l'état monte d'un cran. */
+.game-card__secret ~ .owned__state { bottom: 42px; }
+/* minmax(0, 1fr) : un libellé d'attente plus long (« Vérification… ») ne doit pas élargir sa colonne hors du cadre. */
+.owned__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 4px 18px 16px; }
+.owned__actions .btn { min-width: 0; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.owned__report { margin: 0 18px 16px; }
+.owned__report ul { margin: 8px 0; padding-left: 18px; }
+.block__head .title-lg .block__count { font-size: 0.62em; vertical-align: middle; }
+.btn--danger { color: #ff8fa3; }
+.btn--danger:hover { border-color: #ff1744; box-shadow: 0 0 18px rgba(255, 23, 68, 0.5); }
+
+/* Supprimer mon compte : en bas de page et sans néon, pour qu'on ne l'actionne pas en passant. Le liseré et le mot à
+   taper reprennent le rouge des erreurs (base.css, .notice--error). */
+.erase { display: grid; gap: 14px; border-top: 2px solid rgba(255, 23, 68, 0.6); }
+.erase p, .erase__field { margin: 0; }
+.erase__form { display: grid; gap: 14px; }
+.erase__lead { max-width: calc(64 * var(--ch-inter)); color: var(--muted); }
+.erase__word { color: #ff8fa3; }
+.erase__row { display: flex; flex-wrap: wrap; gap: 10px; }
+.erase__row .input { flex: 1 1 200px; width: auto; min-width: 0; letter-spacing: 0.08em; }
+.erase__row .btn { min-height: 48px; }
+.erase__hint { font-size: 13px; color: var(--muted); }
+
+/* État vide : donner envie de créer, preuves à l'appui avec trois jeux officiels en mouvement. */
+.empty { display: grid; justify-items: center; gap: 16px; padding: clamp(28px, 6vw, 56px) clamp(16px, 4vw, 40px); text-align: center; border-top: 2px solid var(--pink); }
+.empty p, .empty .eyebrow { margin: 0; }
+.empty__title { margin: 0; max-width: 32ch; font: 400 clamp(14px, 2.4vw, 20px)/1.6 var(--font-pixel); text-transform: uppercase; }
+.empty__lead { max-width: calc(58 * var(--ch-inter)); color: var(--muted); }
+.empty__price { font-size: 13px; color: var(--muted); }
+/* Au téléphone, la première séquence en grand et les deux autres côte à côte, plutôt que trois l'une sous l'autre. */
+.reel { list-style: none; margin: 8px 0; padding: 0; width: 100%; display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+.reel__item { min-width: 0; }
+.reel__item:first-child { grid-column: 1 / -1; }
+@media (min-width: 640px) { .reel { grid-template-columns: repeat(3, 1fr); } .reel__item:first-child { grid-column: auto; } }
+.reel__link { display: grid; gap: 10px; color: var(--text); }
+.reel__link:hover { text-decoration: none; }
+.reel__screen { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #06060c; transition: border-color 0.2s, box-shadow 0.25s; }
+.reel__link:hover .reel__screen, .reel__link:focus-visible .reel__screen { border-color: var(--cyan); box-shadow: var(--glow-cyan); }
+.reel__still, .reel__clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.reel__clip { opacity: 0; transition: opacity 0.3s; }
+.reel__clip.is-playing { opacity: 1; }
+.reel__title { font: 700 12px/1.3 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .owned, .reel__screen, .reel__clip { transition: none; } }
+
+.confirm { width: min(92vw, 440px); padding: 24px; border: 1px solid var(--line); border-top: 2px solid var(--pink); border-radius: var(--radius); background: var(--card); color: var(--text); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7); }
+.confirm::backdrop { background: rgba(5, 5, 10, 0.8); }
+.confirm__title { margin: 0 0 10px; font: 700 15px/1.4 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; }
+.confirm__text { margin: 0 0 22px; color: var(--muted); }
+.confirm__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }

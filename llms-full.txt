@@ -1,0 +1,243 @@
+# Arcadian : tout savoir
+
+> Arcadian est un site de jeux rétro multijoueur : le jeu s'affiche sur un grand écran, chaque joueur scanne un QR code et son téléphone devient sa manette, sans rien installer.
+
+État au 14 novembre 2026. Le site est en français. La version courte, llms.txt, et les adresses des pages sont dans « Pages du site », en fin de fichier.
+
+## En deux phrases
+
+Arcadian réunit des jeux d'arcade rétro en pixel, à plusieurs, qui se lancent dans un navigateur : le jeu s'affiche sur une télé, un ordinateur ou un vidéoprojecteur, et chaque joueur scanne le QR code affiché pour transformer son téléphone en manette, sans application ni compte. Les jeux du catalogue sont des jeux officiels, écrits avec une IA dans le cadre du SDK Arcadian puis validés automatiquement ; le Studio, en démonstration, assemble un jeu jouable à partir de gabarits, et l'écriture d'un jeu par une IA à partir d'une description n'est pas encore active.
+
+## Comment se déroule une partie
+
+1. On ouvre le site sur l'écran que tout le monde regarde (télé, ordinateur, vidéoprojecteur) et on choisit un jeu dans le catalogue (page Jeux).
+2. L'organisateur peut régler les options du jeu (un message, le nom du lieu, une vitesse...) sans toucher au code.
+3. Le salon affiche un QR code et un code de salle de 4 lettres. Chaque joueur scanne le QR code avec l'appareil photo de son téléphone, ou ouvre la page manette du site et tape les 4 lettres. Son téléphone devient sa manette, à sa couleur.
+4. L'hôte peut ajouter des robots pour compléter la partie (tous les jeux officiels en ont).
+5. Le SDK gère tout le reste, identique dans tous les jeux : compte à rebours, chronomètre et scores dans le bandeau, pause, reconnexion d'un téléphone qui a décroché, écran de fin et podium.
+
+<!-- llms:duree:debut, produit par scripts/make-pages.js, ne pas éditer -->
+Selon le jeu, une partie dure de 1 min 25 s à 30 min : une manche, toute l'aventure, ou au plus en survie. La durée de chaque jeu est dans le tableau des jeux officiels.
+<!-- llms:duree:fin -->
+
+On ne joue jamais au clavier : chaque joueur a son téléphone en main. Sans grand écran, la partie se lance quand même : le téléphone qui lance la partie sert d'hôte, et le jeu s'affiche sur les téléphones, au-dessus de la manette.
+
+## Le téléphone fait trois choses
+
+- Une manette : la disposition (joystick, croix, gauche-droite, un gros bouton, quatre boutons de couleur...) est choisie par le jeu. Il affiche de courts messages quand il se passe quelque chose pour son joueur (« À TOI ! », un rôle, une consigne). Sur Android, la manette vibre aussi ; sur iPhone, où aucun navigateur ne vibre, un cadre à la couleur du joueur s'allume à la place.
+- Un écran privé : un jeu peut dessiner sur le téléphone d'un joueur ce que lui seul doit voir, comme ses cartes, son rôle secret, un indice ou sa visée. C'est ce qui rend possibles les jeux de bluff, de cartes et de rôles cachés. Les jeux qui s'en servent portent la mention « Écran secret » dans le catalogue et dans la liste des jeux officiels plus bas. Sans écran privé, le téléphone reste une simple manette.
+- L'écran du jeu : quand il n'y a pas de grand écran, le téléphone montre aussi le jeu lui-même, rejoué à l'identique.
+
+Quand un grand écran est là et que le jeu n'a pas d'écran secret, on regarde le grand écran, pas son téléphone : aucune action ne demande de lire la manette.
+
+## Trois rythmes : temps réel, tour par tour, mixte
+
+Chaque jeu choisit son rythme une fois pour toutes, et le catalogue permet de filtrer par rythme. Les étiquettes d'un jeu (une à trois, comme arène, bluff ou coopération) et ses mots-clés le décrivent sans le cadrer : un créateur peut mélanger les mécaniques, les univers et les rythmes.
+
+- Mixte (« Chacun son tour, avec des moments tous ensemble ») : les règles du tour par tour, plus des phases de 3 à 30 secondes où tout le monde joue en même temps ; le jeu annonce le but de la phase à l'écran et les téléphones affichent « TOUS ENSEMBLE ! ».
+
+- Temps réel (« En même temps ») : tous les joueurs jouent à la fois. On fonce, on esquive, on bouscule. Manches courtes, toute la salle s'y met.
+- Tour par tour (« Chacun son tour ») : un seul joueur a la main, avec un chrono par tour de 3 à 30 secondes, affiché à l'écran et sur son téléphone, qui le prévient (« À TOI ! », avec une vibration sur Android et un cadre lumineux sur iPhone). Les autres suivent le plateau et préparent leur coup, éventuellement sur leur écran privé. Le SDK tire au sort le premier joueur, fait tourner les tours, saute les joueurs absents ou éliminés et passe au suivant quand le chrono tombe (le jeu joue alors un coup raisonnable à sa place si un coup est obligatoire). Un coup se joue en trois gestes au plus.
+
+La liste des jeux officiels, plus bas, donne le rythme de chacun et son chrono par tour. Le Studio propose les trois rythmes pour créer son propre jeu.
+
+## Les manettes
+
+Chaque jeu utilise une seule disposition, choisie parmi dix : croix directionnelle ; croix et un bouton ; croix et deux boutons ; joystick analogique ; joystick et un bouton ; joystick et deux boutons ; gauche-droite ; gauche-droite et un bouton ; un seul gros bouton ; quatre boutons de couleur.
+
+Le SDK impose des manettes simples : la disposition la plus simple qui suffit, un seul rôle par bouton pendant toute la manche, un rôle annoncé au joueur en trois mots au début (par exemple « A = SAUTER »), aucune combinaison de touches, aucun appui long de plus de 2 secondes, aucun double appui chronométré. Les jeux tolèrent 150 ms de latence réseau : aucune fenêtre de réaction n'est inférieure à 300 ms.
+
+## Combien de joueurs
+
+- De 1 à 8 joueurs par partie selon le jeu ; chaque jeu annonce son minimum et son maximum et doit rester jouable et lisible pour chaque effectif entre les deux.
+- Chaque joueur reçoit l'une des 8 couleurs de la plateforme et la garde à l'écran et sur sa manette ; deux joueurs n'ont jamais la même couleur.
+- Mode foule : certains jeux temps réel répartissent jusqu'à 2 000 téléphones en 2, 3 ou 4 équipes. Chaque équipe pilote son camp ensemble : sa direction est la moyenne des joueurs, et un bouton compte comme appuyé quand la majorité appuie. Utile en stream, en événement ou dans une grande salle.
+- Un joueur qui perd la connexion ne bloque pas la partie et peut revenir ; un joueur éliminé reste spectateur et son téléphone le lui dit.
+
+## Les jeux officiels
+
+Les jeux officiels (un fichier par jeu dans le dossier des jeux du SDK) sont écrits avec le même SDK que les jeux des créateurs et soumis à la même validation. Leur liste ci-dessous est produite à partir des métadonnées des jeux eux-mêmes : elle est toujours à jour.
+
+<!-- llms:jeux:debut, produit par scripts/make-pages.js, ne pas éditer -->
+45 jeux officiels (temps réel : 35, tour par tour : 7, mixte : 3) ; 10 à écran secret ; tous jouables avec des robots pour compléter la partie.
+
+| Jeu | Mode | Format | But | Joueurs | Manette | Durée | Étiquettes | Mots-clés | Écran secret | En bref |
+|---|---|---|---|---|---|---|---|---|---|---|
+| [Balle Traqueuse](https://thearcadian.io/jeux/balle-traqueuse.html) | temps réel | manche | chacun pour soi | De 2 à 8 joueurs | joystick + 1 bouton | 2 min | arène, réflexe | balle, parade, duel, fantômes | non | Renvoie la balle qui te traque vers celui que tu vises. |
+| [Boom Royal](https://thearcadian.io/jeux/boom-royal.html) | tour par tour, 7 s par tour | manche | chacun pour soi | De 2 à 8 joueurs | croix + 2 boutons | 30 min | arène, stratégie, plateau | pétards, grille, palais, tour par tour, coop | non | Fais sauter la cour du palais et reste le dernier debout. |
+| [Canon Party](https://thearcadian.io/jeux/canon-party.html) | tour par tour, 10 s par tour | manche | chacun pour soi | De 2 à 6 joueurs | croix + 1 bouton | 2 min 30 s | stratégie, arène | artillerie, canons, vent, terrain | non | Joue avec le vent et touche les canons voisins : chaque touche vaut un point. |
+| [Cavale Express](https://thearcadian.io/jeux/cavale-express.html) | temps réel | aventure, 3 niveaux | chacun pour soi | De 2 à 8 joueurs | un bouton | 3 min | course, réflexe | train, plateforme, sauts, pièces, défilement | non | Saute, ramasse les pièces et ne te fais pas rattraper par le train. |
+| [Chantier Piégé](https://thearcadian.io/jeux/chantier-piege.html) | mixte, 6 s par tour | manche | chacun pour soi | De 2 à 6 joueurs | croix + 1 bouton | 3 min | stratégie, réflexe | plateforme, pièges, chantier, saut, course | non | Piège le parcours sous les yeux de tous, puis cours au drapeau. |
+| [Chars en furie](https://thearcadian.io/jeux/chars-en-furie.html) | temps réel | manche | chacun pour soi | De 2 à 8 joueurs | joystick + 1 bouton | 2 min | arène, réflexe | chars, tir, obus, bonus | non | Pulvérise les chars adverses : le plus destructeur gagne la manche. |
+| [Coffres Maudits](https://thearcadian.io/jeux/coffres-maudits.html) | tour par tour, 6 s par tour | manche | chacun pour soi | De 2 à 8 joueurs | quatre boutons | 4 min | hasard, bluff | trésor, caveau, gemmes, complice | oui | Ouvre les coffres, fuis le crâne et encaisse avant de tout perdre. |
+| [Colonnes Néon](https://thearcadian.io/jeux/colonnes-neon.html) | tour par tour, 8 s par tour | manche | chacun pour soi | De 2 à 4 joueurs | gauche-droite + 1 bouton | 2 min | stratégie | jetons, alignement, cascades, plateau | non | Aligne trois jetons de ta couleur pour les faire éclater. |
+| [Dégaine !](https://thearcadian.io/jeux/degaine.html) | temps réel | manche | chacun pour soi | De 2 à 8 joueurs | un bouton | 1 min 30 s | réflexe, arène | western, duel, cactus, pistolet à eau, leurres | non | Attends le signal et tire le premier, sans te faire avoir par les leurres. |
+| [Envol Royal](https://thearcadian.io/jeux/envol-royal.html) | temps réel | survie | chacun pour soi | De 1 à 8 joueurs | un bouton | 1 min 30 s | réflexe, arène | oiseaux, battle royale, fantômes, record, un bouton | non | Tape pour battre des ailes et sois le dernier oiseau en vol. |
+| [Équipage Paniqué](https://thearcadian.io/jeux/equipage-panique.html) | temps réel | survie | ensemble | De 2 à 8 joueurs | quatre boutons | 4 min | coopération, réflexe | vaisseau, cris, ordres, panique, record | oui | Crie les ordres de ton écran avant que la coque lâche. |
+| [Escalier Express](https://thearcadian.io/jeux/escalier-express.html) | temps réel | manche | chacun pour soi | De 2 à 8 joueurs | joystick | 2 min | course, arène | briques, escalier, chantier, bousculade | non | Ramasse tes briques et bâtis ton escalier plus vite que les autres. |
+| [Évasion Néon](https://thearcadian.io/jeux/evasion-neon.html) | temps réel | aventure, 4 niveaux | ensemble | De 1 à 6 joueurs | gauche-droite + 1 bouton | 10 min | coopération, course | plateforme, aventure, évasion, pièces, niveaux | non | Passe les quatre niveaux avec ta bande : tout le monde doit sortir. |
+| [Fabrique à Mèmes](https://thearcadian.io/jeux/fabrique-a-memes.html) | temps réel | manche | chacun pour soi | De 3 à 8 joueurs | gauche-droite + 1 bouton | 5 min | libre | mèmes, humour, écriture, vote | oui | Légende une image absurde et fais rire tes amis pour gagner leurs votes. |
+| [Foot Ressort](https://thearcadian.io/jeux/foot-ressort.html) | temps réel | manche | chacun pour soi | De 2 à 8 joueurs | un bouton | 2 min | sport, réflexe | foot, ressort, équipes, physique, stade | non | Saute sur ton ressort et marque dans la cage d'en face. |
+| [Foule Folle](https://thearcadian.io/jeux/foule-folle.html) | temps réel | manche | chacun pour soi | De 2 à 8 joueurs | joystick | 1 min 30 s | arène, réflexe | foule, portes, badauds, mégaphone, fête | non | Fais grossir ta foule et avale celles de tes amis. |
+| [Gloutons du Dédale](https://thearcadian.io/jeux/gloutons-du-dedale.html) | temps réel | manche | chacun pour soi | De 2 à 8 joueurs | croix | 1 min 40 s | arène, réflexe | labyrinthe, potager, poursuite, piment, graines | non | Croque les graines du potager et pimente-toi pour chasser les gardiens. |
+| [Gouffre Glouton](https://thearcadian.io/jeux/gouffre-glouton.html) | temps réel | manche | chacun pour soi | De 2 à 8 joueurs | joystick | 2 min | arène, stratégie | gouffre, ville, croissance, glouton | non | Avale la ville et les gouffres plus petits que le tien. |
+| [Gros Bobards](https://thearcadian.io/jeux/gros-bobards.html) | temps réel | manche | chacun pour soi | De 3 à 8 joueurs | gauche-droite + 1 bouton | 5 min | bluff, libre | quiz, mensonge, écriture, vote, culture | oui | Invente des bobards crédibles, piège tes amis et démasque la vraie réponse. |
+| [Île en Panique](https://thearcadian.io/jeux/ile-en-panique.html) | temps réel | manche | chacun pour soi | De 1 à 8 joueurs | joystick | 2 min | réflexe, hasard, arène | île, catastrophes, survie, esquive, crabes | non | Survis aux catastrophes de l'île et pousse les autres dedans. |
+| [Lave Montante](https://thearcadian.io/jeux/lave-montante.html) | temps réel | survie | chacun pour soi | De 1 à 8 joueurs | gauche-droite + 1 bouton | 2 min 30 s | course, réflexe, arène | lave, tour, plateformes, escalade, volcan | non | Grimpe plus vite que la lave et monte le plus haut. |
+| [Le Colosse](https://thearcadian.io/jeux/le-colosse.html) | temps réel | manche | ensemble | De 2 à 8 joueurs | joystick + 1 bouton | 2 min 30 s | coopération, arène, réflexe | boss, tir, esquive, géant | non | Abats le colosse avec ta bande avant qu’il ne vous écrase tous. |
+| [Menteur Néon](https://thearcadian.io/jeux/menteur-neon.html) | mixte, 10 s par tour | manche | chacun pour soi | De 3 à 8 joueurs | quatre boutons | 3 min | bluff, stratégie | cartes, mensonge, déduction | oui | Annonce ta carte secrète, mens ou démasque les menteurs. |
+| [Micro Folies](https://thearcadian.io/jeux/micro-folies.html) | temps réel | manche | chacun pour soi | De 1 à 8 joueurs | joystick + 1 bouton | 1 min 25 s | réflexe, libre | micro-défis, chaos, cabaret, éclair, fête | non | Réussis un max de défis éclair, de plus en plus vite. |
+| [Minorité Néon](https://thearcadian.io/jeux/minorite-neon.html) | mixte, 5 s par tour | manche | chacun pour soi | De 3 à 8 joueurs | quatre boutons | 2 min 30 s | bluff, stratégie | minorité, couleurs, annonces | oui | Annonce une couleur, bluffe, puis sois seul sur la tienne. |
+| [Mot sur le Front](https://thearcadian.io/jeux/mot-sur-le-front.html) | temps réel | manche | chacun pour soi | De 3 à 8 joueurs | deux boutons | 5 min | libre, coopération | mots, mime, devinette, soirée, parole | oui | Devine le mot que tous voient sauf toi, avant la fin du sablier. |
+| [Néon Boum](https://thearcadian.io/jeux/neon-boum.html) | temps réel | manche | chacun pour soi | De 2 à 8 joueurs | croix + 1 bouton | 2 min | arène, stratégie | bombes, explosions, labyrinthe, bonus | non | Fais sauter tes amis à la bombe et rafle les bonus. |
+| [Paires Éclair](https://thearcadian.io/jeux/paires-eclair.html) | tour par tour, 8 s par tour | manche | chacun pour soi | De 2 à 6 joueurs | croix + 1 bouton | 2 min | mémoire, hasard | cartes, paires, séries, indices | oui | Retourne deux cartes : trouve les paires, rejoue et rafle les paires dorées. |
+| [Patate Chaude](https://thearcadian.io/jeux/patate-chaude.html) | temps réel | manche | chacun pour soi | De 3 à 8 joueurs | joystick + 1 bouton | 2 min | arène, hasard | patate, explosion, passe, surprise, fête | non | Refile la patate avant qu'elle saute, mais garde-la assez pour marquer. |
+| [Pétanque Cosmique](https://thearcadian.io/jeux/petanque-cosmique.html) | tour par tour, 10 s par tour | manche | chacun pour soi | De 2 à 6 joueurs | croix + 1 bouton | 4 min | sport, stratégie | pétanque, espace, gravité, planètes, boules | non | Courbe ta boule entre les planètes et colle-la au but. |
+| [Pioche Piégée](https://thearcadian.io/jeux/pioche-piegee.html) | tour par tour, 10 s par tour | manche | chacun pour soi | De 2 à 6 joueurs | croix + 1 bouton | 2 min 30 s | hasard, bluff, stratégie | cartes, dynamite, mine, fantômes | oui | Pioche sans tomber sur la dynamite et reste le dernier mineur debout. |
+| [Pluie de Météores](https://thearcadian.io/jeux/pluie-de-meteores.html) | temps réel | survie | ensemble | De 1 à 8 joueurs | joystick | 5 min | réflexe, coopération | météores, espace, esquive, fantômes, record | non | Esquive la pluie de météores et ranime tes amis touchés. |
+| [Quiz Fusée](https://thearcadian.io/jeux/quiz-fusee.html) | temps réel | manche | chacun pour soi | De 1 à 8 joueurs | quatre boutons | 3 min | libre, réflexe | quiz, culture générale, questions, fusées, rapidité | non | Réponds juste et vite pour faire décoller ta fusée. |
+| [Raquette Party](https://thearcadian.io/jeux/pong-party.html) | temps réel | manche | chacun pour soi | De 2 à 4 joueurs | gauche-droite | 1 min 30 s | sport, réflexe | raquette, balle, néon, multi-balles | non | Défends ton but et marque dans celui des autres : la balle accélère. |
+| [Réflexe Couleur](https://thearcadian.io/jeux/reflexe-couleur.html) | temps réel | manche | chacun pour soi | De 2 à 8 joueurs | quatre boutons | 1 min 30 s | réflexe | couleurs, pièges, rapidité, buzzer | non | Appuie le premier sur la couleur affichée, pas sur le mot écrit. |
+| [Serpents Néon](https://thearcadian.io/jeux/serpents-neon.html) | temps réel | manche | chacun pour soi | De 1 à 8 joueurs | croix | 1 min 30 s | arène, réflexe | serpents, pommes, grille, rétro | non | Mange des pommes et piège les autres serpents contre ton corps. |
+| [Sprint Pouce](https://thearcadian.io/jeux/sprint-pouce.html) | temps réel | manche | chacun pour soi | De 2 à 8 joueurs | un bouton | 1 min 30 s | course, réflexe | sprint, feu rouge, athlétisme, stade | non | Tape pour courir, fige-toi au feu rouge : premier arrivé, plus de points. |
+| [Stop ou Fonce](https://thearcadian.io/jeux/stop-ou-fonce.html) | temps réel | aventure, 3 niveaux | chacun pour soi | De 2 à 8 joueurs | un bouton | 3 min 30 s | course, réflexe | usine, robots, pièges, feu rouge, aller-retour | non | Fonce quand ça passe, freine pile devant les machines. |
+| [Sumo Néon](https://thearcadian.io/jeux/sumo-neon.html) | temps réel | manche | chacun pour soi | De 2 à 8 joueurs | joystick + 1 bouton | 1 min 30 s | arène, sport | sumo, lutte, ring, poussée | non | Pousse tes amis hors du ring : le dernier qui les touche marque le point. |
+| [Tempo Néon](https://thearcadian.io/jeux/tempo-neon.html) | temps réel | manche | chacun pour soi | De 1 à 8 joueurs | quatre boutons | 1 min 30 s | réflexe, sport | rythme, musique, notes, tempo, série | non | Frappe chaque note pile en rythme et garde ta série plus longtemps que tes amis. |
+| [Territoire Néon](https://thearcadian.io/jeux/territoire-neon.html) | temps réel | manche | chacun pour soi | De 2 à 8 joueurs | croix | 2 min | arène, stratégie | territoire, peinture, boucles, grille, rétro | non | Trace des boucles et peins le plus grand territoire. |
+| [Tir à la corde](https://thearcadian.io/jeux/tir-a-la-corde.html) | temps réel | manche | chacun pour soi | De 2 à 2 000 joueurs, en 2 équipes | un bouton | 1 min 30 s | sport, coopération | équipes, foule, corde, kermesse | non | Appuie pour tirer, lâche au STOP : ramène le ruban dans ton camp. |
+| [Toits Branlants](https://thearcadian.io/jeux/toits-branlants.html) | temps réel | manche | chacun pour soi | De 2 à 4 joueurs | deux boutons | 1 min 30 s | arène, réflexe | neige, toits, physique, duel, mouette | non | Fais tomber tes amis du toit à coups de boule de neige. |
+| [Tours de Garde](https://thearcadian.io/jeux/tours-de-garde.html) | temps réel | manche | chacun pour soi | De 2 à 6 joueurs | joystick + 1 bouton | 2 min | stratégie, arène | tours, lanternes, lucioles, conquête | non | Envoie tes lucioles allumer les tours de tes amis. |
+| [Traître à Bord](https://thearcadian.io/jeux/traitre-a-bord.html) | temps réel | manche | chacun pour soi | De 4 à 8 joueurs | joystick + 1 bouton | 3 min | bluff, stratégie | traître, navire, givre, déduction, vote | oui | Répare le navire ou gèle tes amis sans te faire prendre. |
+
+Étiquettes du catalogue, une à trois par jeu, qui décrivent un jeu sans le cadrer : arène, course, réflexe, sport, stratégie, mémoire, hasard, bluff, coopération, libre et plateau.
+<!-- llms:jeux:fin -->
+
+## Pour qui
+
+- Une soirée entre amis ou en famille : un écran, des téléphones, des manches courtes pour que tout le monde passe, jusqu'à 8 manettes.
+- Un anniversaire : un jeu au prénom de la star du jour, grâce aux options de texte.
+- Un bar ou un lieu qui reçoit du public : le jeu affiche le nom du lieu ou un message, le QR code reste à l'écran derrière le comptoir, les clients jouent sans rien télécharger.
+- Une entreprise : un tournoi entre équipes au séminaire ou à la pause, sans logiciel à installer sur les postes.
+- Un stream ou un événement : le mode foule fait jouer tout le public en équipes.
+- Un créateur : quelqu'un qui veut faire son propre jeu sans savoir programmer ; le Studio, aujourd'hui en démonstration, lui assemble un jeu jouable à partir de gabarits.
+
+Les jeux sont faits pour être compris en 10 secondes, sans tutoriel, et jouables par un enfant de 10 ans comme par des adultes en soirée.
+
+## Personnaliser une partie
+
+Chaque jeu peut proposer jusqu'à six options que l'organisateur règle avant de lancer la partie, sans toucher au code : un curseur (vitesse, taille), un texte (nom du lieu, message, équipe), une couleur, un interrupteur, ou un choix entre plusieurs variantes. Le jeu doit rester correct pour toutes les valeurs permises, ce que vérifie la validation.
+
+## Créer un jeu dans le Studio
+
+Le Studio est aujourd'hui en démonstration : aucune IA n'y écrit encore de jeu. Il prépare un jeu sans programmer, en français :
+
+1. Choisir l'envie, formulée par ce qu'on veut ressentir (fou rire, soupçon, adrénaline…).
+2. Répondre à quelques questions qui cernent le type de jeu : rythme (temps réel, tour par tour ou mixte), écran secret sur le téléphone ou non, nombre de joueurs, format de partie et but.
+3. Personnaliser à la fin : style de design, thème musical, images importées, textes et règles libres.
+4. Le Studio assemble alors un jeu jouable à partir de gabarits de démonstration, qui se lance aussitôt dans le navigateur.
+5. L'écriture d'un jeu par une IA n'est pas active, et aucune date n'est annoncée. Le Studio prépare déjà la demande sous forme de consigne ; quel que soit son auteur, un jeu doit passer la validation du SDK avant d'être publiable.
+
+Un compte est nécessaire pour créer (e-mail et mot de passe, ou Google), jamais pour jouer. Crédits : 30 offerts à l'inscription, 10 par création, 3 par retouche. Ils ne sont débités que si le jeu obtenu passe la validation : un jeu qui échoue ne coûte rien. Les crédits n'ont aucune valeur monétaire : ils ne s'achètent pas, ne se revendent pas et ne s'échangent pas entre comptes.
+
+Le créateur reste propriétaire de son jeu : lui seul peut le modifier, le publier, le retirer ou le supprimer. En publiant, il accorde à Arcadian une licence gratuite et non exclusive, limitée à ce qu'il faut pour l'héberger, le présenter dans le catalogue (images et séquences d'aperçu comprises) et le faire jouer ; elle prend fin quand il retire ou supprime le jeu.
+
+Le Studio l'indique par un bandeau « Mode démonstration ». Pendant la préversion, comptes et jeux créés peuvent être effacés lors d'une mise à jour ou d'un redémarrage du service.
+
+## Ce que garantit le SDK Arcadian
+
+Tous les jeux, officiels ou créés dans le Studio, suivent la même spécification et passent le même validateur. C'est ce qui garantit qu'un jeu du catalogue est jouable, lisible et équitable, quel que soit son auteur.
+
+- Un jeu = un seul fichier JavaScript de 40 000 caractères au plus, sans étape de construction ni dépendance. Le jeu ne décrit que son état, ses règles et son dessin.
+- Tout le reste vient du SDK et se retrouve à l'identique dans chaque jeu : salon et QR code, appairage des téléphones, manette tactile, compte à rebours, chronomètre et scores, pause, reconnexion, écran de fin et podium, sons, particules, mise à l'échelle.
+- Isolement : le jeu tourne dans un bac à sable sans réseau ni accès au navigateur. Son code ne peut rien envoyer ni recevoir sur le réseau et ne voit des téléphones que les entrées de manette que le SDK lui livre ; les identifiants comme `fetch`, `WebSocket`, `document`, `localStorage`, `eval` ou `Date` sont refusés, et le hasard passe par un générateur déterministe fourni par le SDK.
+- Image : surface de 320 × 180 pixels agrandie en pixels nets, style rétro néon sur fond sombre, palette commune. Ce qui est dangereux est rouge ou orange, ce qui est bon à prendre est vert ou jaune. Aucun clignotement plein écran à plus de 3 Hz.
+- Lisibilité : chaque joueur est reconnaissable à sa couleur à tout instant, son nom s'affiche près de son personnage au début de la manche, les messages tiennent en trois mots, et le terrain reste lisible à 8 joueurs.
+- Équité : départs symétriques ou tirés au sort, aucune position ni aucun coup qui garantisse la victoire, l'adresse compte pour plus de la moitié du résultat, tout danger est visible au moins 0,5 seconde avant de toucher, 1,5 seconde d'invulnérabilité après une réapparition, un joueur en retard peut revenir, et les égalités sont départagées par le SDK.
+- Rythme : il se passe quelque chose pour chaque joueur dans les 3 premières secondes, le premier point tombe avant 20 secondes, la tension monte dans le dernier tiers, et personne ne reste éliminé plus de 60 secondes dans une manche de plus de 90 secondes. Une manche se termine toujours.
+- Robustesse : aucune erreur quelles que soient les entrées, calcul et dessin en 4 ms en moyenne par image (30 ms au pire), état du jeu borné.
+- Contenu : titres et univers originaux, sans marque ni personnage existant ; ni violence réaliste, ni contenu sexuel, haineux ou discriminatoire, ni drogue, ni jeu d'argent. Textes en français.
+<!-- llms:regles:debut, produit par scripts/make-pages.js, ne pas éditer -->
+- Validation : la spécification du SDK compte 209 règles numérotées, dont 73 vérifiées automatiquement par analyse du code et par des parties simulées. Un jeu qui en viole une n'est pas publiable ; le serveur revalide à chaque modification du code et à la publication, et un jeu officiel invalide n'est pas chargé.
+<!-- llms:regles:fin -->
+
+## Ce qui est gratuit
+
+- Jouer : gratuit, sans compte, sans installation, sans publicité. Lancer une partie et la rejoindre ne coûte rien.
+- Créer : 30 crédits sont offerts à l'inscription, de quoi faire une création et plusieurs retouches. Une création ou une retouche qui échoue à la validation ne coûte rien.
+- Aujourd'hui, Arcadian est entièrement gratuit : aucun achat, aucun abonnement.
+
+## Ce qui n'existe pas encore
+
+- Pas encore d'écriture d'un jeu par une IA dans le Studio : il assemble aujourd'hui des jeux de démonstration à partir de gabarits.
+- Aucun paiement : on ne peut pas acheter de crédits, et aucune offre payante n'existe.
+- Aucun revenu pour les créateurs pour l'instant. Le modèle prévu, annoncé sur le site : une part des dépenses faites dans un jeu reversée à son créateur, et une commission pour Arcadian. Ce n'est pas actif, et rien ne s'appliquera aux jeux d'un créateur sans son accord, sous des conditions dédiées.
+- Pas d'application à installer, et il n'en faut pas : l'écran et les téléphones passent par le navigateur.
+- Pas de jeu au clavier : la manette, c'est toujours le téléphone.
+- Pas encore de réinitialisation du mot de passe en cas d'oubli.
+- Le site n'existe qu'en français.
+
+## Réponses courtes
+
+- Faut-il installer une application ? Non. Le jeu s'ouvre dans le navigateur de l'écran, et le QR code ouvre une page web sur chaque téléphone.
+- Faut-il un compte pour jouer ? Non. Un compte ne sert qu'à créer et publier des jeux.
+- Combien de joueurs ? De 1 à 8 selon le jeu, et jusqu'à 2 000 téléphones répartis en équipes dans les jeux en mode foule.
+- Quels jeux ? Les jeux officiels de la liste ci-dessus ; pendant la préversion, les jeux créés dans le Studio peuvent être effacés.
+- Y a-t-il des jeux de bluff ou de cartes ? Oui : cherchez l'étiquette bluff ou un écran secret dans la liste des jeux officiels.
+- Comment savoir qui est qui ? Chaque joueur garde sa couleur, à l'écran et sur sa manette, et son pseudo reste affiché près de son personnage (ou de ce qui lui appartient) pendant toute la manche ; le bandeau montre le pseudo et le score de chacun.
+- Faut-il une télé ? Non. C'est plus convivial sur un grand écran, mais sans écran le jeu s'affiche sur les téléphones.
+- Peut-on jouer au clavier ou à la souris ? Non, on joue toujours avec son téléphone.
+- Est-ce payant ? Non, tout est gratuit aujourd'hui ; aucun paiement n'existe.
+- Qui possède un jeu créé dans le Studio ? Son créateur. Lui seul peut le modifier, le publier, le retirer ou le supprimer.
+- Un jeu du catalogue est-il forcément jouable ? Il n'est publiable que s'il passe le validateur du SDK, qui rejoue des parties simulées et vérifie les règles automatiques de la spécification.
+
+## Questions fréquentes
+
+Les questions et réponses de la page Questions fréquentes, telles qu'elle les affiche :
+
+<!-- llms:faq:debut, produit par scripts/make-pages.js, ne pas éditer -->
+- Qu’est-ce qu’Arcadian ? Arcadian est un site de jeux rétro multijoueur : le jeu s’affiche sur un grand écran, chaque joueur scanne un QR code et son téléphone devient sa manette, sans rien installer. Jouer est gratuit et sans compte. Les jeux officiels sont écrits avec une IA dans le cadre du SDK d’Arcadian, puis contrôlés par un validateur automatique.
+- Comment jouer à plusieurs sur une télé avec son téléphone comme manette ? Ouvre un jeu sur l’écran que tout le monde regarde, puis chacun le rejoint avec son téléphone. Sur l’ordinateur relié à la télé (ou au vidéoprojecteur), choisis un jeu dans le catalogue et touche « Lancer la partie ». L’écran affiche un QR code et un code de 4 lettres. Chaque joueur scanne le QR code avec l’appareil photo de son téléphone, ou ouvre la page Rejoindre une partie pour taper le code, puis entre son prénom. Ajoute des robots s’il manque des joueurs, puis lance avec « Démarrer ».
+- Quels jeux y a-t-il ? Arcadian propose plus de quarante jeux officiels, en temps réel, au tour par tour ou en rythme mixte, et le catalogue s’agrandit. On y trouve du bluff, du réflexe, de la course, du sport, de la coopération et de l’humour, chacun avec son nombre de joueurs et sa manette indiqués sur sa fiche. Voir tous les jeux du catalogue
+- Faut-il installer une application ? Non, rien à installer ni sur l’écran ni sur les téléphones : tout fonctionne dans le navigateur. Le jeu s’ouvre sur le site, et le QR code ouvre une page web qui transforme le téléphone en manette.
+- Sur quel écran affiche-t-on le jeu ? Sur tout écran où tu peux ouvrir le site : un ordinateur relié à une télévision ou à un vidéoprojecteur, ou l’écran de l’ordinateur lui-même. Le jeu passe en plein écran tout seul au premier geste. Nous n’avons pas encore essayé le navigateur intégré des télés connectées.
+- Quels téléphones fonctionnent comme manette ? Un téléphone avec un navigateur récent et une connexion Internet suffit : la manette est conçue pour les iPhone et les Android. Les manettes qui combinent direction et boutons se tiennent à l’horizontale. Sur Android, la manette vibre ; sur iPhone, où aucun navigateur ne vibre, un cadre à ta couleur s’allume à la place.
+- Peut-on jouer sans grand écran ? Oui. Ouvre un jeu sur un téléphone : il héberge la partie et tu y joues avec « Jouer sur ce téléphone ». Les autres rejoignent par QR code et voient le jeu sur leur téléphone, au-dessus de la manette. Limite : dans un jeu à écran secret, un téléphone qui affiche le jeu garde l’état de la partie, que son joueur pourrait fouiller pour lire les secrets des autres.
+- Faut-il être sur le même Wi-Fi, et le jeu est-il réactif ? Non : chaque appareil se connecte à Internet de son côté (Wi-Fi ou données mobiles) et les commandes passent par un relais en ligne. Mesure du 13 novembre 2026 : 36 ms en médiane (43 ms au plus) entre une manette simulée et l’écran, pour 150 ms tolérées par les jeux. Après une longue pause, la première salle peut mettre près d’une minute à s’ouvrir.
+- Combien de joueurs peuvent jouer ensemble ? Selon le jeu, de 1 à 8 joueurs, chacun avec son téléphone et sa propre couleur. Certains se jouent seul, et tous acceptent des robots pour compléter la partie. Un jeu en mode foule, Tir à la corde, réunit jusqu’à 2 000 téléphones en deux équipes.
+- Faut-il rescanner le QR code pour changer de jeu ? Non : une soirée garde une seule salle et un seul QR code. Ouvre le salon de la soirée sur l’écran, fais scanner le QR code une fois, puis choisis un jeu dans la grille : les téléphones passent au jeu suivant sans rescanner, avec le même prénom et la même couleur. Après une manche, « Rejouer » relance avec les mêmes joueurs, « Changer de jeu » rouvre la grille et « Retour au salon » laisse le temps d’attendre du monde. Exception : Tir à la corde, en mode foule, garde sa propre salle, avec son propre QR code. La salle se ferme 30 secondes après le départ de l’écran, ou après 30 minutes sans activité.
+- Comment marchent le tour par tour et l’écran secret ? Au tour par tour, un seul joueur a la main, avec un chrono de 3 à 30 secondes par tour ; son téléphone le prévient (« À TOI ! ») pendant que les autres suivent le plateau. Une partie des jeux se joue au tour par tour, d’autres alternent tours et phases où tout le monde joue ensemble. Les jeux signalés « Écran secret » au catalogue dessinent sur le téléphone d’un seul joueur ce que lui seul doit voir : ses cartes, son rôle, un indice. Par exemple Menteur Néon, Coffres Maudits ou Paires Éclair.
+- Arcadian est-il gratuit ? Oui : jouer est gratuit, sans compte, sans installation et sans publicité. Aucun paiement n’existe aujourd’hui, ni achat ni abonnement. Seule la création d’un jeu dans le Studio utilise des crédits offerts à l’inscription ; ils ne s’achètent pas.
+- Faut-il un compte pour jouer ? Non : pour jouer, il suffit d’entrer un prénom de 1 à 12 caractères sur son téléphone. Un compte, avec e-mail et mot de passe ou avec Google, ne sert qu’à créer et publier des jeux. Il faut avoir 15 ans, ou l’accord d’un parent.
+- Quelles données Arcadian garde-t-il ? Sans compte, ton prénom passe par le relais jusqu’à l’écran, n’est pas enregistré en base de données et disparaît avec la partie. En fin de partie, seules des statistiques anonymes sont comptées : le jeu, le nombre de joueurs, la durée. Aucun cookie publicitaire ni outil tiers de mesure d’audience, et le site n’utilise ni la caméra ni le micro. La politique de confidentialité donne tout le détail.
+- Les enfants peuvent-ils jouer ? Oui : chaque jeu doit être jouable par un enfant de 10 ans comme par un adulte en soirée, sans violence réaliste, contenu sexuel, haineux ou discriminatoire, drogue ni jeu d’argent. Jouer ne demande pas de compte.
+- Peut-on créer son propre jeu, et qu’est-ce qui est en démonstration ? Oui, mais en démonstration : le Studio assemble, d’après tes réponses (envie, rythme, style, musique…), un jeu jouable à partir de gabarits, pas encore le jeu que tu décris. L’écriture par une IA n’est pas encore active. Il faut un compte. Au 14 novembre 2026 : 30 crédits offerts, 10 par création, 3 par retouche, débités seulement si le jeu passe la validation. Le jeu reste à toi ; pendant la préversion, comptes et jeux créés peuvent être effacés.
+<!-- llms:faq:fin -->
+
+## Pages du site
+
+<!-- llms:pages:debut, produit par scripts/make-pages.js, ne pas éditer -->
+- [Accueil](https://thearcadian.io/): Lance un jeu rétro sur ta télé ou ton ordinateur : chacun scanne le QR code et son téléphone devient sa manette. Gratuit, sans appli ni compte.
+- [Jeux](https://thearcadian.io/games.html): Bluff, réflexe, course, coopération : choisis un jeu pour ta soirée, affiche-le sur un écran et joue à plusieurs, chaque téléphone servant de manette.
+- [Jeux de soirée](https://thearcadian.io/jeux-de-soiree.html): Des jeux à plusieurs pour animer une soirée entre amis : le jeu sur la télé, un QR code, et chaque téléphone devient une manette. Gratuit, sans appli.
+- [Comment ça marche](https://thearcadian.io/comment-ca-marche.html): Ouvre un jeu sur ta télé ou ton ordinateur, fais scanner le QR code : chaque téléphone devient une manette. Une partie expliquée pas à pas.
+- [Questions fréquentes](https://thearcadian.io/faq.html): Faut-il une appli, une télé, un compte ? Combien de joueurs, quel prix, quelles données ? Les réponses courtes sur Arcadian et le téléphone-manette.
+- [Studio](https://thearcadian.io/studio.html): Décris ton jeu avec tes mots : le Studio assemble un jeu de démonstration jouable. L’écriture par IA n’est pas encore active.
+- [À propos](https://thearcadian.io/a-propos.html): Arcadian réunit des jeux rétro multijoueur sur grand écran, le téléphone pour manette : ce qui existe aujourd’hui, comment les jeux sont faits, la suite.
+- [Mentions légales](https://thearcadian.io/legal.html): Mentions légales, conditions d’utilisation et politique de confidentialité d’Arcadian : tes jeux t’appartiennent, jouer est gratuit et sans compte.
+- [Version courte](https://thearcadian.io/llms.txt): résumé d’Arcadian pour les assistants d’IA.
+<!-- llms:pages:fin -->
+- `/jeux/<slug>.html` : fiche d'un jeu officiel (liens dans le tableau des jeux officiels ci-dessus).
+
+<!--
+Rôle : tout ce qu'un assistant d'IA doit savoir pour parler d'Arcadian sans se tromper (version longue de /llms.txt).
+Contrat : texte Markdown servi en .txt (le .htaccess refuse le .md), titre en premier ; écrit à la main, sauf cinq blocs
+  produits par scripts/make-pages.js (étape llms) : la liste des jeux officiels (marqueurs llms:jeux, métadonnées des
+  jeux), les pages indexables et la version courte (llms:pages, table PAGES), les questions de la page FAQ (llms:faq,
+  lues dans faq.html), la durée des parties (llms:duree) et le nombre de règles (llms:regles, compté dans sdk/SPEC.md),
+  avec des adresses absolues tirées de SITE_URL. NOTE 2026-11 : ailleurs, aucun lien (un lien relatif est illisible
+  hors du site) et aucune adresse en dur ; les pages fermées aux robots (partie, manette, compte) ne sont pas citées.
+Invariants : chaque fait vient de sdk/SPEC.md, sdk/games/*.js, server/config.js ou des pages du site ; rien n'est promis qui
+  n'existe pas ; aucune liste de jeux recopiée à la main ; cet en-tête reste en fin de fichier.
+Testé par : scripts/test-pages.js et node scripts/make-pages.js --check (liste des jeux) ; relecture avec la liste de
+  contrôle de docs/SEO-GEO.md pour le reste.
+-->

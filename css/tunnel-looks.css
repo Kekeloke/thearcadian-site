@@ -1,0 +1,82 @@
+/* Arcadian — style et musique du tunnel du Studio (web/js/tunnel-looks.js, classes tl-*).
+   Rôle : vignettes des dix styles et liste des thèmes musicaux avec leur bouton d'écoute.
+   Contrat : couleurs et polices par les variables de web/css/base.css, jamais leurs valeurs.
+   Invariants : mobile d'abord (deux vignettes par ligne à 390 px, aucun débordement) ; le choix se voit sans la couleur
+     seule (pastille « Choisi », bordure épaisse) ; focus visible ; aucune animation sous prefers-reduced-motion.
+   Testé par : puppeteer, 1440 et 390 px, le 2026-11-13. */
+
+/* ---------- Styles ---------- */
+.tl-styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 12px; }
+.tl-style {
+  position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 0; padding: 8px 8px 12px;
+  font: inherit; text-align: left; color: var(--text); background: var(--card);
+  border: 2px solid var(--line); border-radius: var(--radius); cursor: pointer;
+  transition: border-color .18s var(--ease), transform .18s var(--ease), box-shadow .18s var(--ease);
+}
+.tl-style:hover { border-color: color-mix(in srgb, var(--cyan) 50%, transparent); transform: translateY(-2px); }
+.tl-style.is-on { border-color: var(--pink); background: var(--card-2); box-shadow: var(--glow-pink); }
+.tl-shot { display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-sm); background: var(--bg); }
+.tl-shot img, .tl-shot canvas { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.tl-style-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 0 2px; }
+.tl-style-name { font-family: var(--font-ui); font-size: .88rem; font-weight: 700; overflow-wrap: anywhere; }
+.tl-style-for { font-family: var(--font-text); font-size: .8rem; line-height: 1.35; color: var(--muted); }
+.tl-style.is-on .tl-style-name { color: var(--pink); }
+.tl-badge {
+  position: absolute; top: 14px; right: 14px; padding: 4px 8px; border-radius: 999px;
+  font-family: var(--font-pixel); font-size: .5rem; line-height: 1; color: var(--bg); background: var(--pink);
+  opacity: 0; transform: scale(.8); transition: opacity .18s var(--ease), transform .18s var(--ease);
+}
+.tl-style.is-on .tl-badge { opacity: 1; transform: none; }
+
+/* ---------- Musique ---------- */
+.tl-musics {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 10px;
+  margin: 0; padding: 0; list-style: none;
+}
+.tl-music {
+  display: flex; align-items: stretch; min-width: 0; overflow: hidden;
+  background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); transition: border-color .18s var(--ease);
+}
+.tl-music.is-advised { border-color: color-mix(in srgb, var(--cyan) 55%, transparent); }
+.tl-music.is-on { border-color: var(--pink); box-shadow: var(--glow-pink); }
+.tl-pick {
+  flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; margin: 0; padding: 12px;
+  font: inherit; text-align: left; color: var(--text); background: none; border: 0; cursor: pointer;
+}
+.tl-ico { flex: none; width: 28px; height: 28px; color: var(--cyan); }
+.tl-ico svg { display: block; width: 100%; height: 100%; }
+.tl-music.is-on .tl-ico { color: var(--pink); }
+.tl-pick-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tl-pick-name { font-family: var(--font-ui); font-size: .88rem; font-weight: 700; }
+.tl-music.is-on .tl-pick-name { color: var(--pink); }
+.tl-pick-hint { font-size: .8rem; line-height: 1.35; color: var(--muted); }
+.tl-advice {
+  align-self: flex-start; margin-top: 4px; padding: 3px 8px; border-radius: var(--radius-sm);
+  font-size: .72rem; font-weight: 600; line-height: 1.3; color: var(--bg); background: var(--cyan);
+}
+.tl-listen {
+  flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-width: 84px; margin: 0; padding: 8px 10px; cursor: pointer;
+  font-family: var(--font-ui); font-size: .72rem; font-weight: 700; color: var(--cyan);
+  background: var(--card-2); border: 0; border-left: 1px solid var(--line);
+}
+.tl-listen:hover { color: var(--text); }
+.tl-music.is-playing .tl-listen { color: var(--bg); background: var(--cyan); }
+.tl-bars { display: flex; align-items: flex-end; gap: 3px; height: 14px; }
+.tl-bars span { width: 4px; height: 14px; border-radius: 1px; background: currentColor; transform-origin: bottom; transform: scaleY(.45); }
+.tl-bars span:nth-child(2) { transform: scaleY(.8); }
+.tl-bars span:nth-child(3) { transform: scaleY(.6); }
+.tl-music.is-playing .tl-bars span { animation: tl-eq .55s ease-in-out infinite alternate; }
+.tl-music.is-playing .tl-bars span:nth-child(2) { animation-delay: -.2s; }
+.tl-music.is-playing .tl-bars span:nth-child(3) { animation-delay: -.4s; }
+@keyframes tl-eq { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
+
+/* ---------- Focus et mouvement ---------- */
+.tl-style:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+/* Dans une ligne qui rogne ses bords (overflow), le contour passe à l'intérieur pour rester visible. */
+.tl-pick:focus-visible, .tl-listen:focus-visible { outline: 3px solid var(--yellow); outline-offset: -3px; }
+@media (prefers-reduced-motion: reduce) {
+  .tl-style, .tl-badge, .tl-music { transition: none; }
+  .tl-style:hover { transform: none; }
+  .tl-music.is-playing .tl-bars span { animation: none; transform: scaleY(1); }
+}

@@ -1,0 +1,470 @@
+/* Arcadian — styles du Studio de création (web/studio.html, web/js/studio.js).
+   Rôle : uniquement ce que base.css ne fournit pas : parcours, illustrations des choix, progression, résultat, rapport.
+   Contrat : variables de :root de base.css (couleurs, polices, rayons, lueurs) ; pictogrammes de taxonomy.js au trait,
+     colorés par currentColor ; classe `is-playing` posée par game-card.js sur le canvas d'une séquence.
+   Invariants : aucune largeur fixe au-delà de 360 px ; toute animation infinie s'arrête sous prefers-reduced-motion ;
+     focus visible hérité de base.css (aucun outline retiré sur un élément interactif).
+   Testé par : captures puppeteer à 1440 et 390 px de large, parcours complet en mode démonstration. */
+
+.studio-page {
+  /* Grille d'arcade discrète : rappelle le quadrillage 320 × 180 sur lequel les jeux sont dessinés. */
+  background-image:
+    radial-gradient(900px 420px at 50% -120px, rgba(255, 45, 117, 0.13), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: auto, 32px 32px, 32px 32px;
+  background-attachment: fixed;
+}
+.studio { padding-block: clamp(24px, 5vw, 56px) clamp(56px, 8vw, 96px); min-height: calc(100vh - 64px); }
+.view--narrow { max-width: 860px; margin-inline: auto; }
+.studio__demo { margin-bottom: 24px; padding: 8px 14px; font-size: 13px; color: var(--muted); border-style: dashed; background: transparent; text-align: center; }
+.studio__loading { padding-block: 22vh; text-align: center; color: var(--muted); font-size: 13px; animation: studio-blink 1.2s steps(2) infinite; }
+.eyebrow--pink { color: var(--pink); }
+.card__title { margin: 0 0 10px; font-size: 15px; color: var(--text); }
+
+.px { display: block; width: 100%; height: 100%; shape-rendering: crispEdges; }
+
+.credits { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid rgba(255, 215, 0, 0.35); border-radius: 999px; font: 700 12px/1 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--yellow); white-space: nowrap; }
+.credits::before { content: ''; width: 8px; height: 8px; background: var(--yellow); box-shadow: 0 0 10px rgba(255, 215, 0, 0.7); }
+
+/* ---------- Parcours guidé ---------- */
+.wizard__head { display: flex; align-items: center; gap: 16px; margin-bottom: clamp(20px, 4vw, 36px); }
+.wizard__head .eyebrow { margin: 0; flex: none; }
+.wizard__dots { display: flex; gap: 6px; flex: 1; margin: 0; padding: 0; list-style: none; }
+.wizard__dots li { flex: 1; max-width: 56px; height: 8px; background: rgba(255, 255, 255, 0.1); transition: background 0.3s, box-shadow 0.3s; }
+.wizard__dots li[data-state='done'] { background: var(--pink); }
+.wizard__dots li[data-state='current'] { background: var(--cyan); box-shadow: var(--glow-cyan); }
+.wizard__alert { margin: -8px 0 24px; }
+
+.step { animation: studio-step-in 0.35s var(--ease) both; }
+.step--back { animation-name: studio-step-back; }
+.step__title { margin-bottom: 14px; }
+/* Mot à traits d'union (« montre-t-il ») : le couper en fin de ligne le rend illisible en pixels. */
+.keep { white-space: nowrap; }
+.step__title:focus { outline: none; }
+.step .lead { margin-bottom: 28px; }
+.step__sub { margin: 28px 0 12px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.step__extra { margin-top: 24px; }
+.step__idea { min-height: 104px; font-size: 18px; resize: none; }
+.field__hint { display: flex; justify-content: space-between; gap: 12px; min-height: 18px; font-size: 13px; color: var(--muted); }
+.field__error { color: #ff8fa3; }
+.field__error:empty { display: none; }
+.field__hint > :last-child:not(:first-child) { margin-left: auto; flex: none; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Puces cliquables du Studio (exemples d'idées, de règles, d'améliorations) : `button.chip`, pour ne pas toucher aux
+   puces d'information des cartes de jeux (`li.chip` de market.css). */
+button.chip { display: inline-block; min-height: 44px; padding: 8px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; color: var(--text); font: 500 14px/1.3 var(--font-text); letter-spacing: normal; text-transform: none; text-align: left; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s var(--ease); }
+
+.choices { display: grid; gap: 14px; }
+.choices--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.choices--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.choice { position: relative; display: grid; justify-items: center; align-content: start; gap: 10px; min-height: 164px; padding: 20px 12px 16px; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); color: var(--text); font: inherit; text-align: center; cursor: pointer; transition: transform 0.15s var(--ease), border-color 0.2s, box-shadow 0.2s, background 0.2s; }
+.choice[aria-pressed='true'] { border-color: var(--pink); box-shadow: var(--glow-pink); background: linear-gradient(180deg, rgba(255, 45, 117, 0.14), var(--card) 72%); }
+.choice[aria-pressed='true']::after { content: ''; position: absolute; top: 10px; right: 10px; width: 10px; height: 10px; background: var(--pink); box-shadow: var(--glow-pink); }
+.choice__icon { width: 55px; height: 55px; }
+.choice__label { font: 700 14px/1.25 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; }
+.choice__desc { font-size: 13px; line-height: 1.4; color: var(--muted); }
+.choice:disabled { opacity: 0.38; cursor: not-allowed; }
+/* Genre conseillé pour le mode choisi : le badge chevauche le bord haut pour ne jamais couvrir l'icône. */
+.choice--suggested { border-color: rgba(0, 245, 255, 0.6); }
+.choice__badge { display: none; position: absolute; top: -9px; left: 50%; transform: translateX(-50%); padding: 3px 8px; background: var(--cyan); border-radius: 3px; color: var(--bg); font-size: 10px; font-weight: 700; line-height: 1.2; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.choice--suggested .choice__badge { display: block; }
+.step__hint { display: block; min-height: 0; margin: 12px 0 0; }
+.step__hint:empty { display: none; }
+
+/* ---------- Mode de jeu (SPEC.md §2 et §12) ---------- */
+.choices--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.choice--mode { min-height: 0; padding: 16px 16px 20px; gap: 12px; }
+.choice--mode .choice__label { font-size: 16px; }
+.choice--mode .choice__desc { font-size: 14px; }
+/* Scène au format de l'écran des jeux (16:9) : quatre pions, un par joueur, aux couleurs de la palette. */
+.scene { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; justify-items: center; width: 100%; aspect-ratio: 16 / 9; padding: 0 6%; background: #05050b; border: 1px solid rgba(0, 245, 255, 0.25); border-radius: var(--radius-sm); overflow: hidden; }
+.scene__pawn { position: relative; width: 22px; height: 22px; background: var(--ink); box-shadow: 0 0 12px var(--ink); }
+.scene__clock { position: absolute; left: -7px; right: -7px; top: calc(100% + 10px); height: 4px; background: var(--ink); transform-origin: left center; opacity: 0; }
+/* En même temps : tous les pions bougent ensemble, chacun sur sa trajectoire (délais négatifs : déphasés dès la première image). */
+.scene--realtime .scene__pawn { animation: scene-run 1.3s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.4s); }
+/* Chacun son tour : cycle de 4 s, une seconde par pion ; le pion du tour s'allume pendant que son chrono se vide. */
+.scene--turns .scene__pawn { opacity: 0.25; box-shadow: none; animation: scene-turn 4s steps(1, end) infinite; animation-delay: calc(var(--i) * 1s); }
+.scene--turns .scene__clock { animation: scene-clock 4s linear infinite; animation-delay: calc(var(--i) * 1s); }
+
+.segments { display: flex; flex-wrap: wrap; gap: 8px; }
+.segment { min-width: 72px; min-height: 48px; padding: 0 16px; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius-sm); color: var(--text); font: 700 13px/1 var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s; }
+.segment[aria-pressed='true'] { border-color: var(--pink); background: rgba(255, 45, 117, 0.14); box-shadow: var(--glow-pink); }
+.segment:disabled { opacity: 0.38; cursor: not-allowed; }
+
+.recap { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.recap__notice { margin-bottom: 16px; }
+.recap__row { display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 10px 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; }
+.recap__k { font: 700 11px/1.3 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.recap__v { overflow-wrap: anywhere; }
+.recap__edit { font: 700 11px/1 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--cyan); }
+.recap__empty { color: var(--muted); font-style: italic; }
+
+/* La barre reste collée en bas ; son fondu ne doit pas avaler les touchers destinés aux choix qu'il recouvre. */
+.wizard__nav { position: sticky; bottom: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 32px; padding-block: 16px; background: linear-gradient(180deg, transparent, var(--bg) 38%); pointer-events: none; }
+.wizard__nav .btn { pointer-events: auto; }
+.wizard__nav .btn--ghost { color: var(--muted); }
+.wizard__nav .btn--ghost[disabled] { visibility: hidden; }
+/* « Créer maintenant » se tient à côté de « Continuer » : on peut partir à tout moment, le reste est laissé à l'IA. */
+.wizard__create { margin-left: auto; }
+
+/* PROTOCOL.md §10.5 : « Peu importe » en tête de chaque groupe, sur toute la largeur, plus discret que les cartes. */
+/* Le double sélecteur l'emporte sur les cartes des grilles (.choices--3 .choice, .choices--4 .choice sur téléphone). */
+.choice--any, .choices .choice.choice--any { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 12px; min-height: 0; padding: 12px 36px; text-align: center; }
+.choice--any .choice__label { font-size: 13px; }
+.choice--any[aria-pressed='true']::after { top: 50%; margin-top: -5px; }
+.choices--trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* Un mélange des deux : deux pions jouent chacun leur tour pendant que les deux autres bougent ensemble. */
+.scene--mixed .scene__pawn:nth-child(-n+2) { opacity: 0.25; box-shadow: none; animation: scene-turn 4s steps(1, end) infinite; animation-delay: calc(var(--i) * 2s); }
+.scene--mixed .scene__pawn:nth-child(n+3) { animation: scene-run 1.3s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.4s); }
+
+/* Jeux à mélanger : les cartes du catalogue (market.css), cochées par un cadre rose et une pastille. */
+.mix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.mix__pick { position: relative; display: block; width: 100%; padding: 0; background: none; border: 2px solid transparent; border-radius: var(--radius); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; }
+.mix__pick .game-card { height: 100%; }
+.mix__pick[aria-pressed='true'] { border-color: var(--pink); box-shadow: var(--glow-pink); }
+.mix__pick:disabled { opacity: 0.38; cursor: not-allowed; }
+.mix__check { display: none; position: absolute; top: 8px; right: 8px; z-index: 2; padding: 3px 8px; background: var(--pink); border-radius: 3px; color: var(--bg); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.mix__pick[aria-pressed='true'] .mix__check { display: block; }
+
+.step__rules { min-height: 120px; resize: vertical; }
+
+/* Statut en tête des puces du résultat (les autres viennent de market.css) : rose en brouillon, vert une fois publié. */
+.chip--draft { color: var(--pink); border-color: currentColor; }
+.chip--published { color: var(--green); border-color: currentColor; }
+.result__secret { display: flex; }
+
+/* Mode démonstration : l'encadré dit ce que donnera la création ; consigne et brief se lisent tels quels. */
+.recap__demo { display: grid; gap: 12px; margin-bottom: 16px; }
+.recap__demo p { margin: 0; }
+.recap__demo .btn { justify-self: start; }
+.recap__prompt, .recap__raw pre { max-height: 320px; margin: 0; padding: 12px; overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--text); font: 12px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.recap__raw { margin-top: 16px; }
+.recap__raw summary { color: var(--cyan); font: 700 12px/1.4 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+.recap__raw pre { margin-top: 10px; }
+
+@media (max-width: 720px) {
+  .choices--trio { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  /* NOTE 2026-11 : en colonne, une scène pleine largeur rendait chaque carte du rythme haute de 280 px et la troisième
+     passait sous le pli à 390 px. Réduite à gauche, comme les icônes des autres listes, les trois tiennent à l'écran. */
+  .choices--trio .choice--mode { grid-template-columns: 96px minmax(0, 1fr); justify-items: start; align-content: center; column-gap: 14px; row-gap: 4px; padding: 12px 14px; text-align: left; }
+  .choices--trio .scene { grid-row: span 2; align-self: center; padding: 0 4%; }
+  .choices--trio .scene__pawn { width: 10px; height: 10px; }
+  .mix { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .mix .game-card__tagline, .mix .game-card__chips, .mix .game-card__foot { display: none; }
+  .wizard__nav { flex-wrap: wrap; }
+  .wizard__create { order: 3; flex: 1 0 100%; margin-left: 0; }
+}
+
+/* ---------- Progression ---------- */
+.progress { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, 1fr); gap: clamp(20px, 3vw, 36px); align-items: start; margin-top: 28px; }
+.progress__screen { position: relative; padding: 10px; background: #05050b; border: 2px solid rgba(0, 245, 255, 0.35); border-radius: var(--radius); box-shadow: var(--glow-cyan); }
+.progress__screen canvas { display: block; width: 100%; aspect-ratio: 16 / 9; image-rendering: pixelated; background: var(--bg); border-radius: 6px; }
+.progress__screen::after { content: ''; position: absolute; inset: 10px; border-radius: 6px; pointer-events: none; background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px); }
+.steps { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.steps__item { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 14px; padding: 10px 12px; border: 1px solid transparent; border-radius: var(--radius-sm); transition: background 0.3s, border-color 0.3s, opacity 0.3s; }
+.steps__mark { width: 14px; height: 14px; margin-top: 2px; border: 2px solid rgba(255, 255, 255, 0.28); }
+.steps__label { display: block; font: 700 13px/1.35 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.steps__detail { display: block; min-height: 20px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.steps__item[data-state='active'] { background: var(--card); border-color: rgba(0, 245, 255, 0.35); }
+.steps__item[data-state='active'] .steps__label { color: var(--cyan); }
+.steps__item[data-state='active'] .steps__mark { border-color: var(--cyan); background: var(--cyan); box-shadow: var(--glow-cyan); animation: studio-blink 0.9s steps(2) infinite; }
+.steps__item[data-state='done'] .steps__label { color: var(--text); }
+.steps__item[data-state='done'] .steps__mark { border-color: var(--green); background: var(--green); }
+.steps__item[data-state='skipped'] { opacity: 0.45; }
+.progress__meta { display: flex; gap: 14px; align-items: baseline; margin: 18px 12px 0; font-size: 12px; color: var(--muted); }
+.progress__meta #progress-timer { color: var(--text); font-variant-numeric: tabular-nums; }
+.progress__meta #progress-tip { font: 400 13px/1.5 var(--font-text); letter-spacing: 0; text-transform: none; }
+.progress__warn { margin-top: 24px; font-size: 13px; }
+
+/* ---------- Résultat ---------- */
+.result__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
+.result__id { min-width: 0; }
+.result__head .lead { margin-bottom: 12px; }
+.result__head h1 { margin-bottom: 10px; overflow-wrap: anywhere; }
+.result__head h1:focus { outline: none; }
+.result__tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.result__grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 24px; align-items: start; }
+.result__main, .result__side { display: grid; gap: 20px; min-width: 0; }
+.preview { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; border: 2px solid rgba(0, 245, 255, 0.35); border-radius: var(--radius); box-shadow: var(--glow-cyan); }
+.preview iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* NOTE 2026-11 : sous 600 px, l'écran hôte ne pose plus rien sur le jeu : il empile ses outils au-dessus, le code
+   « Manette » au-dessous (sdk/host/shell.css) et, sur un téléphone, les commandes tactiles du siège local
+   (PROTOCOL.md §9.5). Dans un cadre 16:9 de 350 px, il ne restait au jeu qu'un timbre-poste : le cadre s'allonge. */
+@media (max-width: 600px) { .preview { aspect-ratio: 7 / 6; } }
+@media (max-width: 600px) and (pointer: coarse) { .preview { aspect-ratio: 3 / 5; } }
+.preview__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: -8px; }
+/* Rappel du mode à droite des boutons, qui gardent leur place d'avant. */
+.preview__mode { margin-left: auto; }
+.report__mode { margin: 0 0 14px; font-size: 14px; }
+.improve__text { min-height: 76px; margin-top: 14px; }
+.improve .chips { margin-top: 4px; }
+.improve .chip { min-height: 38px; padding: 6px 12px; font-size: 13px; }
+.improve .notice { margin: 12px 0 0; }
+.improve__report { margin-top: 10px; font-size: 14px; }
+.improve__report summary, .report__more summary { cursor: pointer; color: var(--cyan); font: 700 11px/1.6 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; }
+.improve__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 14px; }
+.improve__cost { font-size: 13px; }
+.publish .notice { margin-bottom: 14px; }
+.publish__links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.share { margin: 0; }
+.share__row { display: flex; flex-wrap: wrap; gap: 8px; }
+.share__row .input { flex: 1 1 100%; min-width: 0; font-size: 14px; }
+.share__row .btn { min-height: 48px; flex: none; }
+.result__again { margin: 32px 0 0; text-align: center; font: 700 12px/1 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; }
+.failure__actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 28px; }
+
+/* ---------- Pictogrammes du vocabulaire commun (web/js/taxonomy.js) ---------- */
+/* Les SVG de taxonomy.js sont au trait (currentColor) : la couleur se règle ici, la taille par le conteneur. */
+.choice__icon--line { display: grid; place-items: center; color: var(--cyan); }
+.choice__icon--line svg { width: 46px; height: 46px; }
+.choice[aria-pressed='true'] .choice__icon--line { color: var(--pink); }
+.choice__label { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.choice__glyph { display: inline-flex; flex: none; color: var(--cyan); }
+.choice__glyph svg { width: 22px; height: 22px; }
+.choice__glyph .icon--phone { width: 30px; }
+.tag { display: inline-flex; align-items: center; gap: 6px; }
+.tag__icon { display: inline-flex; flex: none; }
+.tag__icon svg { width: 20px; height: 13px; }
+.tag--yellow { color: var(--yellow); border-color: rgba(255, 215, 0, 0.45); }
+
+/* ---------- Usage du téléphone (SPEC.md §13) ---------- */
+/* Même cadre 16:9 que les scènes de mode : la comparaison des deux cartes se fait d'un regard. */
+.device { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; padding: 6% 8%; background: #05050b; border: 1px solid rgba(0, 245, 255, 0.25); border-radius: var(--radius-sm); overflow: hidden; }
+.device .px { width: 100%; height: 100%; }
+/* L'écran privé brille : c'est lui qui fait la différence avec la simple manette. */
+.device--secret .px { filter: drop-shadow(0 0 3px rgba(255, 215, 0, 0.55)); }
+.choice--phone[aria-pressed='true'] .device { border-color: rgba(255, 45, 117, 0.6); }
+
+/* ---------- Aperçu et vraies images ---------- */
+.preview__note { margin: -8px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.preview__secret { margin: 0; font-size: 14px; }
+.media__lead { margin: 0 0 14px; font-size: 14px; }
+.media__clip { position: relative; aspect-ratio: 16 / 9; margin-bottom: 12px; overflow: hidden; background: #000; border: 2px solid rgba(255, 45, 117, 0.35); border-radius: var(--radius-sm); }
+.media__poster, .media__canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+/* game-card.js pose `is-playing` quand la séquence tourne ; arrêtée, l'affiche dessous reprend la place. */
+.media__canvas { opacity: 0; }
+.media__canvas.is-playing { opacity: 1; }
+.media__play { position: absolute; right: 10px; bottom: 10px; background: rgba(10, 10, 18, 0.82); }
+.media__shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.media__shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; border: 1px solid var(--line); border-radius: 6px; background: #000; }
+
+/* ---------- Rapport de validation ---------- */
+.report__verdict { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font: 700 14px/1.3 var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--green); }
+.report__verdict::before { content: ''; flex: none; width: 12px; height: 12px; background: currentColor; box-shadow: 0 0 12px currentColor; }
+.report__verdict[data-ok='false'] { color: #ff8fa3; }
+.report__summary { margin-bottom: 14px; font-size: 14px; color: var(--muted); }
+.report__families { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; margin: 0 0 16px; padding: 0; list-style: none; }
+.report__family { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.report__family::before { content: ''; flex: none; width: 8px; height: 8px; background: var(--green); }
+.report__family[data-state='warn']::before { background: var(--yellow); }
+.report__family[data-state='error']::before { background: #ff1744; }
+.report__family[data-state='error'] { color: #ff8fa3; }
+.report__h { margin: 16px 0 8px; font: 700 11px/1.3 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.report__issues { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.report__issue { padding: 8px 12px; background: var(--card-2); border-left: 3px solid var(--yellow); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.report__issue[data-kind='error'] { border-left-color: #ff1744; }
+.report__rule { margin-right: 8px; font: 700 11px/1 var(--font-ui); letter-spacing: 0.08em; color: var(--text); }
+.report__detail { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+.report__more { margin-top: 16px; }
+.report__runs { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.report__runs th { padding: 4px 6px; font: 700 10px/1.3 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; text-align: left; color: var(--muted); }
+.report__runs td { padding: 4px 6px; border-top: 1px solid var(--line); }
+.report__sheet { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; margin: 8px 0 0; font-size: 14px; }
+.report__sheet dt { color: var(--muted); }
+.report__sheet dd { margin: 0; overflow-wrap: anywhere; }
+
+/* Sur un écran tactile, un survol reste collé à l'endroit du dernier toucher et allume le mauvais choix à l'écran suivant. */
+@media (hover: hover) {
+  .chip:hover { border-color: var(--cyan); box-shadow: var(--glow-cyan); transform: translateY(-1px); }
+  .choice:hover:not(:disabled) { transform: translateY(-3px); border-color: var(--cyan); box-shadow: var(--glow-cyan); }
+  .segment:hover:not(:disabled) { border-color: var(--cyan); }
+  .recap__row:hover { border-color: var(--cyan); box-shadow: var(--glow-cyan); }
+}
+
+@keyframes studio-blink { 50% { opacity: 0.35; } }
+@keyframes scene-run {
+  0% { transform: translate(-6px, 14px); }
+  50% { transform: translate(8px, -16px); }
+  100% { transform: translate(-4px, -2px); }
+}
+@keyframes scene-turn {
+  0% { opacity: 1; transform: translateY(-6px) scale(1.2); box-shadow: 0 0 16px var(--ink); }
+  25%, 100% { opacity: 0.25; transform: none; box-shadow: none; }
+}
+@keyframes scene-clock {
+  0% { opacity: 1; transform: scaleX(1); }
+  24.9% { opacity: 1; transform: scaleX(0); }
+  25%, 100% { opacity: 0; transform: scaleX(0); }
+}
+/* Glissement vertical : un glissement horizontal élargit la page sur mobile le temps de l'animation, et le navigateur dézoome. */
+@keyframes studio-step-in { from { opacity: 0; transform: translateY(14px); } }
+@keyframes studio-step-back { from { opacity: 0; transform: translateY(-14px); } }
+
+/* base.css raccourcit les animations sans borner leurs répétitions : un clignotement infini deviendrait un scintillement. */
+@media (prefers-reduced-motion: reduce) {
+  .studio__loading, .steps__item[data-state='active'] .steps__mark { animation: none; }
+  /* Scènes figées sur une image qui dit la même chose : pions dispersés d'un côté, un seul pion allumé de l'autre. */
+  .scene .scene__pawn, .scene .scene__clock { animation: none; }
+  .scene--realtime .scene__pawn:nth-child(odd) { transform: translate(6px, -14px); }
+  .scene--realtime .scene__pawn:nth-child(even) { transform: translate(-6px, 10px); }
+  .scene--turns .scene__pawn:first-child { opacity: 1; transform: translateY(-6px) scale(1.2); box-shadow: 0 0 16px var(--ink); }
+  .scene--turns .scene__pawn:first-child .scene__clock { opacity: 1; transform: scaleX(0.6); }
+}
+
+@media (max-width: 960px) {
+  .progress, .result__grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .studio__demo { margin-bottom: 16px; padding: 6px 10px; font-size: 12px; line-height: 1.45; }
+  .choices--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .choices--4 .choice { min-height: 136px; padding: 14px 8px 12px; }
+  .choices--4 .choice__icon { width: 44px; height: 44px; }
+  .choices--4 .choice__desc { font-size: 12px; }
+  /* Les deux cartes de mode restent côte à côte sur un téléphone : la comparaison se fait d'un regard. */
+  .choices--2 { gap: 10px; }
+  .choice--mode { padding: 12px 10px 14px; gap: 8px; }
+  .choice--mode .choice__label { font-size: 13px; }
+  .choice--mode .choice__desc { font-size: 12px; }
+  .scene__pawn { width: 14px; height: 14px; }
+  .device { padding: 6%; }
+  .choice__label { gap: 6px; }
+  .choice__glyph svg { width: 16px; height: 16px; }
+  .choice__glyph .icon--phone { width: 22px; }
+  .choices--4 .choice__icon--line svg { width: 38px; height: 38px; }
+  .media__shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Sur un téléphone, la pastille du mode tomberait seule sur sa ligne, sous les boutons : les étiquettes du jeu,
+     juste au-dessus de l'aperçu, disent déjà la même chose. */
+  .preview__mode { display: none; }
+  .scene__clock { left: -4px; right: -4px; top: calc(100% + 7px); height: 3px; }
+  .choices--3 { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .choices--3 .choice { grid-template-columns: 48px minmax(0, 1fr); justify-items: start; align-content: center; column-gap: 14px; row-gap: 2px; min-height: 84px; padding: 14px 16px; text-align: left; }
+  .choices--3 .choice__icon { grid-row: span 2; width: 44px; height: 44px; align-self: center; }
+  .step .lead { margin-bottom: 20px; }
+  .wizard__head { flex-wrap: wrap; row-gap: 10px; }
+  .wizard__dots { order: 3; flex-basis: 100%; }
+  .wizard__dots li { max-width: none; }
+  .wizard__nav .btn--lg { flex: 1; min-height: 54px; padding: 0 16px; font-size: 14px; }
+  .wizard__nav .btn--ghost[disabled] { display: none; }
+  .recap__row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+  .recap__k { grid-column: 1 / -1; }
+  .result__head { flex-direction: column-reverse; }
+  .report__families { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Tunnel de création (web/js/tunnel.js, PROTOCOL.md §11.4) ---------- */
+/* L'envie : huit grandes cartes illustrées, ce qu'on ressent en grand, le type de jeu que ça donne en petit. */
+.choices--envie { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.choices--envie .choice { min-height: 0; padding: 18px 14px 16px; gap: 8px; }
+.choice__art { display: block; width: 48px; height: 48px; }
+.choices--envie .choice__art { width: 64px; height: 64px; filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.3)); }
+.choices--envie .choice__label { font-size: 15px; }
+.choice__note { display: block; align-self: end; margin-top: 2px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 10px; line-height: 1.5; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cyan); }
+.choice[aria-pressed='true'] .choice__note { color: var(--pink); }
+/* Nuancier d'un style (couleurs du noyau) quand le module des styles n'est pas chargé. */
+.choice__swatch { display: flex; gap: 4px; width: 100%; max-width: 120px; height: 40px; padding: 6px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.choice__swatch span { flex: 1; border-radius: 2px; }
+.step__body { display: grid; gap: 16px; min-width: 0; }
+.step__body > .field { margin: 0; }
+.step__error { margin: 12px 0 0; color: var(--pink); }
+.step__error:empty { display: none; }
+
+/* Personnalisations de fin : accent cyan et palier, pour qu'on sache qu'on a quitté les questions de début.
+   Depuis le 2026-11-29, ce sont des options avancées, ouvertes du récapitulatif : elles gardent leur accent cyan. */
+#view-wizard[data-moment='fin'] .wizard__head .eyebrow { color: var(--cyan); }
+/* DEPRECATED 2026-11 : points et palier des personnalisations, que studio.js ne pose plus depuis le 2026-11-29 (plus
+   de `data-moment` sur les points, plus de palier dans le parcours). Gardés jusqu'à l'accord de suppression. */
+.wizard__dots li[data-moment='fin'] { background: rgba(0, 245, 255, 0.12); }
+.wizard__dots li[data-moment='fin'][data-state='done'] { background: var(--cyan); }
+.wizard__dots li[data-moment='fin'][data-state='current'] { background: var(--yellow); box-shadow: none; }
+.step--fin .choice[aria-pressed='true'] { border-color: var(--cyan); box-shadow: var(--glow-cyan); background: linear-gradient(180deg, rgba(0, 245, 255, 0.12), var(--card) 72%); }
+.step--fin .choice[aria-pressed='true']::after { background: var(--cyan); box-shadow: var(--glow-cyan); }
+.bridge { display: grid; gap: 14px; padding: 20px; background: var(--card); border: 2px dashed rgba(0, 245, 255, 0.45); border-radius: var(--radius); }
+.bridge .step__sub { margin: 0; }
+.bridge__recap { justify-self: start; }
+/* La description entière, paragraphes gardés ; au-delà de huit lignes, la suite se lit en rouvrant l'étape. */
+.recap__idea { margin: 0 0 16px; padding: 14px 18px; background: var(--card); border-left: 4px solid var(--pink); border-radius: var(--radius-sm); font-size: 17px; line-height: 1.5; overflow-wrap: anywhere;
+  white-space: pre-line; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; overflow: hidden; }
+.recap__idea:empty { display: none; }
+.recap__row--fin { border-left: 3px solid var(--cyan); }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .choices--envie .choice:hover { transform: translateY(-3px); }
+}
+@media (max-width: 720px) {
+  .choices--envie { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .choices--envie .choice { padding: 14px 10px 12px; gap: 6px; }
+  .choices--envie .choice__art { width: 44px; height: 44px; }
+  .choices--envie .choice__label { font-size: 12px; }
+  .choices--envie .choice__desc { font-size: 12px; }
+  .step__body .choices--trio { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .step__body .choices--trio .choice { min-height: 0; padding: 14px 16px; }
+}
+
+/* ---------- Schémas des options (`scene`, tunnel.js ; tracés par studio.js et web/js/filter-art.js) ---------- */
+/* Chaque question de début explique ses choix par un dessin sans texte. Mêmes couleurs que les boutons du catalogue
+   (web/css/filters.css, que cette page ne charge pas) : rose l'affrontement, vert l'entraide, violet le secret. */
+.choice__scene {
+  --art-a: var(--cyan); --art-b: var(--pink); --art-c: var(--yellow);
+  display: grid; place-items: center; width: 100%; max-width: 160px; aspect-ratio: 3 / 2; overflow: hidden;
+  border-radius: 8px; color: var(--art-a);
+  background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--art-a) 16%, transparent), transparent 70%), var(--bg);
+}
+.choice__scene svg { display: block; width: 100%; height: 100%; }
+/* Les scènes de filter-art.js portent leur palette sur leur <svg> ; studio.js pose leur première couleur sur la case
+   (cadre et fond). Seuls les schémas propres au Studio (jauge, marches) prennent leurs couleurs ici.
+   Le temps en jaune, la durée comme une longueur ; les marches en vert, le drapeau en jaune. */
+.choice__scene[data-scene^='gauge'] { --art-a: var(--yellow); --art-c: var(--cyan); }
+.choice__scene[data-scene^='stairs'] { --art-a: var(--green); --art-b: var(--yellow); }
+.choice--scene { min-height: 0; padding: 14px 12px 16px; gap: 8px; }
+.choice--scene .choice__scene { margin-bottom: 4px; }
+@media (min-width: 721px) {
+  .choices--duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .choices--duo .choice__scene { max-width: 200px; }
+  .choices--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+}
+/* Téléphone : une colonne pour deux ou trois choix, le dessin à gauche et le texte à droite ; quatre colonnes deviennent deux. */
+@media (max-width: 720px) {
+  .step__body .choices--trio .choice--scene { grid-template-columns: 96px minmax(0, 1fr); justify-items: start; align-content: center; column-gap: 14px; row-gap: 4px; padding: 12px 14px; text-align: left; }
+  .step__body .choices--trio .choice--scene .choice__scene { grid-row: span 2; align-self: center; margin: 0; }
+  .choices--4 .choice--scene { min-height: 0; padding: 12px 8px; }
+  .choices--4 .choice--scene .choice__scene { max-width: 128px; }
+  /* Cinq choix : deux colonnes, la dernière carte occupe toute la rangée plutôt que de rester seule à gauche. */
+  .choices--5 .choice--scene:last-child { grid-column: 1 / -1; }
+}
+
+/* ---------- Description libre et options avancées (tunnel.js, 2026-11-29) ---------- */
+/* La description : un vrai champ d'écriture, où plusieurs paragraphes tiennent à l'aise ; il s'agrandit encore. */
+.step__long { min-height: 280px; line-height: 1.55; resize: vertical; }
+.step__examples { display: grid; gap: 10px; min-width: 0; }
+.step__examples .step__sub { margin: 4px 0 0; }
+/* Repliées sous le récapitulatif et facultatives : le cadre en tirets cyan de l'ancien palier dit qu'on quitte le
+   parcours ; déplié, le cadre devient plein. */
+.advanced { margin-top: 20px; background: var(--card); border: 2px dashed rgba(0, 245, 255, 0.45); border-radius: var(--radius); }
+.advanced[open] { border-style: solid; border-color: rgba(0, 245, 255, 0.35); }
+.advanced__sum { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-height: 56px; padding: 12px 18px; list-style: none; cursor: pointer; }
+.advanced__sum::-webkit-details-marker { display: none; }
+/* Triangle dessiné, qui pivote à l'ouverture : le marqueur du navigateur change d'allure de l'un à l'autre. */
+.advanced__sum::before { content: ''; flex: none; width: 0; height: 0; border-left: 8px solid var(--cyan); border-top: 6px solid transparent; border-bottom: 6px solid transparent; transition: transform 0.2s var(--ease); }
+.advanced[open] > .advanced__sum::before { transform: rotate(90deg); }
+.advanced__title { font-size: 14px; font-weight: 700; color: var(--cyan); }
+.advanced__count { margin-left: auto; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font: 600 11px/1.3 var(--font-ui); letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.advanced__lead { margin: 0; padding: 0 18px 4px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.advanced__body { display: grid; gap: 8px; min-width: 0; padding: 4px 18px 18px; }
+.advanced__group { margin: 14px 0 2px; font-size: 12px; font-weight: 700; color: var(--muted); }
+
+@media (hover: hover) {
+  .advanced__sum:hover .advanced__title { text-decoration: underline; text-underline-offset: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .advanced__sum::before { transition: none; }
+}
+@media (max-width: 720px) {
+  .step__long { min-height: 220px; }
+  /* Titre et compte tiennent sur une ligne à 390 px : renvoyé seul à droite, le compte semblait égaré. */
+  .advanced__sum { gap: 6px 10px; padding: 12px 14px; }
+  .advanced__title { font-size: 13px; }
+  .advanced__lead { padding: 0 14px 4px; }
+  .advanced__body { padding: 4px 14px 14px; }
+}

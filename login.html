@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://bomberman-online-7p0q.onrender.com; connect-src 'self' https://bomberman-online-7p0q.onrender.com wss://bomberman-online-7p0q.onrender.com https://accounts.google.com/gsi/; frame-src 'self' https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="/js/frame-guard.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- seo:debut -->
+  <title>Connexion | Arcadian</title>
+  <meta name="description" content="Connecte-toi à Arcadian pour créer tes jeux rétro multijoueur, les publier et retrouver tes crédits.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/icon-48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="/assets/icons/icon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/assets/icons/icon-16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#0a0a12">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-title" content="Arcadian">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Arcadian">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Connexion">
+  <meta property="og:description" content="Connecte-toi à Arcadian pour créer tes jeux rétro multijoueur, les publier et retrouver tes crédits.">
+  <meta property="og:image" content="https://thearcadian.io/assets/og/site.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Connexion">
+  <meta name="twitter:description" content="Connecte-toi à Arcadian pour créer tes jeux rétro multijoueur, les publier et retrouver tes crédits.">
+  <meta name="twitter:image" content="https://thearcadian.io/assets/og/site.png">
+  <meta name="twitter:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <!-- seo:fin -->
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/account.css">
+  <style>
+    .auth__tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 22px; padding: 4px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card-2); }
+    .auth__tab { min-height: 44px; padding: 0 8px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+    .auth__tab:hover { color: var(--text); }
+    .auth__tab[aria-selected="true"] { color: #fff; border-color: var(--pink); background: rgba(255, 45, 117, 0.16); box-shadow: var(--glow-pink); }
+    .auth__tab:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+    .auth__field-hint { font-size: 13px; }
+    .auth__google-button { display: flex; justify-content: center; min-height: 44px; }
+    .auth__google .notice, .auth__google [role="status"] { margin: 12px 0 0; font-size: 14px; }
+    .auth__or { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--muted); font: 700 11px/1 var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; }
+    .auth__or::before, .auth__or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+  </style>
+</head>
+<body>
+  <header data-chrome="nav">
+    <!-- chrome:debut -->
+    <div class="nav"><div class="container nav__in">
+      <a class="nav__logo" href="/" aria-label="Arcadian, accueil">ARCADIAN</a>
+      <nav aria-label="Navigation principale" style="display:flex;flex-wrap:wrap;gap:4px"><a class="btn btn--ghost btn--sm" href="/games.html">Jeux</a><a class="btn btn--ghost btn--sm" href="/comment-ca-marche.html">Comment ça marche</a><a class="btn btn--ghost btn--sm" href="/faq.html">FAQ</a><a class="btn btn--ghost btn--sm" href="/studio.html">Studio</a></nav>
+    </div></div>
+    <!-- chrome:fin -->
+  </header>
+
+  <main class="section">
+    <div class="container auth">
+      <div class="auth__intro">
+        <span class="eyebrow">Espace créateur</span>
+        <h1 class="title-xl">Connexion</h1>
+        <p class="lead">Crée tes jeux, publie-les et retrouve tes crédits. Pour jouer, aucun compte n’est nécessaire : des téléphones, un grand écran si tu en as un, et c’est parti.</p>
+        <ul class="auth__points">
+          <li>Tes jeux t’appartiennent</li>
+          <li>Des crédits offerts à l’inscription</li>
+          <li>Rien à installer</li>
+        </ul>
+      </div>
+
+      <div class="card auth__card">
+        <p class="muted" id="login-wait" role="status">Vérification du service…</p>
+
+        <div class="hidden" id="login-password">
+          <div class="auth__tabs" role="tablist" aria-label="Accès au compte">
+            <button class="auth__tab ui" id="tab-signin" type="button" role="tab" aria-controls="signin-form" aria-selected="true">Connexion</button>
+            <button class="auth__tab ui" id="tab-signup" type="button" role="tab" aria-controls="signup-form" aria-selected="false" tabindex="-1">Créer un compte</button>
+          </div>
+
+          <!-- Hors des deux formulaires : le même bouton sert aux deux onglets. login.js ne l'affiche que si
+               window.ARCADIAN.GOOGLE_CLIENT_ID est défini. -->
+          <div class="auth__google hidden" id="google-signin">
+            <div class="auth__google-button" id="google-button"></div>
+            <p class="muted hidden" id="google-status" role="status"></p>
+            <p class="notice notice--error hidden" id="google-error" role="alert"></p>
+            <p class="auth__or">ou</p>
+          </div>
+
+          <form id="signin-form" role="tabpanel" aria-labelledby="tab-signin" novalidate>
+            <div class="field">
+              <label for="signin-email">E-mail</label>
+              <input class="input" id="signin-email" name="email" type="email" autocomplete="username" inputmode="email" maxlength="254" required>
+            </div>
+            <div class="field">
+              <label for="signin-password">Mot de passe</label>
+              <input class="input" id="signin-password" name="password" type="password" autocomplete="current-password" maxlength="200" required>
+            </div>
+            <p class="notice notice--error hidden" role="alert"></p>
+            <button class="btn btn--primary auth__submit" type="submit">Se connecter</button>
+          </form>
+
+          <form class="hidden" id="signup-form" role="tabpanel" aria-labelledby="tab-signup" novalidate>
+            <div class="field">
+              <label for="signup-name">Prénom ou pseudo</label>
+              <input class="input" id="signup-name" name="name" type="text" autocomplete="nickname" maxlength="40" required>
+            </div>
+            <div class="field">
+              <label for="signup-email">E-mail</label>
+              <input class="input" id="signup-email" name="email" type="email" autocomplete="username" inputmode="email" maxlength="254" required>
+            </div>
+            <div class="field">
+              <label for="signup-password">Mot de passe</label>
+              <input class="input" id="signup-password" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="200" aria-describedby="signup-password-hint" required>
+              <span class="auth__field-hint muted" id="signup-password-hint">10 caractères au moins. Une courte phrase se retient facilement.</span>
+            </div>
+            <p class="notice notice--error hidden" role="alert"></p>
+            <button class="btn btn--primary auth__submit" type="submit">Créer mon compte</button>
+            <p class="auth__hint muted">Des crédits sont offerts à l’inscription pour créer tes premiers jeux.</p>
+          </form>
+        </div>
+
+        <form class="hidden" id="login-form" novalidate>
+          <h2 class="auth__title ui">Entrer dans le studio</h2>
+          <div class="field">
+            <label for="login-name">Prénom</label>
+            <input class="input" id="login-name" name="name" type="text" autocomplete="given-name" maxlength="40" required>
+          </div>
+          <div class="field">
+            <label for="login-email">E-mail</label>
+            <input class="input" id="login-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required>
+          </div>
+          <p class="notice notice--error hidden" id="login-error" role="alert"></p>
+          <button class="btn btn--primary auth__submit" id="login-submit" type="submit">Se connecter</button>
+          <p class="auth__hint muted">Mode développement, depuis l’ordinateur du serveur uniquement : pas de mot de passe. Le compte est créé à la première connexion.</p>
+        </form>
+
+        <div class="hidden" id="login-soon">
+          <h2 class="auth__title ui">Bientôt disponible</h2>
+          <p>La connexion sera activée à la mise en production de la plateforme.</p>
+          <p class="muted">D’ici là, tous les jeux se lancent sans compte.</p>
+          <a class="btn btn--primary auth__submit" href="/games.html">Voir les jeux</a>
+        </div>
+      </div>
+
+      <!-- Vitrine remplie par login.js à partir de /assets/games/index.json : reste masquée si rien ne peut s'y jouer. -->
+      <section class="auth__show hidden" id="login-show" aria-labelledby="login-show-title">
+        <h2 class="auth__show-title ui" id="login-show-title">Extraits de vraies parties</h2>
+        <div class="auth__screens" id="login-screens"></div>
+        <a class="auth__show-link" href="/games.html">Voir tous les jeux, sans compte</a>
+      </section>
+    </div>
+  </main>
+
+  <footer data-chrome="footer">
+    <!-- chrome:debut -->
+    <div class="footer"><div class="container" style="display:grid;gap:24px">
+      <p><a class="nav__logo" href="/" aria-label="Arcadian, accueil">ARCADIAN</a></p>
+      <p>Des jeux rétro multijoueur. Le jeu sur un écran, ton téléphone pour manette, rien à installer.</p>
+      <nav aria-label="Pied de page" style="display:flex;flex-wrap:wrap;gap:24px 48px">
+        <div><h2 class="eyebrow">Jouer</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/games.html">Tous les jeux</a></li><li><a href="/jeux-de-soiree.html">Jeux de soirée</a></li><li><a href="/comment-ca-marche.html">Comment ça marche</a></li><li><a href="/c.html" rel="nofollow">Rejoindre une partie</a></li></ul></div>
+        <div><h2 class="eyebrow">Jeux officiels</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/jeux/balle-traqueuse.html">Balle Traqueuse</a></li><li><a href="/jeux/boom-royal.html">Boom Royal</a></li><li><a href="/jeux/canon-party.html">Canon Party</a></li><li><a href="/jeux/cavale-express.html">Cavale Express</a></li><li><a href="/jeux/chantier-piege.html">Chantier Piégé</a></li><li><a href="/jeux/chars-en-furie.html">Chars en furie</a></li><li><a href="/jeux/coffres-maudits.html">Coffres Maudits</a></li><li><a href="/jeux/colonnes-neon.html">Colonnes Néon</a></li><li><a href="/jeux/degaine.html">Dégaine !</a></li><li><a href="/jeux/envol-royal.html">Envol Royal</a></li><li><a href="/jeux/equipage-panique.html">Équipage Paniqué</a></li><li><a href="/jeux/escalier-express.html">Escalier Express</a></li><li><a href="/jeux/evasion-neon.html">Évasion Néon</a></li><li><a href="/jeux/fabrique-a-memes.html">Fabrique à Mèmes</a></li><li><a href="/jeux/foot-ressort.html">Foot Ressort</a></li><li><a href="/jeux/foule-folle.html">Foule Folle</a></li><li><a href="/jeux/gloutons-du-dedale.html">Gloutons du Dédale</a></li><li><a href="/jeux/gouffre-glouton.html">Gouffre Glouton</a></li><li><a href="/jeux/gros-bobards.html">Gros Bobards</a></li><li><a href="/jeux/ile-en-panique.html">Île en Panique</a></li><li><a href="/jeux/lave-montante.html">Lave Montante</a></li><li><a href="/jeux/le-colosse.html">Le Colosse</a></li><li><a href="/jeux/menteur-neon.html">Menteur Néon</a></li><li><a href="/jeux/micro-folies.html">Micro Folies</a></li><li><a href="/jeux/minorite-neon.html">Minorité Néon</a></li><li><a href="/jeux/mot-sur-le-front.html">Mot sur le Front</a></li><li><a href="/jeux/neon-boum.html">Néon Boum</a></li><li><a href="/jeux/paires-eclair.html">Paires Éclair</a></li><li><a href="/jeux/patate-chaude.html">Patate Chaude</a></li><li><a href="/jeux/petanque-cosmique.html">Pétanque Cosmique</a></li><li><a href="/jeux/pioche-piegee.html">Pioche Piégée</a></li><li><a href="/jeux/pluie-de-meteores.html">Pluie de Météores</a></li><li><a href="/jeux/quiz-fusee.html">Quiz Fusée</a></li><li><a href="/jeux/pong-party.html">Raquette Party</a></li><li><a href="/jeux/reflexe-couleur.html">Réflexe Couleur</a></li><li><a href="/jeux/serpents-neon.html">Serpents Néon</a></li><li><a href="/jeux/sprint-pouce.html">Sprint Pouce</a></li><li><a href="/jeux/stop-ou-fonce.html">Stop ou Fonce</a></li><li><a href="/jeux/sumo-neon.html">Sumo Néon</a></li><li><a href="/jeux/tempo-neon.html">Tempo Néon</a></li><li><a href="/jeux/territoire-neon.html">Territoire Néon</a></li><li><a href="/jeux/tir-a-la-corde.html">Tir à la corde</a></li><li><a href="/jeux/toits-branlants.html">Toits Branlants</a></li><li><a href="/jeux/tours-de-garde.html">Tours de Garde</a></li><li><a href="/jeux/traitre-a-bord.html">Traître à Bord</a></li></ul></div>
+        <div><h2 class="eyebrow">Créer</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/studio.html">Le Studio (démo)</a></li></ul></div>
+        <div><h2 class="eyebrow">Informations</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/faq.html">Questions fréquentes</a></li><li><a href="/a-propos.html">À propos</a></li><li><a href="/legal.html#mentions">Mentions légales</a></li><li><a href="/legal.html#conditions">Conditions d’utilisation</a></li><li><a href="/legal.html#confidentialite">Confidentialité</a></li></ul></div>
+      </nav>
+    </div></div>
+    <!-- chrome:fin -->
+  </footer>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/chrome.js"></script>
+  <script src="/js/taxonomy.js"></script>
+  <script src="/js/game-card.js"></script>
+  <script src="/js/login.js"></script>
+</body>
+</html>

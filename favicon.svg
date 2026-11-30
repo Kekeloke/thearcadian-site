@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <title>Arcadian</title>
+  <rect width="16" height="16" rx="3" fill="#0a0a12"/>
+  <g shape-rendering="crispEdges">
+    <path fill="#ff2d75" d="M5 2h6v2h-6zM3 4h4v2h-4zM9 4h4v2h-4zM2 6h3v8h-3zM11 6h3v8h-3z"/>
+    <path fill="#00f5ff" d="M5 9h6v2h-6z"/>
+  </g>
+</svg>
