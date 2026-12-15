@@ -1,0 +1,52 @@
+/* Arcadian — schémas explicatifs des pages de texte (accueil, comment-ca-marche, faq, jeux-de-soiree, a-propos).
+   Rôle : une petite scène pixel et néon qui explique un geste ou une idée en un coup d'œil (scanner, poser le téléphone
+     en manette, changer de jeu sans rescanner, nombre de joueurs, rythme…). Les scènes sont celles de web/js/filter-art.js,
+     écrites en dur dans le HTML par markup() : elles existent sans script, aucune page ne charge filter-art.js pour cela.
+   Contrat : .schema = une scène (3 / 2) ; .schemas = une rangée de scènes qui se partagent la largeur ; .aside = une
+     scène à côté d'une phrase ; data-art="<question>-<id>" donne les couleurs du catalogue (filters.css) à la scène ;
+     data-tag="Démo" pose une pastille dans le coin (un schéma ne doit pas promettre ce que le service ne fait pas encore).
+   Invariants : aucune image ni police, des variables de base.css seulement ; rien ne bouge ; le texte voisin dit toujours
+     la même chose que le dessin (les scènes sont masquées aux lecteurs d'écran, aria-hidden). */
+
+/* currentColor est le blanc cassé du texte : téléphone, QR code et cadres restent neutres, les couleurs vont à l'action. */
+.schema {
+  --art-a: var(--cyan); --art-b: var(--pink); --art-c: var(--yellow); --art-d: var(--green);
+  position: relative; display: block; width: min(100%, 200px); aspect-ratio: 3 / 2; overflow: hidden;
+  border: 1px solid var(--line); border-radius: 10px; color: var(--text);
+  background: var(--bg);
+  background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--art-a) 14%, transparent), transparent 70%), var(--bg);
+}
+.schema svg { display: block; width: 100%; height: 100%; }
+
+/* Couleurs du dessin : sa palette, posée sur le <svg> par filter-art.js (markup), la même sur toutes les pages. */
+
+/* NOTE 2026-11 : en bas à gauche, là où la scène « create » est vide ; en haut à droite, la pastille cachait le cadre du jeu. */
+.schema[data-tag]::after {
+  content: attr(data-tag); position: absolute; left: 6px; bottom: 6px; padding: 2px 8px;
+  border: 1px solid rgba(255, 215, 0, 0.5); border-radius: 999px; background: rgba(10, 10, 18, 0.9);
+  font: 700 10px/1.5 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--yellow);
+}
+
+/* Une rangée : les scènes se partagent la largeur et rétrécissent ensemble, trois tiennent encore sur 390 px. */
+.schemas { display: flex; gap: 10px; max-width: 640px; }
+.schemas > .schema { flex: 1 1 0; width: auto; min-width: 0; max-width: var(--tile, 190px); }
+/* Quatre scènes (nombre de joueurs) : sous 380 px, deux par rangée, pour ne pas tomber sous 64 px de large, la taille
+   minimale où les silhouettes se lisent encore. */
+@media (max-width: 380px) {
+  .schemas--quad { flex-wrap: wrap; }
+  .schemas--quad > .schema { flex: 0 0 calc(50% - 5px); }
+}
+
+/* Une scène à côté d'une phrase ; au téléphone, la scène passe au-dessus. */
+.aside { display: flex; align-items: center; gap: clamp(16px, 3vw, 28px); margin-top: clamp(24px, 3vw, 36px); }
+.aside > .schema { flex: none; width: min(34%, 176px); }
+.aside > p { margin: 0; max-width: calc(58 * var(--ch-inter)); }
+@media (max-width: 520px) {
+  .aside { flex-direction: column; align-items: flex-start; }
+  .aside > .schema { width: min(100%, 200px); }
+}
+
+/* Dans les réponses de la FAQ : sous le texte, aligné avec lui. La réponse ouverte garde ses 18 px de marge latérale. */
+.card > .schema, .card > .schemas { margin: 0 0 1em; }
+.card > .schema:last-child, .card > .schemas:last-child { margin-bottom: 0; }
+.faq__item > .schema, .faq__item > .schemas { margin: 0 18px 18px; }

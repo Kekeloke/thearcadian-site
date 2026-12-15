@@ -1,0 +1,213 @@
+/* Arcadian — cartes de l'étape Persos de l'écran hôte (cast-cards.js, avenant « carrousel » §3). Chargée après shell.css.
+   Toutes les tailles sont des px de toile (1920 × 1080, mise à l'échelle par shell.js) ; les variables de la toile
+   (--fs-label, --s-card, --muted…) donnent l'habillage du jeu, avec un repli quand la feuille sert seule (démonstration).
+   NOTE 2026-12 (accélération) : la case reçoit une hauteur de la toile (rangée 1fr de .host-stage__body) et la grille
+   des cartes la partage sans jamais défiler ; seule la bande de 390 px (data-fit 'flow', téléphone qui héberge) défile. */
+
+.host-stage .host-cast.host-cast--cards, .host-cast.host-cast--cards { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.host-cast__deck {
+  container: castdeck / inline-size;
+  flex: 1 1 auto; display: flex; flex-direction: column; gap: 16px; min-height: 0; min-width: 0; height: 100%;
+  color: var(--text, #f4f1ff);
+}
+.host-cast__deck [hidden] { display: none !important; }
+
+/* Légende : une ligne par façon de choisir, touches en pastilles (classe arc-key du chantier clavier, repli ici). */
+.host-cast__legend { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.host-cast__legend-line { margin: 0; font: 600 var(--fs-label, 26px)/1.3 var(--font-text, inherit); color: var(--muted, #8a8fa8); }
+.host-cast__legend kbd {
+  display: inline-block; min-width: 1.6em; padding: 0 0.4em; border: 2px solid var(--s-line, rgba(255, 255, 255, 0.2));
+  border-bottom-width: 4px; border-radius: 8px; background: var(--s-card-2, rgba(255, 255, 255, 0.06));
+  font: 700 0.9em/1.3 var(--font-b, inherit); color: var(--text, #f4f1ff); text-align: center;
+}
+
+/* Grille : 8 demi-colonnes de 210 px au plus ; une carte en prend deux (420 px, marges comprises), la première du bas
+   commence à 5 − k (posé par le script) : la rangée du bas se centre sans nœud de plus. */
+.host-cast__cards {
+  flex: 1 1 0; min-height: 0; display: grid; justify-content: center; align-content: stretch; row-gap: 16px;
+  grid-template-columns: repeat(var(--half, 8), minmax(0, 210px)); grid-template-rows: minmax(0, 1fr);
+}
+.host-cast__deck[data-rows='2'] .host-cast__cards { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+
+.host-cast__card {
+  --cast: var(--muted, #8a8fa8);
+  grid-column: span 2; align-self: stretch; height: auto; max-height: 600px; min-width: 0; min-height: 0; margin: 0 12px;
+  display: flex; flex-direction: column; gap: 10px; padding: 18px 16px; overflow: hidden;
+  border: 3px solid var(--s-line, rgba(255, 255, 255, 0.16)); border-radius: var(--r-card, 24px);
+  background: var(--s-card, #262d55); transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+/* NOTE 2026-12 (accélération, essai dans Edge) : height 100 % + align-self center laissait la carte à sa hauteur de
+   contenu (563 px de toile pour une rangée de 523) ; étirée par la piste minmax(0, 1fr), elle tient sa rangée. */
+/* Cadre : neutre tant que la couleur n'est pas en jeu, trait fin à la couleur regardée, épais une fois choisi. */
+.host-cast__card[data-frame='thin'] { border-color: var(--cast); }
+.host-cast__card[data-frame='thick'] { border-color: var(--cast); box-shadow: inset 0 0 0 5px var(--cast); }
+
+.host-cast__head { flex: none; display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; font: 700 var(--fs-label, 26px)/1.15 var(--font-b, inherit); }
+.host-cast__seat { flex: none; }
+.host-cast__pname { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.host-cast__tag {
+  flex: none; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 10px; border-radius: 999px;
+  background: var(--s-card-2, rgba(255, 255, 255, 0.08)); font: 600 calc(var(--fs-note, 26px) * 0.8)/1.2 var(--font-text, inherit); color: var(--muted, #8a8fa8);
+}
+.host-cast__chip {
+  flex: 1 1 auto; min-width: 0; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px;
+  border: 2px dashed var(--s-line, rgba(255, 255, 255, 0.25)); border-radius: 999px; background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+.host-cast__pen { flex: none; color: var(--muted, #8a8fa8); }
+
+/* Perso en grand : rebond au repos de 4 px en 2,4 s ; le glissement d'un cran est une animation du script. */
+.host-cast__face { position: relative; flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.host-cast__face[data-hidden], .host-cast__card[data-stage='name'] .host-cast__info { display: none; }
+.host-cast__bob {
+  width: 100%; height: 100%; max-width: 260px; max-height: 260px; display: flex; align-items: center; justify-content: center;
+  animation: host-cast-bob 2.4s ease-in-out infinite;
+}
+.host-cast__img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.host-cast__tok { display: flex; width: 72%; height: 72%; }
+.host-cast__tok > svg { width: 100%; height: 100%; }
+@keyframes host-cast-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+/* Perso pris par un autre, ou perso sans couleur libre : voile hachuré, barre en travers ; jamais le gris seul,
+   la ligne d'état le dit en mots. */
+.host-cast__veil {
+  position: absolute; inset: 6%; display: none; border-radius: 20px; pointer-events: none;
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--bg, #151a33) 62%, transparent) 0 10px, transparent 10px 20px);
+}
+.host-cast__face[data-taken] .host-cast__veil, .host-cast__face[data-full] .host-cast__veil { display: block; }
+.host-cast__face[data-taken] .host-cast__veil::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to top right, transparent calc(50% - 3px), var(--muted, #8a8fa8) calc(50% - 3px) calc(50% + 3px), transparent calc(50% + 3px));
+}
+.host-cast__face[data-full] .host-cast__img { filter: grayscale(1) brightness(0.75); }
+
+/* Chevrons : décor qui bat doucement sur la carte d'un téléphone au carrousel des persos ; vrais boutons (48 × 96)
+   sur la carte d'un siège de cet écran, aux bords du perso, comme au téléphone. */
+.host-cast__chev {
+  position: absolute; top: 50%; display: none; font: 700 56px/1 var(--font-b, inherit); color: var(--muted, #8a8fa8);
+  animation: host-cast-nudge 1.6s ease-in-out infinite;
+}
+.host-cast__chev--l { left: 4px; --dir: -1; }
+.host-cast__chev--r { right: 4px; --dir: 1; }
+.host-cast__card[data-phase='shape'] .host-cast__chev { display: block; }
+@keyframes host-cast-nudge { 0%, 100% { transform: translate(0, -50%); } 50% { transform: translate(calc(var(--dir) * 6px), -50%); } }
+.host-cast__prev, .host-cast__next {
+  position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 96px; padding: 0;
+  border: 2px solid var(--s-line, rgba(255, 255, 255, 0.2)); border-radius: 16px; cursor: pointer;
+  background: color-mix(in srgb, var(--s-card-2, #2d3563) 85%, transparent); color: var(--text, #f4f1ff); font: 700 48px/1 var(--font-b, inherit);
+}
+.host-cast__prev { left: 0; }
+.host-cast__next { right: 0; }
+
+.host-cast__info { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; text-align: center; }
+.host-cast__name, .host-cast__sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.host-cast__name { margin: 0; min-height: 1.15em; font: 700 calc(34px * var(--ts-t, 1))/1.15 var(--font-b, inherit); }
+.host-cast__dots { display: flex; gap: 8px; height: 14px; visibility: hidden; }
+.host-cast__card[data-phase='color'] .host-cast__dots { visibility: visible; }
+.host-cast__dots > i { width: 12px; height: 12px; border: 2px solid var(--muted, #8a8fa8); border-radius: 50%; }
+.host-cast__dots > i.is-on { border-color: var(--text, #f4f1ff); background: var(--text, #f4f1ff); }
+.host-cast__state { margin: 0; display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 1.2em; font: 700 var(--fs-label, 26px)/1.2 var(--font-text, inherit); }
+.host-cast__step { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.host-cast__check { display: none; flex: none; width: 1.2em; height: 1.2em; border-radius: 50%; background: var(--cast); color: var(--bg, #151a33); text-align: center; }
+.host-cast__card[data-state='done'] .host-cast__check { display: inline-block; }
+.host-cast__card[data-state='wait'] .host-cast__state, .host-cast__card[data-state='absent'] .host-cast__state,
+.host-cast__card[data-state='bot'] .host-cast__state { color: var(--muted, #8a8fa8); }
+.host-cast__sub { margin: 0; min-height: 1.2em; font: 600 var(--fs-note, 26px)/1.2 var(--font-text, inherit); color: var(--muted, #8a8fa8); }
+
+.host-cast__acts { flex: none; display: flex; justify-content: center; gap: 12px; }
+/* NOTE 2026-12 (accélération, calcul) : « Garder le mien » et « Valider » à 26 px font 405 px, plus que les 358 px
+   d'une carte de 420 ; à 22 px, 334 px. Un bouton trop long se coupe d'une ellipse plutôt que de sortir de la carte. */
+.host-cast__btn {
+  flex: 0 1 auto; min-height: 56px; min-width: 0; max-width: 100%; padding: 0 16px; overflow: hidden; text-overflow: ellipsis; border: 2px solid var(--s-line, rgba(255, 255, 255, 0.2)); border-radius: var(--r-ctl, 16px);
+  background: var(--s-card-2, #2d3563); color: var(--text, #f4f1ff); font: 700 calc(22px * var(--ts, 1))/1 var(--font-b, inherit);
+  white-space: nowrap; cursor: pointer;
+}
+.host-cast__btn--ok { border-color: transparent; background: var(--face, #f6cb53); color: var(--on-face, #151a33); }
+.host-cast__btn[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; }
+.host-cast__btn:focus-visible, .host-cast__prev:focus-visible, .host-cast__next:focus-visible, .host-cast__chip:focus-visible {
+  outline: 4px solid var(--ring, #f4f1ff); outline-offset: 2px;
+}
+
+/* Pseudo d'un siège de cet écran : le champ prend la place du perso ; message à hauteur réservée sous le champ (F1). */
+.host-cast__rename { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.host-cast__rename-label { font: 700 var(--fs-label, 26px)/1.2 var(--font-text, inherit); }
+.host-cast__rename-input {
+  min-height: 64px; padding: 0 16px; border: 3px solid var(--s-line, rgba(255, 255, 255, 0.25)); border-radius: var(--r-ctl, 16px);
+  background: var(--bg, #151a33); color: var(--text, #f4f1ff); font: 700 var(--fs-text, 28px)/1 var(--font-b, inherit);
+  -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; touch-action: manipulation;
+}
+.host-cast__rename-msg { margin: 0; min-height: 1.3em; font: 600 var(--fs-note, 26px)/1.3 var(--font-text, inherit); color: var(--muted, #8a8fa8); }
+
+/* Bande « Au banc » : une ligne de 44 px ; ce qui dépasse se compte (« + 3 »), posé par le script après mesure. */
+.host-cast__bench {
+  flex: none; height: 44px; display: flex; align-items: center; gap: 18px; min-width: 0; overflow: hidden; white-space: nowrap;
+  font: 600 var(--fs-note, 26px)/1 var(--font-text, inherit);
+}
+.host-cast__bench-title { flex: none; font-weight: 700; color: var(--muted, #8a8fa8); }
+.host-cast__bench-item { flex: none; display: inline-flex; align-items: center; gap: 8px; }
+.host-cast__bench-face { width: 36px; height: 36px; display: inline-flex; object-fit: contain; }
+.host-cast__bench-face > svg { width: 100%; height: 100%; }
+.host-cast__bench-step { color: var(--muted, #8a8fa8); }
+.host-cast__bench-more { flex: none; padding: 2px 12px; border-radius: 999px; background: var(--s-card-2, rgba(255, 255, 255, 0.08)); }
+.host-cast__live { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* De 5 à 8 joueurs : deux rangées, carte en largeur (300 px de haut au plus), perso de 160 px à gauche, nom et étape à
+   droite, rangée d'action d'un siège de cet écran sur toute la largeur. */
+.host-cast__deck[data-rows='2'] .host-cast__card {
+  max-height: 300px; display: grid; gap: 6px 12px; padding: 12px 14px;
+  grid-template: 'head head' auto 'face info' minmax(0, 1fr) 'acts acts' auto / minmax(0, 42%) minmax(0, 1fr);
+}
+.host-cast__deck[data-rows='2'] .host-cast__head { grid-area: head; min-height: 40px; }
+.host-cast__deck[data-rows='2'] .host-cast__face, .host-cast__deck[data-rows='2'] .host-cast__rename { grid-area: face; }
+.host-cast__deck[data-rows='2'] .host-cast__rename { grid-column: 1 / -1; grid-row: 2 / -1; }
+.host-cast__deck[data-rows='2'] .host-cast__info {
+  grid-area: info; align-self: center; align-items: flex-start; min-height: 0; max-height: 100%; overflow: hidden; text-align: left;
+}
+.host-cast__deck[data-rows='2'] .host-cast__dots { display: none; }
+.host-cast__deck[data-rows='2'] .host-cast__acts { grid-area: acts; }
+.host-cast__deck[data-rows='2'] .host-cast__bob { max-width: 160px; max-height: 160px; }
+.host-cast__deck[data-rows='2'] .host-cast__name { font-size: calc(28px * var(--ts-t, 1)); }
+.host-cast__deck[data-rows='2'] .host-cast__sub, .host-cast__deck[data-rows='2'] .host-cast__tag { font-size: calc(20px * var(--ts, 1)); }
+.host-cast__deck[data-rows='2'] .host-cast__state { font-size: calc(22px * var(--ts, 1)); }
+.host-cast__deck[data-rows='2'] .host-cast__btn { flex: 1 1 0; min-height: 48px; padding: 0 10px; font-size: calc(20px * var(--ts, 1)); }
+.host-cast__deck[data-rows='2'] .host-cast__prev, .host-cast__deck[data-rows='2'] .host-cast__next { width: 36px; height: 72px; font-size: 36px; }
+.host-cast__deck[data-rows='2'] .host-cast__chev { font-size: 40px; }
+
+/* Case étroite (QR rouvert à gauche, 1150 px ; écran de 1280 px) : persos plus petits, légende plus petite ; sur une
+   rangée, les deux boutons passent l'un sous l'autre s'il le faut ; sur deux, la carte reste en largeur, textes coupés
+   d'une ellipse (une carte en colonne n'y laissait que 34 px au perso, d'après le calcul des hauteurs). */
+@container castdeck (max-width: 1400px) {
+  .host-cast__bob { max-width: 180px; max-height: 180px; }
+  .host-cast__legend-line { font-size: calc(22px * var(--ts, 1)); }
+  .host-cast__deck[data-rows='1'] .host-cast__acts { flex-wrap: wrap; }
+  .host-cast__deck[data-rows='1'] .host-cast__btn { flex: 1 1 auto; }
+  .host-cast__deck[data-rows='2'] .host-cast__bob { max-width: 110px; max-height: 110px; }
+  .host-cast__deck[data-rows='2'] .host-cast__tag { display: none; }
+}
+
+/* Bande de 390 px (téléphone qui héberge) : une carte par ligne, en bande de 64 px ; la liste seule défile. */
+@container castdeck (max-width: 700px) {
+  .host-cast__cards { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+  .host-cast__card, .host-cast__deck[data-rows='2'] .host-cast__card {
+    flex: none; height: auto; max-height: none; margin: 0; padding: 6px 10px; display: grid; gap: 4px 10px; align-items: center;
+    grid-template: 'face head' auto 'face info' auto 'acts acts' auto / 48px minmax(0, 1fr); grid-column: auto !important;
+  }
+  .host-cast__head { grid-area: head; min-height: 0; font-size: 15px; }
+  .host-cast__face { grid-area: face; width: 48px; height: 48px; flex: none; }
+  .host-cast__bob, .host-cast__deck[data-rows='2'] .host-cast__bob { max-width: 48px; max-height: 48px; animation: none; }
+  .host-cast__info, .host-cast__deck[data-rows='2'] .host-cast__info { grid-area: info; flex-direction: row; gap: 8px; align-items: center; text-align: left; }
+  .host-cast__name, .host-cast__deck[data-rows='2'] .host-cast__name { font-size: 14px; }
+  .host-cast__state, .host-cast__deck[data-rows='2'] .host-cast__state { font-size: 13px; }
+  .host-cast__sub, .host-cast__dots, .host-cast__chev, .host-cast__tag { display: none; }
+  .host-cast__prev, .host-cast__next { width: 24px; height: 48px; font-size: 22px; border-radius: 8px; }
+  .host-cast__btn { min-height: 44px; font-size: 15px; }
+  .host-cast__legend-line, .host-cast__bench { font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .host-cast__bob, .host-cast__chev { animation: none; }
+  .host-cast__card { transition: none; }
+}
+
+/* Deux rangées : l'étape peut tenir sur deux lignes (« Robot : son perso au lancement » se coupait à 160 px de large). */
+.host-cast__deck[data-rows='2'] .host-cast__state { align-items: flex-start; }
+.host-cast__deck[data-rows='2'] .host-cast__step { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }

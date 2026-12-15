@@ -1,0 +1,29 @@
+/* Arcadian — porte de l'écran distant (web/ecran.html, PROTOCOL §23.7.8).
+   Variables et classes communes de base.css seulement : aucune couleur recopiée. Une colonne lisible sur un téléphone
+   comme sur une télé ; le bouton d'ouverture est le plus gros de la page, Entrée suffit quand il n'y a qu'une place. */
+.porte { display: grid; gap: 20px; max-width: 760px; }
+.porte .title-xl { margin: 0; }
+.porte .lead { margin: 0; }
+.porte__box { display: grid; gap: 14px; }
+.porte__title { margin: 0; font: 700 15px/1.4 var(--font-ui); letter-spacing: 0.04em; }
+.porte__google { display: flex; min-height: 44px; }
+.porte__dev .field { margin-bottom: 12px; }
+.porte__me { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.porte__who { margin: 0; overflow-wrap: anywhere; }
+.porte__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.porte__places { display: grid; gap: 14px; }
+.porte__place { display: grid; gap: 8px; padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: inset 3px 0 0 var(--cyan); }
+.porte__place--off { box-shadow: inset 3px 0 0 var(--muted); }
+.porte__game { margin: 0; font: 400 clamp(14px, 2.4vw, 20px)/1.4 var(--font-pixel); text-transform: uppercase; overflow-wrap: anywhere; }
+.porte__line { margin: 0; overflow-wrap: anywhere; }
+.porte__step { justify-self: start; padding: 4px 10px 3px; border: 1px solid var(--line); border-radius: 999px; color: var(--cyan); font: 700 11px/1.3 var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; }
+.porte__open { justify-self: start; min-height: 52px; margin-top: 4px; }
+.porte__none { margin: 0; }
+.porte__box .muted { margin: 0; }
+.porte__stopped { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.porte__stopped p { margin: 0; }
+.porte__note { margin: 0; font-size: 14px; }
+@media (max-width: 520px) {
+  .porte__place { padding: 16px; }
+  .porte__open { justify-self: stretch; }
+}

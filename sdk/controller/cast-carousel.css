@@ -1,0 +1,87 @@
+/* Arcadian — choix du perso au téléphone (cast-carousel.js, PROTOCOL §28.12, avenant « carrousel » §1.6).
+   Lit les variables de la manette (--bg, --card, --card-2, --text, --muted, --line, --radius, --font-ui, --font-text),
+   donc l'habillage du jeu quand il en a un. Tailles par conteneur (unités cq de .cc), jamais par vh vivant ni par
+   l'orientation de la page : un clavier ouvert ne fait rien basculer (F4). data-lay (col, row) est posé par le script. */
+
+.cc { container: cc / size; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 44px minmax(0, 1fr) auto; grid-template-areas: 'head' 'main' 'side'; gap: 8px; width: 100%; height: 100%; min-height: 0; overflow: hidden; color: var(--text); font-family: var(--font-text); text-align: center; }
+/* Dans le corps d'une étape (enfants en flex: none) et dans la feuille « Mon perso » (corps sans hauteur) : la boîte a
+   besoin d'une hauteur à elle, puisqu'un conteneur de taille ne la prend pas de son contenu. */
+.pad-pre__body > .cc { flex: 1 1 auto; height: auto; min-height: 200px; }
+.pad-sheet__body > .cc { height: min(470px, 70vh); height: min(470px, 70svh); }
+.cc[data-lay='row'] { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 44px minmax(0, 1fr); grid-template-areas: 'main head' 'main side'; column-gap: 16px; }
+
+.cc__head { grid-area: head; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.cc__title { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; font: 800 18px/1.2 var(--font-ui); }
+.cc__chip { flex: 0 1 auto; display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 55%; min-height: 44px; margin: 0; padding: 0 12px; border: 2px solid var(--line); border-radius: 999px; background: var(--card-2); color: var(--text); font: 800 15px/1 var(--font-text); letter-spacing: 0.04em; touch-action: manipulation; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.cc__chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc__chip-pen { flex: none; color: var(--muted); }
+
+/* Perso : fallback fixe pour un navigateur sans unités de conteneur, puis la taille tirée de la boîte. Colonne :
+   ce qui reste sous la tête et au-dessus du bas (nom 28, état 20, points 16, action 56, écarts), 240 px au plus. */
+.cc { --cc-face: 180px; --cc-face: clamp(96px, min(62cqw, 100cqh - 236px), 240px); }
+.cc[data-fold='on'] { --cc-face: clamp(88px, min(62cqw, 100cqh - 236px), 200px); }
+.cc[data-lay='row'] { --cc-face: clamp(96px, min(100cqh - 16px, 44cqw), 220px); }
+.cc__main { grid-area: main; display: grid; place-items: center; min-height: 0; min-width: 0; }
+.cc__stage { display: grid; grid-template-columns: 48px auto 48px; align-items: center; gap: 4px; max-width: 100%; }
+.cc__stage[hidden], .cc__form[hidden] { display: none; }
+.cc__prev, .cc__next { width: 48px; height: 96px; margin: 0; padding: 0; border: 2px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--text); font: 700 40px/1 var(--font-text); touch-action: manipulation; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.cc__prev:active, .cc__next:active { background: var(--card-2); }
+.cc[data-stage='done'] .cc__prev, .cc[data-stage='done'] .cc__next { visibility: hidden; }
+/* Seul geste de la page qui ne défile pas : le doigt fait tourner le carrousel (§1.2). */
+.cc__track { position: relative; display: grid; place-items: center; width: var(--cc-face); height: var(--cc-face); touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+.cc[data-stage='done'] .cc__track { cursor: default; }
+.cc__face { position: relative; display: grid; place-items: center; width: 100%; height: 100%; will-change: transform; }
+.cc__bob { position: relative; display: grid; place-items: center; width: 100%; height: 100%; animation: cc-bob 2.4s ease-in-out infinite; }
+.cc__bob.is-hop { animation: cc-hop 0.42s ease-out, cc-bob 2.4s ease-in-out 0.42s infinite; }
+@keyframes cc-bob { 50% { transform: translateY(-4px); } }
+@keyframes cc-hop { 40% { transform: translateY(-14%) scale(1.04); } 70% { transform: translateY(0) scale(0.98, 1.02); } }
+.cc__img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+.cc__token { display: none; place-items: center; width: 78%; height: 78%; border: 4px solid rgba(0, 0, 0, 0.35); border-radius: 50%; background: var(--cc-col); color: var(--bg); font: 800 calc(var(--cc-face) * 0.34)/1 var(--font-ui); }
+.cc__face:not([data-art='on']) .cc__img { display: none; }
+.cc__face:not([data-art='on']) .cc__token { display: grid; }
+/* Perso sans couleur libre : à la teinte neutre ; couleur prise : barrée. Jamais le gris ni la couleur seuls : la
+   ligne d'état dit pourquoi (§1.8). */
+.cc__veil { position: absolute; inset: 4%; display: none; border-radius: 18%; background: repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.55) 0 7px, transparent 7px 14px); pointer-events: none; }
+.cc__face[data-how='full'] .cc__veil, .cc__face[data-how='taken'] .cc__veil { display: block; }
+.cc__face[data-how='full'] .cc__img { filter: grayscale(1) brightness(0.8); }
+.cc__face[data-how='taken'] .cc__veil::after { content: ''; position: absolute; left: -2%; right: -2%; top: 50%; height: 8px; margin-top: -4px; border-radius: 4px; background: var(--text); box-shadow: 0 0 0 2px var(--bg); transform: rotate(-35deg); }
+
+/* Bas : nom, état, points, action, à hauteurs réservées ; un texte qui apparaît ne pousse rien (§1.6). */
+.cc__side { grid-area: side; display: grid; grid-template-rows: 28px 20px 16px 56px; gap: 6px; align-content: end; min-width: 0; }
+.cc[data-lay='row'] .cc__side { align-content: center; }
+.cc__name { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 22px/28px var(--font-ui); }
+.cc__state { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font: 700 15px/20px var(--font-text); }
+.cc__state[data-tone='ok'] { color: var(--green); }
+.cc__state[data-tone='bad'] { color: var(--orange); }
+.cc__state[data-tone='off'] { color: var(--text); }
+/* Points de position : à la teinte du thème, jamais à la couleur (ce ne sont pas des pastilles) ; creux barré pour un
+   perso sans couleur libre ou une couleur prise. */
+.cc__dots { display: flex; align-items: center; justify-content: center; gap: 8px; height: 16px; }
+.cc__dot { position: relative; width: 10px; height: 10px; border: 2px solid var(--muted); border-radius: 50%; }
+.cc__dot[hidden] { display: none; }
+.cc__dot[data-on='on'] { border-color: var(--text); background: var(--text); transform: scale(1.25); }
+.cc__dot[data-off='on']:not([data-on='on'])::after { content: ''; position: absolute; left: -3px; right: -3px; top: 50%; height: 2px; margin-top: -1px; background: var(--muted); transform: rotate(-45deg); }
+.cc__act { display: flex; gap: 8px; min-width: 0; }
+.cc__act .btn { flex: 1 1 0; min-width: 0; min-height: 56px; margin: 0; padding: 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; touch-action: manipulation; }
+.cc__act .btn[hidden] { display: none; }
+.cc__act .btn[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+.cc[data-busy='on'] .cc__ok { cursor: progress; }
+
+/* Pseudo (avenant §7.2, F1 à F5) : à la place du carrousel, une seule colonne quel que soit le cadre ; seul état où la
+   boîte défile, pour que le navigateur puisse amener le champ au-dessus du clavier. */
+.cc[data-stage='name'] { grid-template-columns: minmax(0, 1fr); grid-template-rows: 44px auto auto; grid-template-areas: 'head' 'main' 'side'; align-content: start; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.cc[data-stage='name'] .cc__name, .cc[data-stage='name'] .cc__state, .cc[data-stage='name'] .cc__dots { visibility: hidden; }
+.cc[data-stage='name'] .cc__side { grid-template-rows: 0 0 0 56px; gap: 0; }
+.cc__form { display: grid; gap: 6px; width: 100%; max-width: 420px; text-align: left; }
+.cc__label { color: var(--text); font: 800 15px/1.2 var(--font-text); }
+.cc__input { width: 100%; min-height: 56px; margin: 0; padding: 0 14px; border: 2px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--text); font: 800 22px/1 var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; touch-action: manipulation; }
+.cc__input:focus { outline: 3px solid var(--text); outline-offset: 2px; }
+.cc__msg { min-height: 2.6em; margin: 0; color: var(--muted); font: 600 14px/1.3 var(--font-text); }
+
+/* Annonces pour les lecteurs d'écran seulement : la ligne d'état dit déjà tout à l'œil. */
+.cc__live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cc__bob, .cc__bob.is-hop { animation: none; }
+  .cc__face { transition: none !important; }
+}
