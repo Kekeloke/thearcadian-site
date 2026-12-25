@@ -1,0 +1,16 @@
+/* Ruban « Ton groupe est ouvert » (web/js/groupe-ruban.js ; accueil et page « Groupes », 2.13.2, vague 2 point 5).
+   NOTE 2026-12 (2.13.2) : même allure que le bandeau « Groupe en cours » de chrome.js (base.css, .soiree), qu'il remplace
+   sur ces deux pages quand il parle : un tube cyan sur un panneau plein, une seule diode allumée, texte en couleur
+   pleine sans lueur (charte du site, docs/DIRECTION_ARTISTIQUE.md). Tout passe à la ligne, rien ne défile en largeur. */
+html[data-groupe-ruban] #chrome-soiree { display: none !important; }
+.g-ruban { padding-block: 12px 0; }
+.g-ruban[hidden] { display: none; }
+.g-ruban__in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 10px 10px 10px 20px; border: 1.5px solid var(--neon-cyan); border-radius: var(--radius-sm); background: var(--surface); min-width: 0; }
+.g-ruban__info { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; min-width: 0; font: 500 1rem/1.4 var(--font-text); }
+.g-ruban__title { color: var(--text); font: 800 1rem/1.3 var(--font-text); overflow-wrap: anywhere; }
+.g-ruban__more { color: var(--muted); }
+.g-ruban__more[hidden] { display: none; }
+.g-ruban__live { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--tube-cyan); box-shadow: var(--lueur-cyan); }
+.g-ruban__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.g-ruban__actions[hidden], .g-ruban__ask[hidden] { display: none; }
+.g-ruban__ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-weight: 700; }

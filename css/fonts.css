@@ -1,0 +1,4 @@
+/* Polices du site (2.13, lanes/DA-site/DA-FUSION.md §0 ter). NOTE 2026-12 : depuis la correction du propriétaire de
+   16 h 02 (« pas d'écritures peu lisibles »), le site n'a plus qu'une police, Plus Jakarta Sans, déclarée dans base.css
+   avec Inter. Sacramento, Bodoni Moda et M PLUS Rounded 1c sont retirées. Ce fichier reste, vide, parce que chaque page
+   et les gabarits de make-pages.js le chargent : à retirer avec leurs balises lors de l'intégration. */

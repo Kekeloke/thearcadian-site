@@ -1,0 +1,53 @@
+/* Arcadian — « Bien comprendre le jeu » de la fiche d'un jeu (scripts/make-pages.js, js/game.js, PROTOCOL §64), et le
+   bouton discret « Organiser un événement ». Charte du site (docs/DIRECTION_ARTISTIQUE.md) : panneaux pleins, images des
+   jeux dans un cadre d'écran, aucun texte lumineux, aucun défilement de côté de 360 à 1440 px. Chargée par game.html, donc
+   par chaque fiche générée (gameHtmlAssets de make-pages.js). */
+.game-hero__event, .fiche-jeu__event { margin: 12px 0 0; }
+.game-hero__event .btn, .fiche-jeu__event .btn { color: var(--muted); }
+.game-hero__event .btn:hover, .fiche-jeu__event .btn:hover { color: var(--text); }
+
+.comprendre { display: grid; gap: 20px; margin: 32px 0 20px; min-width: 0; }
+.comprendre__tete { display: grid; gap: 8px; }
+.comprendre__tete > h2 { margin: 0; }
+.comprendre__tete > .muted { margin: 0; max-width: calc(72 * var(--ch-inter)); }
+.comprendre__sommaire { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }
+.comprendre__sommaire a { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text); font: 700 1rem/1 var(--font-text); }
+.comprendre__sommaire a:hover { border-color: var(--accent); text-decoration: none; }
+
+/* Les sections d'avant reprises dedans (modes, persos, objets) perdent leurs marges propres : la grille les espace. */
+.comprendre > .card { margin: 0; min-width: 0; }
+.comprendre__titre { margin: 0 0 14px; font: 800 1.375rem/1.2 var(--font-display); letter-spacing: -0.015em; color: var(--text); scroll-margin-top: 80px; }
+.comprendre .modes > .muted, .comprendre .persos > .muted { margin: 0 0 16px; }
+
+/* Une partie, de bout en bout : une étape par carte, image en tête, numérotée. */
+.comprendre__etapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; counter-reset: none; }
+.comprendre__etape { display: grid; grid-template-rows: auto 1fr; gap: 10px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
+.comprendre__figure { position: relative; margin: 0; aspect-ratio: 16 / 9; overflow: hidden; border: 3px solid var(--device); border-radius: var(--radius-sm); background: var(--device-screen); }
+/* NOTE 2026-12 (2.13.2, capture 02) : en grille, « height: 78% » ne se résolvait pas (rangée auto) : l'image carrée
+   gardait sa hauteur propre (156 px dans un cadre de 117) et sortait du cadre, rognée en bas et posée sur « Étape N ».
+   L'image est donc placée en absolu dans le cadre, dont la hauteur vient seule de aspect-ratio : elle s'y voit entière. */
+.comprendre__img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.comprendre__figure--picto .comprendre__img, .comprendre__etape[data-etape="perso"] .comprendre__img, .comprendre__etape[data-etape="bilan"] .comprendre__img { inset: 11% 0; height: 78%; object-fit: contain; }
+.comprendre__numero { margin: 0 0 4px; color: var(--accent-hover); font: 800 1rem/1 var(--font-text); letter-spacing: 0.08em; text-transform: uppercase; }
+.comprendre__etape-titre { margin: 0 0 6px; font: 800 1.0625rem/1.25 var(--font-display); color: var(--text); }
+.comprendre__etape p:last-child { margin: 0; color: var(--muted); font-size: 1rem; overflow-wrap: anywhere; }
+.comprendre__titres { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.comprendre__titres summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font: 700 1rem/1.2 var(--font-text); color: var(--text); }
+.comprendre__titres ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 6px 20px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 1rem; color: var(--muted); }
+.comprendre__titres strong { color: var(--text); }
+
+/* Commandes : la manette dessinée à côté de ses légendes, puis « Au clavier ». */
+.comprendre__manette { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: center; margin-bottom: 16px; }
+.comprendre__manette .pad { max-width: 360px; }
+@media (min-width: 760px) { .comprendre__manette { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); } }
+
+/* Astuces : image de l'astuce dans un cadre d'écran, puis sa phrase. */
+.comprendre__astuces { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.comprendre__astuce { display: grid; align-content: start; gap: 10px; min-width: 0; }
+.comprendre__astuce img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border: 3px solid var(--device); border-radius: var(--radius-sm); background: var(--device-screen); }
+.comprendre__astuce p { margin: 0; overflow-wrap: anywhere; }
+
+.comprendre__bareme { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 6px 18px; margin: 0; max-width: 520px; }
+.comprendre__bareme dt { overflow-wrap: anywhere; }
+.comprendre__bareme dd { margin: 0; font: 800 1rem/1.3 var(--font-text); color: var(--success); font-variant-numeric: tabular-nums; text-align: right; }
+@media (max-width: 420px) { .comprendre > .card { padding: 18px 14px; } }

@@ -1,0 +1,112 @@
+/* Arcadian — étape Équipes de l'écran hôte : une carte par joueur (PROTOCOL §23.3).
+   NOTE 2026-12 (2.13.2, demande du propriétaire du 2026-12-21) : « cette interface est un peu nulle, on voit rien ».
+   Les deux tuiles restaient seules au milieu de la toile vide. Dessous, désormais, une grande carte par joueur de la
+   manche qui vient (chacun pour soi), ou les mêmes cartes rangées dans la colonne de leur équipe (équipes) ; shell.js
+   (renderCamps, campCard, slideCamps) les pose et les fait glisser d'une disposition à l'autre. Chargée par play.html
+   après shell.css, dont elle reprend et précise les règles host-camps. Couleurs et polices : variables du thème
+   (--s-card, --text, --font-t…), jamais le néon d'Arcadian dans un jeu thémé. Rien ne défile ni ne se rogne (Y15) :
+   la bouille rétrécit d'abord, le texte garde sa place et passe à la ligne. */
+
+/* Chacun pour soi : la grille remplit le milieu, --cols et --rows posés par shell.js d'après l'effectif. */
+.host-stage .host-camps__all {
+  display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 1), minmax(0, 1fr));
+  gap: var(--gap); min-height: 0; margin: 0; padding: 0; list-style: none;
+}
+/* Une rangée seule ne s'étire pas sur toute la hauteur : des cartes de 600 px de haut pour deux joueurs ne se lisent
+   pas mieux, elles se centrent. */
+.host-stage .host-camps__all[data-rows='1'] { grid-template-rows: minmax(0, min(100%, 460px)); align-content: center; }
+
+/* La carte : bouille en haut, qui prend la place qui reste ; pseudo et mention dessous, toujours entiers. */
+.host-stage .host-camps__card {
+  position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; align-items: center;
+  gap: 6px; min-width: 0; min-height: 0; box-sizing: border-box; padding: 14px 14px 16px;
+  border: 3px solid var(--s-line); border-top: 10px solid var(--player, var(--s-line)); border-radius: var(--r-card);
+  background: var(--s-card); color: var(--text); text-align: center;
+}
+.host-stage .host-camps__face { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-height: 40px; }
+.host-stage .host-camps__face > .host-avatar {
+  position: static; display: block; width: auto; height: 100%; max-width: 100%; max-height: 220px; margin: 0; aspect-ratio: 1; object-fit: contain;
+}
+/* La couronne de l'hôte, celle des cartes du bas (host-player__chef, dessinée par shell.css), dans le coin d'en face. */
+.host-stage .host-camps__card > .host-player__chef { top: 12px; right: 14px; left: auto; width: 48px; height: 32px; }
+.host-stage .host-camps__card .host-camps__name {
+  max-width: 100%; font: 700 var(--fs-val)/1.1 var(--font-t); color: var(--text);
+  overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere;
+}
+.host-stage .host-camps__card .host-camps__name[data-len] {
+  font-size: max(var(--fs-label), min(var(--fs-val), calc(var(--fs-val) * 8 / var(--name-len, 8))));
+}
+.host-stage .host-camps__kind {
+  padding: 2px 14px; border: 2px solid var(--s-line); border-radius: 999px; background: var(--s-card-2);
+  font: 700 var(--fs-note)/1.2 var(--font-text); color: var(--muted);
+}
+
+/* Équipes : la colonne garde sa couleur et son en-tête ; ses cartes deux par rangée, de taille fixe d'après le plafond
+   de l'équipe (--rows), pour qu'une carte qui arrive ne fasse pas sauter les autres. */
+.host-stage .host-camps__col { gap: 10px; }
+.host-stage .host-camps__list {
+  flex: 1 1 auto; grid-template-rows: repeat(var(--rows, 2), minmax(0, 1fr)); min-height: 0;
+}
+.host-stage .host-camps__list > li { display: flex; min-width: 0; min-height: 0; }
+/* La place reste le bouton de shell.css (move, échange) ; elle prend l'allure de la carte, liseré de l'équipe à gauche. */
+.host-stage .host-camps__seat.host-camps__card {
+  width: 100%; height: 100%; padding: 10px 10px 12px; border-left: 8px solid var(--side, var(--s-line)); background: var(--s-card-2);
+  font: inherit; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s;
+}
+.host-stage .host-camps__seat.host-camps__card:hover { border-color: var(--ring); border-top-color: var(--player, var(--ring)); }
+.host-stage .host-camps__seat.host-camps__card.is-picked { border-color: var(--ring); box-shadow: 0 0 0 5px var(--ring); }
+.host-stage .host-camps__seat.host-camps__card .host-camps__name { font-size: var(--fs-text); }
+.host-stage .host-camps__seat.host-camps__card .host-camps__name[data-len] {
+  font-size: max(var(--fs-label), min(var(--fs-text), calc(var(--fs-text) * 8 / var(--name-len, 8))));
+}
+.host-stage .host-camps__seat.host-camps__card > .host-player__chef { top: 10px; right: 10px; width: 40px; height: 27px; }
+/* NOTE 2026-12 (2.13.3, E2) : place libre de l'équipe, à toucher pour y poser une IA ; même case que la carte d'un
+   joueur, en pointillés, sans la couleur de personne. */
+.host-stage .host-camps__seat.host-camps__card.host-camps__add { border-style: dashed; border-top-color: var(--s-line); background: transparent; }
+.host-stage .host-camps__seat.host-camps__card.host-camps__add:hover { border-color: var(--ring); }
+.host-stage .is-wanted > .host-camps__add { border-color: var(--ring); }
+/* NOTE 2026-12-22 (2.13.2, hote-stats-equipes, capture 24) : en équipes à 8, deux rangées de deux cartes tenaient dans
+   ~65 px de colonne (tuiles du choix, puis colonnes, puis verrou et « Mélanger » sur une troisième rangée de 96 px) :
+   bandes de 20 px qui se chevauchaient, pseudos recouverts. En équipes, le verrou et
+   « Mélanger » passent à droite des deux tuiles, resserrées, sur la même rangée ; une équipe de 3 ou 4 range ses cartes
+   côte à côte (data-cols, renderCamps), pseudo et mention à 125 % au plus. Budget lu par cssStatsEquipes
+   (scripts/test-avant-partie-hote.js) : une carte demande 104 px hors bouille à 150 % de texte, la liste en a ~150.
+   Revue du 2026-12-22 : pseudo long (20 px) et mention (22 px) passent sous le plancher de 26 px (Y1, shell.css) ; choix
+   assumé, une carte de ~186 px ne tient pas 12 capitales à 26 px sans couper le mot, comme la colonne des Stats. */
+.host-stage-wrap:not([data-fit='flow']) .host-stage .host-camps:has(> .host-camps__cols:not(.hidden)) { grid-template-columns: minmax(0, 1fr) auto; row-gap: 16px; }
+.host-stage-wrap:not([data-fit='flow']) .host-stage .host-camps:has(> .host-camps__cols:not(.hidden)) > .host-camps__sizes { grid-column: 1; grid-row: 1; justify-content: flex-start; }
+.host-stage-wrap:not([data-fit='flow']) .host-stage .host-camps:has(> .host-camps__cols:not(.hidden)) > .host-camps__tools { grid-column: 2; grid-row: 1; justify-content: flex-end; }
+.host-stage-wrap:not([data-fit='flow']) .host-stage .host-camps:has(> .host-camps__cols:not(.hidden)) > .host-camps__cols { grid-column: 1 / -1; grid-row: 2; }
+.host-stage-wrap:not([data-fit='flow']) .host-stage .host-camps:has(> .host-camps__cols:not(.hidden)) > .host-camps__note { grid-column: 1 / -1; grid-row: 3; }
+.host-stage-wrap:not([data-fit='flow']) .host-stage .host-camps:has(> .host-camps__cols:not(.hidden)) .host-camps__size { min-width: 0; padding: 8px 24px; font-size: calc(var(--fs-h2) * var(--tk) * 0.75); }
+.host-stage-wrap:not([data-fit='flow']) .host-stage .host-camps:has(> .host-camps__cols:not(.hidden)) .host-camps__tools > .btn { min-height: var(--btn-h-sm); padding: 0 24px; }
+.host-stage-wrap:not([data-fit='flow']) .host-stage .host-camps__col { gap: 6px; padding: 8px 18px; }
+.host-stage .host-camps__list { grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); }
+.host-stage .host-camps__list:is([data-cols='3'], [data-cols='4']) { gap: 8px; }
+.host-stage .host-camps__list:is([data-cols='3'], [data-cols='4']) .host-camps__seat.host-camps__card { gap: 4px; padding: 6px 8px 8px; border-top-width: 6px; }
+.host-stage .host-camps__list:is([data-cols='3'], [data-cols='4']) .host-camps__face { min-height: 32px; }
+.host-stage .host-camps__list:is([data-cols='3'], [data-cols='4']) .host-camps__seat.host-camps__card .host-camps__name { font-size: calc(28px * min(var(--ts, 1), 1.25)); }
+.host-stage .host-camps__list:is([data-cols='3'], [data-cols='4']) .host-camps__seat.host-camps__card .host-camps__name[data-len] {
+  font-size: max(calc(20px * min(var(--ts, 1), 1.25)), calc(28px * min(var(--ts, 1), 1.25) * 7 / var(--name-len, 7)));
+}
+.host-stage .host-camps__list:is([data-cols='3'], [data-cols='4']) .host-camps__kind { padding: 0 10px; font-size: calc(22px * min(var(--ts, 1), 1.25)); line-height: 1.1; }
+
+/* 2.14.4 (D-487) : retirer un joueur ou une IA sur sa carte, ajouter une IA à la suite. En haut à gauche : la couronne de
+   l'hôte est à droite. Le pied montre les mêmes joueurs : ses « − », « × » et « + » se taisent à cette étape. */
+.host-stage .host-camps__list > li { position: relative; }
+.host-stage .host-camps__drop, .host-stage .host-camps__drop.host-player__remove { top: 8px; left: 8px; right: auto; z-index: 2; opacity: 1; pointer-events: auto; border-color: color-mix(in srgb, var(--text) 55%, transparent); color: var(--text); font-size: 34px; font-weight: 800; line-height: 1; }
+.host-stage .host-camps__cell { display: flex; min-width: 0; min-height: 0; }
+.host-stage .host-camps__ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 20px; font: 700 var(--fs-text)/1.2 var(--font-text); color: var(--text); }
+.host-stage .host-camps__ask.hidden { display: none; }
+.host-stage-wrap:not([data-fit='flow']) .host-stage .host-camps:has(> .host-camps__cols:not(.hidden)) > .host-camps__ask { grid-column: 1 / -1; grid-row: 3; }
+#host [data-step='camps'] .host-players--chips :is(.host-player--add, .host-player__remove), #host[data-step='camps'] .host-players--chips :is(.host-player--add, .host-player__remove) { display: none !important; }
+
+/* Téléphone qui héberge (la page défile) : rien n'a de hauteur fixe, la bouille prend une taille à elle. */
+.host-stage-wrap[data-fit='flow'] .host-camps__all { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; }
+.host-stage-wrap[data-fit='flow'] .host-camps__list { grid-template-rows: none; }
+.host-stage-wrap[data-fit='flow'] .host-camps__face { height: 72px; }
+.host-stage-wrap[data-fit='flow'] .host-camps__card .host-camps__name { font-size: var(--fs-text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .host-stage .host-camps__seat.host-camps__card { transition: none; }
+}

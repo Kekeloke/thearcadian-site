@@ -1,0 +1,208 @@
+/* Arcadian — l'or du compte (2.13.1, S102 et S103) : boutique d'abord, puis @ et envoi d'or.
+   Chargée par account.html après account.css. Variables de :root (base.css) seulement, jamais leurs valeurs recopiées ;
+   aucun texte ne luit : la lumière reste aux bords (pack visé, pack « Le plus choisi ») et aux diodes. */
+
+/* ---------- Boutique (compte-boutique.js, clé site-boutique) : début ---------- */
+/* NOTE 2026-12 (2.13.1, S102) : les cartes, la commande et la confirmation se relaient dans la même section, sans
+   fenêtre par-dessus : au téléphone, une seule chose à l'écran. Rien ne défile de côté (D-22) : grille en auto-fill,
+   jamais de rangée qu'on pousse. Les éléments que le script cache portent [hidden] ; leurs display: grid ou flex
+   l'emporteraient sans la règle qui suit. */
+.shop [hidden] { display: none !important; }
+.shop__lead { margin: 0 0 16px; color: var(--muted); }
+.shop__body { display: grid; gap: 18px; }
+
+/* Le solde en grand, chiffre plein en or (contraste AA sur le panneau, sans lueur). */
+.shop__wallet { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; min-width: 0; }
+.shop__wallet.is-login { padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); }
+.shop__login-text { flex: 1 1 240px; min-width: 0; }
+.shop__coin { display: inline-block; flex: none; width: 56px; height: 56px; line-height: 0; }
+.shop__coin svg { display: block; width: 100%; height: 100%; }
+/* NOTE 2026-12 (2.13.2, capture 115) : à 390 px, la boîte de glyphes du chiffre (35 px, interligne 1,05) mordait sur
+   « Solde » (détecteur RC-12, texte-sur-texte) : un écart et un interligne un peu plus large les séparent. */
+.shop__wallet-text { display: grid; gap: 6px; min-width: 0; }
+.shop__wallet-label { font: 700 1rem/1.2 var(--font-text); color: var(--muted); }
+.shop__wallet-sum { font: 800 clamp(2.2rem, 6vw, 3.2rem)/1.15 var(--font-display); letter-spacing: -0.02em; color: var(--warning); overflow-wrap: anywhere; }
+
+/* Bandeau du mode : une diode devant, cyan pour l'essai, éteinte pour la vitrine (rien ne bouge). */
+.shop__mode { display: flex; align-items: center; gap: 10px; margin: 0; }
+.shop__mode::before { content: ''; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--verre-eteint); }
+.shop__mode--essai::before, .shop__mode--stripe::before { background: var(--tube-cyan); box-shadow: var(--lueur-cyan); }
+.shop__status { margin: 0; }
+
+/* Cartes des packs : deux colonnes au téléphone, cinq au large ; auto-fit étire les cinq sur toute la largeur. */
+.shop__packs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 22px 14px; margin: 0; padding: 12px 0 0; list-style: none; }
+.shop-pack { position: relative; display: grid; grid-template-rows: auto auto auto 1fr auto auto; justify-items: center; gap: 2px; min-width: 0; padding: 20px 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); text-align: center;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), transform 0.2s var(--ease); }
+.shop-pack:hover, .shop-pack:focus-within { border-color: var(--neon-cyan); box-shadow: var(--lueur-cyan); }
+.shop-pack--best { border: 2px solid var(--accent); box-shadow: var(--lueur-rose); }
+.shop-pack--best:hover, .shop-pack--best:focus-within { border-color: var(--accent-hover); box-shadow: var(--lueur-rose); }
+.shop-pack__best { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 12px); padding: 3px 10px; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font: 800 1rem/1.3 var(--font-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shop-art { display: block; width: 100%; max-width: 140px; line-height: 0; }
+.shop-art svg { display: block; width: 100%; height: auto; aspect-ratio: 120 / 88; }
+.shop-gem--c { fill: var(--neon-cyan); }
+.shop-gem--r { fill: var(--accent); }
+.shop-pack__name { margin-top: 6px; font: 800 1rem/1.25 var(--font-display); overflow-wrap: anywhere; }
+.shop-pack__gold { font: 800 1.5rem/1.15 var(--font-display); letter-spacing: -0.015em; color: var(--warning); white-space: nowrap; }
+/* Ligne posée sur toutes les cartes dès qu'un pack annonce de l'or offert, même vide : les prix restent alignés. */
+.shop-pack__bonus { min-height: 1.4em; font: 700 1rem/1.4 var(--font-text); color: var(--success); }
+.shop-pack__price { align-self: end; margin-top: 6px; font: 800 1.0625rem/1.3 var(--font-text); color: var(--text); }
+.shop-pack__choose { width: 100%; margin-top: 10px; }
+@media (prefers-reduced-motion: no-preference) {
+  .shop-pack:hover { transform: translateY(-3px); }
+  .shop-pack:hover .shop-spark, .shop-pack:focus-within .shop-spark { animation: shop-twinkle 1.2s ease-in-out infinite; }
+  .shop-pack .shop-spark:nth-of-type(2n) { animation-delay: -0.6s; }
+}
+@keyframes shop-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@media (max-width: 430px) {
+  .shop-pack { padding: 18px 8px 12px; }
+  .shop-pack__gold { font-size: 1.25rem; }
+  .shop__coin { width: 44px; height: 44px; }
+}
+
+/* Écran de commande : le pack, les chiffres en colonne, la case, puis Retour et Payer. */
+.shop-order { display: grid; gap: 16px; max-width: 600px; }
+.shop-order__title { margin: 0; font: 800 1.375rem/1.2 var(--font-display); }
+.shop-order__pack { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.shop-order__pack .shop-art { flex: none; width: 104px; }
+.shop-order__pack-text { display: grid; gap: 2px; min-width: 0; }
+.shop-order__pack-name { font: 800 1.125rem/1.25 var(--font-display); overflow-wrap: anywhere; }
+.shop-order__pack-gold { font: 700 1rem/1.35 var(--font-text); color: var(--warning); }
+.shop-order__facts { display: grid; margin: 0; }
+.shop-order__row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.shop-order__row dt { color: var(--muted); font: 700 1rem/1.3 var(--font-text); }
+.shop-order__row dd { margin: 0; font: 800 1.0625rem/1.3 var(--font-text); text-align: right; overflow-wrap: anywhere; }
+.shop-order__row.is-price dd { font-size: 1.375rem; }
+.shop-order__row.is-after dd { color: var(--warning); }
+.shop-order__mode, .shop-order__note, .shop-order__login, .shop-order__terms { margin: 0; }
+/* NOTE 2026-12 (2.14.0, D-396) : la case des conditions (même dessin que « Jeu sur mesure ») et le champ « Code » replié. */
+.shop-order__check { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: start; min-height: 48px; padding: 8px 0; color: var(--text); font-size: 1rem; cursor: pointer; }
+.shop-order__check input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--neon-cyan); }
+.shop-order__error { margin: 6px 0 0; color: var(--danger); font-weight: 700; font-size: 1rem; }
+.shop-order__error.is-ok { color: var(--success); }
+.shop-order__code summary { width: fit-content; min-height: 44px; padding: 10px 0; color: var(--muted); font: 700 1rem/1.5 var(--font-text); cursor: pointer; }
+.shop-order__code-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.shop-order__code-row .input { flex: 1 1 160px; width: auto; min-width: 0; max-width: 260px; text-transform: uppercase; }
+.shop-order__was { color: var(--muted); font-size: 1rem; font-weight: 700; }
+.shop-order__actions { display: flex; flex-wrap: wrap-reverse; align-items: center; justify-content: space-between; gap: 10px; }
+.shop-order__actions > .btn--primary { flex: 1 1 220px; max-width: 360px; }
+
+/* Confirmation : la pièce saute une fois, un anneau s'élargit puis s'efface ; transform et opacité seulement. */
+.shop-done { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+.shop-done__burst { position: relative; flex: none; display: grid; place-items: center; width: 104px; height: 104px; }
+.shop-done__burst .shop__coin { width: 88px; height: 88px; }
+.shop-done__burst::after { content: ''; position: absolute; inset: 4px; border: 2px solid var(--warning); border-radius: 50%; opacity: 0; pointer-events: none; }
+.shop-done__text { display: grid; gap: 6px; justify-items: start; min-width: 0; flex: 1 1 240px; }
+.shop-done__title { margin: 0; font: 800 1.375rem/1.2 var(--font-display); }
+.shop-done__gain { margin: 0; font: 800 clamp(1.8rem, 5vw, 2.4rem)/1.1 var(--font-display); color: var(--warning); }
+.shop-done__sum, .shop-done__note { margin: 0; }
+.shop-done .btn { margin-top: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .shop-done:not([hidden]) .shop__coin { animation: shop-pop 0.6s var(--ease) both; }
+  .shop-done:not([hidden]) .shop-done__burst::after { animation: shop-ring 0.9s var(--ease) 0.15s both; }
+}
+@keyframes shop-pop { 0% { transform: scale(0.4) rotate(-20deg); opacity: 0; } 60% { transform: scale(1.12) rotate(6deg); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes shop-ring { 0% { transform: scale(0.7); opacity: 0.9; } 100% { transform: scale(1.35); opacity: 0; } }
+@media (max-width: 430px) { .shop-order__pack .shop-art { width: 80px; } .shop-order__actions > .btn { flex: 1 1 100%; max-width: none; } }
+/* ---------- Boutique : fin ---------- */
+
+/* ==========================================================================================================
+   site-envoi : début (2.13.1, S103). Carte « Ton @ », sections « Envoyer » et « Historique » (web/js/compte-envoi.js).
+   NOTE 2026-12 : même nuit d'arcade que la boutique et le reste du compte (panneaux .card, un seul accent rose par écran,
+   le bouton d'action ; le cyan pour le focus et la sélection). Aucun texte ne luit ; rien ne défile de côté (D-22).
+   ========================================================================================================== */
+/* Le script cache par [hidden] ; les display: grid ou flex qui suivent l'emporteraient sans cette règle. */
+.or-handle[hidden], .or-envoi[hidden], .or-histo[hidden], .or-handle [hidden], .or-envoi [hidden], .or-histo [hidden] { display: none !important; }
+.or-handle, .or-envoi, .or-histo { display: grid; gap: 16px; min-width: 0; }
+.or-handle .block__title, .or-envoi .block__title, .or-histo .block__title { margin: 0; }
+.or-handle__lead, .or-handle__rule, .or-handle__next { margin: 0; font-size: 1rem; }
+.or-handle__show { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.or-handle__current { margin: 0; flex: 1 1 auto; min-width: 0; font: 800 1.375rem/1.25 var(--font-display); color: var(--text); overflow-wrap: anywhere; }
+.or-handle__next { flex: 1 1 100%; }
+.or-handle__form { display: grid; gap: 10px; }
+.or-handle__form .field { margin: 0; }
+.or-handle__row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.or-handle__row .or-at { flex: 1 1 220px; max-width: 320px; }
+.or-handle__state { min-height: 1.4em; margin: 0; font: 700 1rem/1.4 var(--font-text); color: var(--muted); }
+.or-handle__state[data-kind='free'] { color: var(--success); }
+.or-handle__state[data-kind='bad'] { color: var(--danger); }
+.or-handle__done { margin: 0; }
+
+/* Champ préfixé par @ : le signe est dans le cadre du champ, jamais tapé ni envoyé. */
+.or-at { position: relative; display: block; min-width: 0; }
+.or-at__sign { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font: 800 1.0625rem/1 var(--font-text); color: var(--muted); pointer-events: none; }
+.or-at__input.input { padding-left: 36px; }
+
+/* ---------- Envoyer ---------- */
+.or-envoi__wallet { display: flex; align-items: center; gap: 10px; margin: 0; font: 700 1rem/1.3 var(--font-text); }
+.or-envoi__wallet strong { font: 800 1.125rem/1.3 var(--font-text); color: var(--warning); font-variant-numeric: tabular-nums; }
+.or-envoi__wallet .ar-coin { width: 28px; height: 28px; }
+.or-envoi__gate { margin: 0; }
+.or-envoi__form { display: grid; gap: 18px; }
+.or-envoi__form .field { margin: 0; }
+/* NOTE 2026-12 (2.13.1, BILAN-OR.md, revue justesse n° 10) : seuls les champs pâlissent ; les libellés gardent le
+   contraste AA (un champ désactivé en est dispensé, son libellé non). */
+.or-envoi__form.is-locked :is(input, button, select) { opacity: 0.55; }
+.or-envoi__hint { margin: 0; font-size: 1rem; }
+.or-envoi__choose { justify-self: start; }
+.or-envoi__go { justify-self: start; }
+.or-envoi__status { margin: 0; }
+
+/* Liste des joueurs trouvés : sous le champ, par-dessus la suite de la carte, jamais plus large que lui. */
+.or-combo { position: relative; min-width: 0; }
+.or-list { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none; max-height: min(60vh, 22rem); overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); box-shadow: var(--shadow-2); }
+.or-list__item { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 5px 10px; touch-action: manipulation; border: 1.5px solid transparent; border-radius: var(--radius-xs); cursor: pointer; color: var(--text); }
+.or-list__item:hover { background: var(--surface-2); }
+.or-list__item[aria-selected='true'] { background: var(--surface-2); border-color: var(--neon-cyan); }
+.or-list__at { min-width: 0; font: 700 1rem/1.3 var(--font-text); overflow-wrap: anywhere; }
+/* NOTE 2026-12 (2.14.0, E52) : la suite tapée, en couleur et soulignée (jamais la couleur seule). */
+.or-list__hit { background: none; color: var(--neon-cyan); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+/* Le Skin entier, cornes et ailes comprises : jamais rogné en rond comme l'ancienne photo. */
+.or-skin { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; }
+.or-skin img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.or-skin__letter { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line-strong); font: 800 1rem/1 var(--font-text); color: var(--text); }
+
+/* Joueur choisi, en pastille : la croix le retire et rend le champ. */
+.or-pick { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; min-height: 48px; padding: 6px 6px 6px 8px; border: 2px solid var(--neon-cyan); border-radius: var(--radius-pill); background: var(--surface-2); justify-self: start; }
+.or-pick__who { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.or-pick__at { min-width: 0; font: 800 1rem/1.2 var(--font-text); overflow-wrap: anywhere; }
+.or-pick__drop { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 1.5px solid var(--line-strong); border-radius: 50%; background: transparent; color: var(--text); font: 800 1.125rem/1 var(--font-text); cursor: pointer; }
+.or-pick__drop:hover { border-color: var(--neon-cyan); }
+.or-pick__drop:focus-visible { outline: none; box-shadow: var(--ring); }
+
+/* NOTE 2026-12 (2.13.3, E42) : le nombre au milieu, quatre pièces d'or autour, même allure que l'étape Paris du
+   téléphone (.pad-pari__tuner et .pad-pari__step, sdk/controller/controller.css) ; les ±10 en pile de deux pièces. Rien
+   n'occupe toute la largeur de la carte. DEPRECATED 2026-12 : curseur et flèches. */
+.or-step { display: grid; grid-template-columns: repeat(2, minmax(0, 58px)) minmax(72px, 1fr) repeat(2, minmax(0, 58px)); align-items: center; gap: 6px; width: 100%; max-width: 400px; }
+.or-step__btn { display: grid; place-items: center; width: 100%; aspect-ratio: 1; min-height: 44px; margin: 0 0 8px; padding: 0; border: 3px solid #c4840c; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff3b0 0 10%, #ffd54a 34%, #f7c22c 62%, #e9a616 63%); color: #3d2200; box-shadow: 0 4px 0 #9a5c0c; font: 800 1.25rem/1 var(--font-text); font-variant-numeric: tabular-nums; cursor: pointer; touch-action: manipulation; }
+.or-step__btn:is([data-d='10'], [data-d='-10']) { box-shadow: 0 3px 0 #9a5c0c, 0 5px 0 #f7c22c, 0 8px 0 #9a5c0c; }
+.or-step__btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #9a5c0c; }
+.or-step__btn:focus-visible { outline: 3px solid var(--neon-cyan); outline-offset: 2px; }
+.or-step__btn:disabled { filter: grayscale(0.75) brightness(0.7); opacity: 0.55; cursor: default; }
+.or-step__input.input { min-width: 0; height: 58px; padding: 0 4px; border: 3px solid #e9a616; text-align: center; font: 800 1.875rem/1 var(--font-text); font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
+.or-step__input::-webkit-outer-spin-button, .or-step__input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.or-step__input:disabled { opacity: 0.5; }
+.or-combo { max-width: 400px; }
+
+/* Confirmation : la boîte .confirm d'account.css, avec l'erreur sous la phrase. */
+.or-confirm .confirm__title { overflow-wrap: anywhere; }
+.or-confirm .confirm__text { color: var(--text); font-variant-numeric: tabular-nums; }
+.or-confirm__error { margin: 0 0 18px; }
+
+/* ---------- Historique ---------- */
+.or-histo__list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.or-histo__item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.or-histo__item:first-child { border-top: 0; }
+.or-histo__what { display: grid; gap: 2px; min-width: 0; }
+.or-histo__label { font: 700 1rem/1.35 var(--font-text); overflow-wrap: anywhere; }
+.or-histo__at { font-size: 1rem; }
+.or-histo__receipt { font-size: 1rem; overflow-wrap: anywhere; }
+.or-histo__sum { flex: none; font: 800 1rem/1.3 var(--font-text); font-variant-numeric: tabular-nums; color: var(--success); }
+.or-histo__item--envoi .or-histo__sum, .or-histo__item--skin .or-histo__sum { color: var(--text); }
+.or-histo__empty, .or-histo__status { margin: 0; }
+
+@media (max-width: 480px) {
+  .or-handle__row .btn { flex: 1 1 auto; }
+  .or-envoi__go { justify-self: stretch; }
+}
+/* site-envoi : fin */

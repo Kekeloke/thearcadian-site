@@ -1,0 +1,288 @@
+/* Arcadian — socle commun à toutes les pages du site.
+   NOTE 2026-12 (2.13, fusion des maquettes 7 et 5, lanes/DA-site/DA-FUSION.md, correction du propriétaire de 15 h 45 :
+   « je préférais un peu l'ambiance néon, ça faisait salle d'arcade sans pour autant être dans du pixel art ») : une salle
+   d'arcade. Des tubes rose et cyan éclairent la pièce, leur lumière bave sur les murs (body::before) et sur les panneaux
+   pleins qui portent le texte ; le plastique translucide de la 5 ne vit plus que dans l'illustration du héros
+   (landing.css). Deux lumières seulement : le rose dit l'action (bouton A), le cyan l'attention et le direct (focus,
+   survol, bandeau de partie, bouton B). Le texte garde son contraste sans la lueur, qui ne fait que l'entourer.
+   Un seul mode, la « Nuit d'arcade » (décision du propriétaire, 16 h 25 : « le mode sombre est parfait, enlève l'option
+   de mettre en clair ») : plus de bascule, plus de data-mode, plus de /js/mode.js ; DA-FUSION.md §0 ter.
+   Le bloc :root est lu tel quel par make-og.js, make-icons.js, make-pages.js et test-da.js, en #rrggbb seulement. Les noms de variables d'avant sont gardés :
+   les feuilles des pages suivent sans retouche. Le néon pixel des jeux reste gelé dans retro.css (play, c, v).
+   Police : Plus Jakarta Sans seule, titres en 800 et texte en 500 (correction du propriétaire de 16 h 02 : lisible et
+   professionnel, ni script manuscrit ni didone ; DA-FUSION.md §0 ter). /css/fonts.css ne déclare plus rien d'autre. */
+/* Plus Jakarta Sans est la seule police du site depuis 16 h 02. DEPRECATED 2026-12 : Inter, police de la charte claire
+   d'avant la fusion ; plus aucune pile ne la nomme, donc aucun navigateur ne la télécharge ; déclarée encore ici parce
+   que scripts/test-da.js (contrôle 5) exige que ce fichier la serve. À retirer avec ce contrôle, à l'accord du
+   propriétaire. */
+@font-face { font-family: 'Inter'; font-weight: 400 700; font-display: swap; src: url('/assets/fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; font-weight: 400 700; font-display: swap; src: url('/assets/fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Plus Jakarta Sans'; font-weight: 400 800; font-display: swap; src: url('/assets/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Plus Jakarta Sans'; font-weight: 400 800; font-display: swap; src: url('/assets/fonts/plus-jakarta-sans-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+:root {
+  /* Nuit d'arcade : la salle éclairée par ses tubes. Contrastes WCAG vérifiés par
+     scripts/test-da.js (texte 4,5 au moins, bords de composants 3) et listés dans DA-FUSION.md §5. */
+  --bg: #141233; --surface: #1D1A47; --surface-2: #27225A; --line: #3A346E; --line-strong: #8C86C4;
+  --text: #F1EEFC; --muted: #B0A9DD;
+  --accent: #FF4583; --accent-hover: #FF6E9C; --accent-soft: #2C1640; --on-accent: #141233;
+  --danger: #FF8C8C; --danger-soft: #3A1730; --success: #6FD9A0; --success-soft: #16303A; --warning: #F2C063;
+  /* Objets dessinés (télé, téléphone) : un appareil reste sombre dans les deux modes ; sur lui, l'accent s'éclaircit. */
+  --device: #0C0B22; --device-screen: #1F1B4A; --accent-on-dark: #FF4583;
+  /* Deux familles de néon : --neon-* garde le contraste (texte, focus, bords d'interface) ; --tube-* est la lumière
+     elle-même (verre vif et cœur clair), jamais un texte. */
+  --neon-rose: #FF2D75; --neon-rose-texte: #FFE3EC; --neon-cyan: #00F5FF; --neon-texte: #EFFEFF;
+  --tube-rose: #FF2D75; --tube-cyan: #00F5FF; --tube-bord-rose: #FF2D75; --tube-bord-cyan: #00F5FF; --bord-op: 0;
+  --tube-coeur: #FFE3EC; --coeur-op: 1; --verre-eteint: #ABA4D9; --eteint-op: .2;
+  /* Héros seulement (landing.css) : consoles en plastique, reflets des néons, sol mouillé. */
+  --plastique-lilas: #9B86EA; --plastique-glacier: #74BCE6; --plastique-rose: #EE86AE;
+  --s-rebord: url(#lum-trait); --s-trace: .85; --lum-op: .85; --ecran-op: .7;
+  --sol: .3; --reflet-sol: .7; --lavis-op: .6; --flaque-op: .9;
+  /* Lueurs : un fil net, puis la lumière qui s'étale. */
+  --lueur-rose: 0 0 0 1px rgb(255 45 117 / .9), 0 0 6px rgb(255 45 117 / .8), 0 0 20px rgb(255 45 117 / .5), 0 0 46px rgb(255 45 117 / .28);
+  --lueur-cyan: 0 0 0 1px rgb(0 245 255 / .9), 0 0 6px rgb(0 245 255 / .75), 0 0 20px rgb(0 245 255 / .45), 0 0 46px rgb(0 245 255 / .24);
+  --lueur-texte-rose: 0 0 2px rgb(255 255 255 / .55), 0 0 7px rgb(255 45 117 / .9), 0 0 18px rgb(255 45 117 / .6), 0 0 40px rgb(255 45 117 / .35);
+  --lueur-texte-cyan: 0 0 2px rgb(255 255 255 / .55), 0 0 7px rgb(0 245 255 / .85), 0 0 18px rgb(0 245 255 / .55), 0 0 40px rgb(0 245 255 / .3);
+  /* NOTE 2026-12 (2.13.3, E24) : la lueur de la marque est celle de son rayon, rose ; le cyan venait de l'ancienne
+     manette en tube. */
+  --halo-img: drop-shadow(0 0 1px rgb(255 45 117 / .55)) drop-shadow(0 0 7px rgb(255 45 117 / .45));
+  /* La lumière de la salle : rose du plafond au-dessus de l'enseigne, cyan du mur gauche, rose du mur droit. */
+  --salle: radial-gradient(70% 50% at 50% -8%, rgb(255 45 117 / .26), transparent 70%),
+           radial-gradient(40% 60% at -6% 34%, rgb(0 245 255 / .16), transparent 72%),
+           radial-gradient(40% 60% at 106% 72%, rgb(255 45 117 / .15), transparent 72%);
+  /* Grain du mur (img-src permet data:). */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Ccircle cx='7' cy='7' r='1.3' fill='%23EFEBFA' fill-opacity='.05'/%3E%3C/svg%3E");
+  --shadow-1: 0 1px 2px rgb(0 0 0 / .4);
+  --shadow-2: 0 22px 34px -20px rgb(0 0 0 / .7);
+  --ring: 0 0 0 3px rgb(0 245 255 / .45), 0 0 18px rgb(0 245 255 / .45);
+  --font-text: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  /* NOTE 2026-11 : unité de colonne de texte fixe (un « 0 » d'Inter, 0,6309 em) plutôt que 1ch, qui suit la police en
+     cours et faisait sauter la page à l'arrivée de la police. Gardée telle quelle à la fusion : à remesurer sur
+     Plus Jakarta Sans si une colonne paraît trop large. */
+  --ch-inter: 0.6309em;
+  --radius-pill: 999px; --radius: 20px; --radius-sm: 14px; --radius-xs: 8px;
+  --gutter: clamp(16px, 3vw, 32px); --maxw: 1280px;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* DEPRECATED 2026-12 : noms de la charte néon pixel, gardés en alias pour les styles en ligne des scripts (login.js,
+     filter-art.js) jusqu'à leur reprise. Aucune feuille du site ne les emploie (scripts/test-da.js) ; un générateur ne
+     les lit jamais (un alias n'est pas une couleur). À retirer avec l'accord du propriétaire. */
+  --pink: var(--accent); --cyan: var(--neon-cyan); --purple: var(--accent); --green: var(--success);
+  --yellow: var(--warning); --orange: var(--warning); --card: var(--surface); --card-2: var(--surface-2);
+  --glow-pink: none; --glow-cyan: none; --glow-green: none;
+  --font-ui: var(--font-text); --font-pixel: var(--font-display);
+  /* NOTE 2026-12 : un seul mode, la nuit d'arcade (décision du propriétaire, 16 h 25) : contrôles natifs sombres. */
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 96px; }
+/* NOTE 2026-12 : rien ne défile de côté (demande du propriétaire, 2026-12-19) : une lueur décorative qui dépasse du bord est
+   coupée au contenu, sans compter sur le seul overflow-x du corps, que Safari sur iPhone laisse parfois glisser. */
+main { overflow-x: clip; }
+body { position: relative; margin: 0; background: var(--bg) var(--grain); color: var(--text); font: 500 1.0625rem/1.6 var(--font-text); min-height: 100vh; overflow-x: hidden; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; transition: background-color 0.3s, color 0.3s; }
+/* La lumière des tubes qui bave sur les murs de la salle : un calque fixe, derrière tout, qui ne capte rien. C'est lui
+   qui fait « pièce éclairée » au lieu de « fond uni » ; le grain du mur reste dessous. */
+body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--salle); pointer-events: none; }
+img { max-width: 100%; display: block; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--neon-cyan); }
+/* Le caractère des titres vient du poids (800, serré), jamais d'une lueur (la salle est éclairée, pas le texte). */
+h1, h2, h3 { margin: 0 0 0.6em; font-family: var(--font-display); font-weight: 800; line-height: 1.08; letter-spacing: -0.025em; color: var(--text); text-wrap: balance; }
+h1 { letter-spacing: -0.035em; }
+h3 { letter-spacing: -0.015em; line-height: 1.2; }
+p { margin: 0 0 1em; }
+/* Focus : le tube cyan s'allume autour de ce qu'on vise (contraste 13,3:1 sur la nuit). */
+:focus-visible { outline: 2px solid var(--neon-cyan); outline-offset: 3px; border-radius: 6px; }
+/* Lien d'évitement posé par chrome.js : hors écran tant qu'il n'a pas le focus clavier, au-dessus de l'en-tête collant. */
+.skip { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 12px 16px; background: var(--accent); color: var(--on-accent); font: 800 15px/1 var(--font-text); border-radius: var(--radius-pill); }
+.skip:focus { top: 12px; text-decoration: none; color: var(--on-accent); }
+/* <main> reçoit le focus du lien d'évitement par script : un cadre autour de toute la page n'aiderait personne. */
+main[tabindex='-1']:focus { outline: none; }
+
+.container { width: min(100% - 2 * var(--gutter), var(--maxw)); margin-inline: auto; }
+.section { position: relative; padding-block: clamp(48px, 7vw, 96px); }
+.muted { color: var(--muted); }
+/* NOTE 2026-12 (2.13.1, S23, AV-41) : sur-titre en casse normale, sans espacement de titre : les capitales espacées
+   se lisaient mal et criaient sur un site qui veut rester lisible. */
+.eyebrow { font: 800 1rem/1.2 var(--font-text); letter-spacing: 0; text-transform: none; color: var(--muted); margin-bottom: 14px; display: block; }
+/* NOTE 2026-12 (2.13.3, E6) : titres et textes d'appel un cran plus gros : le site dit moins de mots, chacun se lit de
+   loin. Le bas des plages ne bouge pas : au téléphone, un long mot déborderait. */
+.title-xl { font: 800 clamp(2.2rem, 5.2vw, 4.2rem)/1.06 var(--font-display); letter-spacing: -0.035em; }
+.title-lg { font: 800 clamp(1.9rem, 4vw, 3.1rem)/1.08 var(--font-display); letter-spacing: -0.025em; }
+.lead { font-size: clamp(1.125rem, 1.8vw, 1.3125rem); color: var(--muted); max-width: calc(62 * var(--ch-inter)); }
+.tabular { font-variant-numeric: tabular-nums; }
+/* Un mot en couleur (un par écran au plus), le code de salle, un chiffre d'étape, le « 404 » : couleur pleine, sans
+   lueur. NOTE 2026-12 : depuis la correction de 16 h 02 (DA-FUSION.md §0 ter), aucun texte ne porte de halo ; la
+   lumière reste à l'enseigne, aux écrans et aux bords. */
+.neon-cyan { color: var(--neon-cyan); }
+.neon-rose { color: var(--accent); }
+/* DEPRECATED 2026-12 : classes de la charte néon pixel, retirées des pages écrites à la main ; dessinées en neutre pour
+   un script qui les poserait encore (game.js : neon-pink). À supprimer avec l'accord du propriétaire. */
+.pixel, .ui { font-family: inherit; letter-spacing: normal; text-transform: none; }
+.neon-pink, .neon-green { color: inherit; text-shadow: none; }
+
+/* Panneau : un mur plein de la salle, sur lequel tombe la lumière d'un tube voisin (rose d'en haut, cyan du côté) et
+   qui en garde un fil sur son arête. C'est la matière de tout ce qui porte du texte ; plus de verre hors du héros. */
+.panneau, .card { position: relative; border: 1px solid var(--line); border-radius: var(--radius);
+  background: linear-gradient(180deg, rgb(255 45 117 / calc(0.1 * var(--lum-op))), transparent 38%),
+              linear-gradient(90deg, rgb(0 245 255 / calc(0.07 * var(--lum-op))), transparent 30%), var(--surface);
+  box-shadow: inset 0 1px 0 rgb(255 45 117 / calc(0.45 * var(--lum-op))), var(--shadow-2); }
+.card { padding: 24px; }
+.card--hover { transition: box-shadow 0.2s var(--ease), border-color 0.2s; }
+.card--hover:hover, .card--hover:focus-within { border-color: var(--neon-cyan); box-shadow: var(--lueur-cyan), var(--shadow-2); }
+/* Tube au mur : verre vif, bouts arrondis, lumière portée. Un par section (posé en haut d'une .section), rose en
+   fronton du jeu phare, éteint pour la page perdue. Les classes courtes .rose et .eteint sont celles de la maquette. */
+.tube-trait { display: block; height: 3px; border-radius: 3px; background: var(--tube-cyan); box-shadow: var(--lueur-cyan); }
+.tube-trait--rose, .tube-trait.rose { background: var(--tube-rose); box-shadow: var(--lueur-rose); }
+.tube-trait--eteint, .tube-trait.eteint { background: var(--verre-eteint); opacity: 0.45; box-shadow: none; }
+.section > .tube-trait { position: absolute; top: 0; left: 6%; right: 6%; }
+.grid { display: grid; gap: 24px; }
+.grid--3 { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.tag { display: inline-block; padding: 3px 11px; border: 0; border-radius: var(--radius-pill); background: var(--surface-2); font: 800 0.8125rem/1.4 var(--font-text); color: var(--muted); }
+/* Variantes colorées d'avant : un seul ton neutre (DEPRECATED 2026-12), la couleur reste aux jeux. */
+.tag--cyan, .tag--green, .tag--pink { color: var(--muted); }
+
+/* Boutons, cible de 44 px au moins, casse normale. Trois sortes (DA-FUSION.md §9) :
+   - discret (.btn seul, ou .btn--trait) : un tube éteint, bord --line-strong, qui s'allume en cyan au survol ;
+   - A (.btn--primary, .btn--green) : rose plein, sa lumière bave tout autour ; un seul par écran autant que possible ;
+   - B (.btn--b) : un tube cyan en contour, allumé.
+   Les trois s'enfoncent de 2 px à l'appui. Les noms .btn-a, .btn-b, .btn-trait et .btn-petit de la maquette marchent aussi. */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border: 1.5px solid var(--line-strong); border-radius: var(--radius-pill); background: transparent; color: var(--text); font: 800 1rem/1.15 var(--font-text); letter-spacing: 0; text-transform: none; text-align: center; cursor: pointer; transition: transform 0.08s, background-color 0.2s var(--ease), border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), color 0.15s; }
+.btn:hover { text-decoration: none; color: var(--text); border-color: var(--neon-cyan); box-shadow: var(--lueur-cyan); }
+.btn:active { transform: translateY(2px); }
+.btn[disabled], .btn[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; box-shadow: none; transform: none; }
+.btn--primary, .btn--green, .btn-a { background: var(--accent); border: 2px solid var(--accent); color: var(--on-accent); box-shadow: var(--lueur-rose); }
+.btn--primary:hover, .btn--green:hover, .btn-a:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); box-shadow: var(--lueur-rose); }
+.btn--b, .btn-b { background: rgb(0 245 255 / calc(0.06 * var(--lum-op))); border: 2px solid var(--neon-cyan); color: var(--text);
+  box-shadow: var(--lueur-cyan), inset 0 0 12px rgb(0 245 255 / calc(0.25 * var(--lum-op))); }
+.btn--b:hover, .btn-b:hover { background: rgb(0 245 255 / calc(0.14 * var(--lum-op))); box-shadow: var(--lueur-cyan), inset 0 0 12px rgb(0 245 255 / calc(0.25 * var(--lum-op))); }
+.btn--trait, .btn-trait { background: transparent; border: 1.5px solid var(--line-strong); color: var(--text); font-weight: 700; }
+.btn--ghost { border-color: transparent; background: transparent; font-weight: 700; }
+.btn--ghost:hover { border-color: transparent; background: var(--surface-2); box-shadow: none; }
+.btn--sm, .btn-petit { min-height: 44px; padding: 0 16px; font-size: 0.9375rem; }
+.btn--lg { min-height: 60px; padding: 0 32px; font-size: 1.1875rem; }
+
+.field { display: grid; gap: 6px; margin-bottom: 16px; }
+.field label { font: 700 1rem/1.3 var(--font-text); color: var(--text); }
+.input, .select, .textarea { width: 100%; min-height: 48px; padding: 11px 16px; background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); color: var(--text); font: 500 1.0625rem/1.4 var(--font-text); transition: border-color 0.2s, box-shadow 0.2s; }
+.input::placeholder, .textarea::placeholder { color: var(--muted); opacity: 1; }
+/* Un champ visé s'allume : bord cyan et lueur, à la place du contour (le bord suffit à le dessiner). */
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--neon-cyan); box-shadow: var(--ring); }
+.input[aria-invalid='true'], .select[aria-invalid='true'], .textarea[aria-invalid='true'] { border-color: var(--danger); }
+.textarea { min-height: 120px; resize: vertical; }
+.notice { padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-size: 1rem; }
+.notice--error { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+.notice--ok { border-color: var(--success); background: var(--success-soft); color: var(--success); }
+.hidden { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Squelette de chargement : un reflet lent, immobile sous prefers-reduced-motion (règle générale plus bas). */
+.skeleton { background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface) 50%, var(--surface-2) 100%) 0 0 / 200% 100%; border-radius: var(--radius-sm); animation: skeleton-shine 1.6s linear infinite; }
+@keyframes skeleton-shine { to { background-position: -200% 0; } }
+/* Touche de clavier (fiche de jeu, aide) : neutre ; son texte vient toujours du noyau (PROTOCOL §29.7). */
+.kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; padding: 2px 8px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 6px; background: var(--surface); color: var(--text); font: 700 0.8125rem/1.4 var(--font-text); }
+
+/* En-tête et pied de page injectés par /js/chrome.js dans <header data-chrome="nav"> et <footer data-chrome="footer">.
+   L'en-tête colle en haut sur un fond plein. NOTE 2026-12 (2.13.1, AV-38) : le fond à 90 % laissait lire le texte qui
+   défilait dessous ; une ancre (#seul de la page Groupes) posait son titre sous l'en-tête, d'où scroll-padding-top sur html. */
+.nav { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px solid var(--line); }
+.nav__in { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; }
+.nav__logo { display: inline-flex; align-items: center; flex: none; border-radius: 10px; color: var(--text); }
+.nav__logo:hover { text-decoration: none; color: var(--text); }
+/* Logotype de l'en-tête et du pied (chrome.js, make-pages.js, attendu tel quel par scripts/test-pages.js) : le logo de
+   web/assets/brand/logo.svg, seule marque du site, sa lueur posée par la feuille (--halo-img). */
+.nav__enseigne { display: block; height: 32px; width: auto; flex: none; filter: var(--halo-img); }
+/* min-width: 0 et retour à la ligne : filet si un pseudo ou une police plus large dépasse encore, plutôt qu'un bouton rogné. */
+.nav__links { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; min-width: 0; }
+.nav__links a:not(.btn) { padding: 10px 12px; border-radius: var(--radius-sm); color: var(--text); font: 700 0.9375rem/1 var(--font-text); }
+.nav__links a:not(.btn):hover { color: var(--text); text-decoration: underline; text-underline-offset: 0.35em; text-decoration-thickness: 1.5px; text-decoration-color: var(--neon-cyan); }
+/* Pied : la ligne du trottoir, le logo allumé. */
+/* NOTE 2026-12-25 (D-478) : page tout en bas, les derniers liens restent au-dessus de la barre du téléphone (bas.css). */
+.footer { border-top: 1px solid var(--line); padding: 48px 0 var(--bas); color: var(--muted); font-size: 1rem; }
+.footer a { color: var(--muted); font-weight: 700; }
+.footer a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 0.3em; text-decoration-color: var(--neon-cyan); }
+.footer__in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+@media (max-width: 720px) { .nav__links a:not(.btn) { display: none; } }
+@media (max-width: 640px) { .nav__enseigne { height: 28px; } }
+/* Sous 430 px, enseigne, Menu et Connexion doivent tenir sur une ligne (body coupe le débordement, un bouton
+   serait rogné). NOTE 2026-12 : seuil à 430 et non 400, pour les 412 px courants sous Android. */
+@media (max-width: 430px) { .nav__in { gap: 8px; } .nav__enseigne { height: 22px; } .nav__links { gap: 4px; } .nav__links .btn--sm { padding: 0 10px; font-size: 0.8125rem; } }
+/* NOTE 2026-11 : l'en-tête que scripts/make-pages.js écrit dans le HTML (pour les robots et sans JavaScript) est remplacé par
+   celui de chrome.js. Sous 720 px ses boutons passaient à la ligne et doublaient sa hauteur : tout le contenu remontait
+   quand le script arrivait. Tant que chrome.js n'a pas posé la classe nav sur <header>, et seulement si les scripts sont
+   actifs, les boutons sont masqués : l'en-tête garde sa hauteur. !important : le <nav> généré porte un display:flex en ligne. */
+@media (scripting: enabled) and (max-width: 720px) { header[data-chrome='nav']:not(.nav) nav { display: none !important; } }
+
+/* Bandeau de réveil du serveur, posé sous l'en-tête par /js/chrome.js tant que l'API démarre. */
+.waking { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; padding: 10px var(--gutter); background: var(--surface); border-bottom: 1px solid var(--line); color: var(--text); font: 500 1rem/1.4 var(--font-text); text-align: center; }
+.waking[hidden] { display: none; }
+.waking__dots { display: inline-flex; gap: 5px; }
+.waking__dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--tube-cyan); box-shadow: var(--lueur-cyan); animation: waking-blink 1.2s ease-in-out infinite; }
+.waking__dots span:nth-child(2) { animation-delay: 0.2s; }
+.waking__dots span:nth-child(3) { animation-delay: 0.4s; }
+.waking__time { color: var(--muted); font: 700 1rem/1 var(--font-text); font-variant-numeric: tabular-nums; }
+@keyframes waking-blink { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+
+/* Bandeaux « Soirée en cours » (chrome.js, id chrome-soiree) et « Partie en cours » (screen-hint.js, id screen-hint),
+   posés sous l'en-tête. Chacun est un panneau en pilule bordé d'un tube cyan allumé, avec sa diode et le code de salle
+   allumés (DA-FUSION.md §9) ; l'enveloppe reste transparente sur la salle. Deux états de la soirée, choisis par
+   l'attribut data-asking : l'annonce (code, joueurs, retour au groupe) et la confirmation de fin. */
+.soiree { padding-block: 10px; }
+.soiree[hidden] { display: none; }
+.soiree__in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 8px 8px 8px 20px; border: 1.5px solid var(--neon-cyan); border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, rgb(0 245 255 / calc(0.07 * var(--lum-op))), transparent 30%), var(--surface); box-shadow: var(--lueur-cyan), var(--shadow-2); }
+.soiree__info { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; font: 500 1rem/1.4 var(--font-text); }
+.soiree__info strong { color: var(--text); font: 800 1rem/1.2 var(--font-text); }
+.soiree__live { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--tube-cyan); box-shadow: var(--lueur-cyan); }
+.soiree__code { padding: 0 8px; border-radius: var(--radius-xs); background: var(--surface-2); color: var(--neon-cyan); font: 600 1.05rem/1.4 var(--font-display); letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+.soiree__count, .soiree__hint { color: var(--muted); }
+.soiree__hint { font-size: 1rem; }
+.soiree__actions { display: flex; gap: 8px; }
+.soiree__ask { display: none; flex: 1 1 100%; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.soiree__text { font: 700 1rem/1.4 var(--font-text); }
+.soiree[data-asking] .soiree__ask { display: flex; }
+.soiree[data-asking] .soiree__info, .soiree[data-asking] .soiree__in > .soiree__actions { display: none; }
+/* Hôte qui refuse la place (gris) : le tube et la diode s'éteignent, le bouton reste discret. Connexion Google perdue :
+   diode d'avertissement. Sélecteurs plus précis que les règles que screen-hint.js injecte après cette feuille. */
+.soiree.screen-hint[data-state='off'] .soiree__in { border-color: var(--line-strong); box-shadow: var(--shadow-2); }
+.soiree.screen-hint[data-state='off'] .soiree__live { background: var(--verre-eteint); box-shadow: none; }
+.soiree.screen-hint[data-state='lost'] .soiree__live, .soiree.screen-hint[data-state='google'] .soiree__live { background: var(--warning); box-shadow: none; }
+@media (max-width: 959px) { .soiree__hint { display: none; } }
+/* Téléphone : le texte d'abord, puis deux boutons qui se partagent la largeur selon leur libellé (jamais sur deux lignes),
+   assez hauts pour le pouce. NOTE 2026-12 : côte à côte, les deux boutons de confirmation sortaient de l'écran à 360 et
+   390 px (body coupe le débordement) : la rangée passe à la ligne quand ils ne tiennent pas. La pilule s'arrondit moins
+   quand elle passe sur plusieurs lignes. */
+@media (max-width: 640px) { .soiree__in { border-radius: 24px; padding: 12px 14px; } }
+@media (max-width: 520px) { .soiree__actions { width: 100%; flex-wrap: wrap; } .soiree__actions .btn { flex: 1 1 auto; min-height: 44px; padding: 0 12px; white-space: nowrap; } }
+
+/* Un seul moment animé au chargement, l'amorce de l'enseigne (landing.css) ; ensuite seuls les gestes allument. Sans
+   animation : tout est allumé d'emblée, rien ne grésille ni ne clignote (une boucle ramenée à 0,01 ms clignoterait). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .skeleton, .waking__dots span { animation: none !important; opacity: 1; }
+  .btn:active { transform: none; }
+}
+
+/* Visuels d'options (2.13.1, demande du propriétaire du 2026-12-19 : « à chaque fois qu'on choisit des options, partout,
+   des visuels parlants en un clin d'œil »). NOTE 2026-12-19 : les dessins viennent de /assets/options/ (taxonomy.js,
+   optionSrc) ; ces classes les posent pareil sur toutes les pages : picto dans un bouton (.opt-ico), visuel d'une carte
+   d'entrée (.opt-art), rangée de places (.seats), vignettes de jeux (.game-thumbs, game-card.js). Le texte reste à côté du dessin : le dessin dit d'un coup d'œil, le mot confirme. */
+.opt-ico { width: 28px; height: 28px; flex: none; border-radius: 6px; }
+.btn--lg .opt-ico { width: 32px; height: 32px; }
+.opt-art { width: 72px; height: 72px; flex: none; border-radius: var(--radius-sm); }
+.opt-head { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.opt-head > :last-child { min-width: 0; }
+.seats { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.seats svg { width: 22px; height: 26px; display: block; }
+.seats .seat--taken { color: var(--neon-cyan); }
+.seats .seat--free { color: var(--line-strong); }
+.seats-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; }
+.game-thumbs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.game-thumbs__item img { width: 96px; height: 54px; object-fit: cover; border-radius: var(--radius-xs); border: 1px solid var(--line); background: var(--surface-2); }
+.game-thumbs__more { display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: var(--radius-xs); background: var(--surface-2); color: var(--text); font: 800 1rem/1 var(--font-text); }
+@media (max-width: 430px) { .game-thumbs__item img { width: 80px; height: 45px; } .opt-art { width: 56px; height: 56px; } }

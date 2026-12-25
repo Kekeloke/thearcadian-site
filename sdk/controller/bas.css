@@ -1,0 +1,9 @@
+/* NOTE 2026-12-25 (D-478, SPEC règle de la manette) : « j'ai une barre des applications en bas de mon écran, je ne vois pas
+   tous les boutons ». Un pliant, les trois boutons d'Android ou le trait des gestes posent leur barre par-dessus la page,
+   surtout en plein écran, sans le dire au navigateur : env(safe-area-inset-bottom) vaut alors 0. Une bande reste donc
+   toujours libre au bas de l'écran ; un fond ou une image peut y descendre, jamais un bouton, un lien, une case ni un
+   champ. --bas est sa hauteur, posée ici seulement et lue par toutes les feuilles (manette, écran hôte en colonne,
+   pages du site). Fichier à part, et non dans base.css : retro.css prend la place de base.css dès qu'un jeu pixel est
+   choisi, et la bande disparaîtrait avec elle. Contrôle : scripts/test-bas-telephone.js. */
+:root { --bas: max(64px, calc(env(safe-area-inset-bottom, 0px) + 12px)); }
+@media (orientation: landscape) { :root { --bas: max(48px, calc(env(safe-area-inset-bottom, 0px) + 12px)); } }

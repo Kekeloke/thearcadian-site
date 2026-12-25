@@ -1,0 +1,306 @@
+/* Arcadian — pages du compte : connexion (login.html) et compte (account.html).
+   NOTE 2026-12 (2.13, lanes/DA-site/DA-FUSION.md §0 ter) : la nuit d'arcade, seul mode du site. Chaque bloc est un
+   panneau (.card de base.css, qui porte déjà son fil de lumière : ne jamais écraser son box-shadow ici) ; la lumière ne
+   touche que les écrans de jeu (vitrine, séquences, couvertures, vitrine des Skins), les diodes et un accent par écran.
+   Aucun texte ne luit. La carte d'un jeu vient de market.css (game-card.js) : ici, seulement ce qui l'entoure. */
+
+/* ---------- Mascottes ---------- */
+/* NOTE 2026-12 : les huit persos de Boom Royal deviennent les mascottes d'Arcadian sur le site (décision du propriétaire,
+   16 h 40 ; leur bibliothèque du SDK viendra en 2.13.1). Mouvements de da-9.html : respiration décalée d'un perso à
+   l'autre, un saut à l'arrivée, un saut penché au survol. Un calque par mouvement (corps, saute, image) pour qu'aucun ne
+   relance l'autre ; transform seulement (60 images par seconde) ; rien ne bouge sous prefers-reduced-motion. À remonter
+   dans base.css si une page hors du compte les emploie à son tour. */
+.mascottes { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 14px 10px; margin: 0; padding: 0; list-style: none; }
+.mascotte { display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0; font: 800 0.875rem/1.2 var(--font-text); color: var(--text); text-align: center; overflow-wrap: anywhere; }
+.mascotte__corps { position: relative; display: block; width: 100%; max-width: 88px; transform-origin: 50% 92%; }
+.mascotte__saute, .mascotte img { display: block; width: 100%; height: auto; transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .mascotte__corps { animation: mascotte-respire 3.4s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -0.43s); }
+  .mascotte__saute { animation: mascotte-saut 0.75s var(--ease) calc(var(--i, 0) * 90ms + 0.2s) 1 both; }
+  .mascotte:hover img { animation: mascotte-saut-survol 0.6s var(--ease) 1; }
+}
+@keyframes mascotte-respire { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, 0.97); } }
+@keyframes mascotte-saut { 0% { transform: translate3d(0, 0, 0) scale(1.06, 0.9); } 35% { transform: translate3d(0, -18%, 0) scale(0.96, 1.05); } 70% { transform: translate3d(0, 0, 0) scale(1.05, 0.93); } 100% { transform: none; } }
+@keyframes mascotte-saut-survol { 0% { transform: scale(1.05, 0.92); } 35% { transform: translate3d(0, -14%, 0) rotate(-5deg) scale(0.97, 1.04); } 70% { transform: translate3d(0, 0, 0) scale(1.04, 0.95); } 100% { transform: none; } }
+/* Au téléphone, deux rangées de quatre : jamais une rangée qu'on pousse de côté (demande du propriétaire, 16 h 40). */
+@media (max-width: 560px) { .mascottes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .mascotte__corps, .mascotte__saute, .mascotte img { animation: none; } }
+
+/* ---------- Connexion ---------- */
+/* Grand écran : l'introduction, la bande et la vitrine à gauche, le formulaire collé à droite. Téléphone : dans l'ordre
+   du document, le formulaire juste après l'introduction. NOTE 2026-12 : ces règles vivaient dans une feuille que
+   login.js injectait ; elles sont ici, à côté du reste de la page. */
+.auth { display: grid; gap: clamp(28px, 5vw, 56px); align-items: start; }
+@media (min-width: 900px) {
+  .auth { grid-template-columns: minmax(0, 1.1fr) minmax(340px, 440px); grid-template-areas: 'intro card' 'persos card' 'show card'; column-gap: clamp(32px, 5vw, 72px); }
+  .auth__intro { grid-area: intro; }
+  .auth__persos { grid-area: persos; }
+  .auth__show { grid-area: show; }
+  .auth__card { grid-area: card; position: sticky; top: 96px; }
+}
+.auth__intro .title-xl { margin-bottom: 14px; }
+.auth__intro .lead { margin-bottom: 0; }
+.auth__points { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 10px; }
+.auth__points li { display: flex; align-items: center; gap: 12px; font: 700 1rem/1.4 var(--font-text); }
+/* Une diode allumée par promesse : la seule lumière de l'introduction. */
+.auth__points li::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--tube-cyan); box-shadow: var(--lueur-cyan); }
+.auth__card { padding: clamp(22px, 4vw, 32px); }
+.auth__title { margin: 0 0 18px; font: 800 1.25rem/1.25 var(--font-display); }
+.auth__submit { width: 100%; margin-top: 8px; }
+.auth__hint { margin: 16px 0 0; font-size: 0.875rem; }
+.auth__field-hint { font-size: 0.875rem; }
+/* Onglets (DA-FUSION.md §9) : un rail, l'onglet actif est un tube cyan allumé ; l'autre reste en --muted. */
+.auth__tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 22px; padding: 4px; border-radius: var(--radius-pill); background: var(--surface-2); }
+.auth__tab { min-height: 44px; padding: 0 10px; border: 1.5px solid transparent; border-radius: var(--radius-pill); background: none; color: var(--muted); font: 800 0.95rem/1.2 var(--font-text); cursor: pointer; transition: color 0.15s, border-color 0.2s, box-shadow 0.2s; }
+.auth__tab:hover { color: var(--text); }
+.auth__tab[aria-selected='true'] { color: var(--text); border-color: var(--neon-cyan); background: var(--surface); box-shadow: var(--lueur-cyan); }
+/* Compte par e-mail, replié sous les deux connexions de joueur (2.14.0, D-401). */
+.auth__mail { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 8px; }
+.auth__mail > summary { display: flex; align-items: center; min-height: 44px; color: var(--muted); font: 700 0.9375rem/1.3 var(--font-text); cursor: pointer; }
+.auth__mail > summary:hover { color: var(--text); }
+.auth__mail[open] > summary { margin-bottom: 12px; }
+#login-wait { margin: 16px 0 0; }
+.auth__player + #login-wait + .auth__mail + #login-form { margin-top: 24px; }
+.auth__google-button { display: flex; justify-content: center; min-height: 44px; }
+.auth__google .notice, .auth__google [role='status'] { margin: 12px 0 0; font-size: 0.875rem; }
+.auth__or { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--muted); font: 700 0.875rem/1 var(--font-text); }
+.auth__or::before, .auth__or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.input[aria-invalid] { border-color: var(--danger); }
+
+/* La bande des mascottes, sous l'introduction (sous le formulaire au téléphone). */
+.auth__persos { display: grid; gap: 14px; }
+/* NOTE 2026-12 (2.13.1, S23, AV-41) : sur-titre en casse normale, sans espacement de titre : les capitales espacées
+   se lisaient mal et criaient sur un site qui veut rester lisible. */
+.auth__persos-title, .auth__show-title { margin: 0; font: 800 0.9375rem/1.2 var(--font-text); letter-spacing: 0; text-transform: none; color: var(--muted); }
+.auth__persos .mascotte__corps { max-width: 72px; }
+
+/* Vitrine de vraies parties (login.js) : des écrans de jeu, seuls objets allumés de la colonne. --tint, posé par
+   login.js sur chaque figure, choisit le tube (cyan ou rose) qui éclaire le cadre. */
+.auth__show-title { margin-bottom: 14px; }
+.auth__screens { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+.auth__screen { margin: 0; min-width: 0; }
+.auth__screen:first-child { grid-column: 1 / -1; }
+.auth__frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 3px solid var(--device); border-radius: var(--radius-sm); background: var(--device);
+  box-shadow: 0 0 0 1px var(--tint, var(--neon-cyan)), 0 0 26px -6px var(--tint, var(--neon-cyan)), var(--shadow-2); }
+/* Un jeu plat (images de 640 px) se lisse ; un petit jeu pixel (320 px, largeur reprise de index.json par login.js et
+   par clipPlayer) garde des pixels carrés et nets. */
+.auth__frame img, .auth__frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.auth__frame img[width='320'], .auth__frame canvas[width='320'] { image-rendering: pixelated; }
+.auth__frame canvas { opacity: 0; transition: opacity 0.3s; }
+.auth__frame canvas.is-playing { opacity: 1; }
+.auth__caption { display: flex; align-items: center; gap: 8px; min-height: 1.4em; margin-top: 8px; font: 700 0.9375rem/1.3 var(--font-text); color: var(--text); }
+.auth__caption:empty { visibility: hidden; }
+.auth__caption::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--tint, var(--neon-cyan)); }
+.auth__show-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; font: 700 0.9375rem/1.2 var(--font-text); }
+@media (prefers-reduced-motion: reduce) { .auth__tab, .auth__frame canvas { transition: none; } }
+
+/* ---------- Compte ---------- */
+/* NOTE 2026-12 (2.13.3, E23, PROTOCOL §78.1) : qui je suis, mon or et mes grades tiennent dans le premier écran, au
+   téléphone comme sur ordinateur ; rien sous 16 px, un seul bouton allumé (« Jouer » du dernier jeu). Au large, deux
+   colonnes : grades et parties, groupes et rivaux, envoi et historique. */
+.account-main { padding-top: clamp(12px, 2.4vw, 32px); }
+.account { display: grid; gap: clamp(14px, 1.8vw, 24px); grid-template-columns: minmax(0, 1fr); }
+.account > * { min-width: 0; }
+.account [hidden] { display: none !important; }
+.account .btn--sm, .account .notice { font-size: 1rem; }
+.account-sur-mesure { margin: 0; }
+@media (min-width: 960px) {
+  .account { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+  .acct-hero, .account .shop, .account-sur-mesure, .acct-settings { grid-column: 1 / -1; }
+  /* Voisine absente : la rubrique prend toute la largeur plutôt que de laisser un trou à sa droite. */
+  .acct-progress:has(+ .acct-rounds[hidden]), .acct-sessions:has(+ .acct-mates[hidden]) { grid-column: 1 / -1; }
+}
+
+/* En-tête : le visage, le pseudo et le @, l'or en très grand. */
+/* Le pseudo garde sa place : un gros solde fait passer « Boutique » dessous plutôt que de l'écraser. */
+.acct-hero { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 14px clamp(14px, 2vw, 28px); padding: clamp(14px, 1.8vw, 24px); }
+.acct-hero__pic { flex: none; width: 128px; }
+.acct-hero__skin { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+/* NOTE 2026-12 (2.13.3, vu à l'écran) : à côté de l'or, un pseudo de 12 lettres se coupait en plein mot. La
+   colonne garde la largeur du mot ; c'est l'or qui passe dessous. */
+.acct-hero__names { flex: 1 1 12rem; display: grid; gap: 6px; justify-items: start; min-width: min-content; max-width: 100%; }
+/* Le pseudo garde la casse saisie : un nom ne se met jamais en majuscules. */
+.acct-hero__name { margin: 0; font: 800 clamp(1.75rem, 3.6vw, 2.75rem)/1.1 var(--font-display); overflow-wrap: break-word; }
+.acct-hero__at { margin: 0; font: 700 1.25rem/1.25 var(--font-text); color: var(--muted); overflow-wrap: anywhere; }
+.acct-hero__bank { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 20px; min-width: 0; }
+.acct-hero__gold { display: flex; align-items: center; gap: 10px; min-width: 0; margin: 0; color: var(--warning); }
+.acct-hero__gold .ar-coin { width: clamp(44px, 5vw, 64px); height: clamp(44px, 5vw, 64px); }
+.acct-progress__wallet-sum { min-width: 0; font: 800 clamp(2.75rem, 6vw, 4.5rem)/1 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.acct-hero__unit { font: 800 1.5rem/1 var(--font-display); }
+.acct-hero__due { margin: 0; font: 700 1.125rem/1.3 var(--font-text); color: var(--warning); }
+@media (max-width: 719px) {
+  .acct-hero__pic { width: 84px; }
+  .acct-hero__names { flex-basis: 8rem; }
+  .acct-hero__bank { flex: 1 0 100%; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--line); }
+}
+
+/* Titres des blocs : lisibles d'un coup d'œil, sans lueur. */
+.block__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.block__head .title-lg { margin: 0; }
+.block__title { margin: 0; font: 800 1.25rem/1.25 var(--font-display); letter-spacing: -0.015em; }
+.block__count { color: var(--muted); font-weight: 600; }
+.block__head .title-lg .block__count { font-size: 0.62em; vertical-align: middle; }
+
+/* Mon profil : le pseudo. */
+.profile { display: grid; gap: 14px; }
+.profile__title { margin: 0; }
+.profile__form { min-width: 0; display: grid; gap: 14px; }
+.profile__form p, .profile__field { margin: 0; }
+.profile__row { display: flex; flex-wrap: wrap; gap: 10px; }
+.profile__row .input { flex: 1 1 200px; width: auto; min-width: 0; max-width: 320px; }
+.profile__row .btn { min-height: 48px; }
+.profile__hint { font-size: 1rem; color: var(--muted); }
+/* Bouton qui détruit : un tube éteint, écrit en rouge ; le bord ne rougit qu'au survol (jamais de lueur cyan dessus). */
+.btn--danger { color: var(--danger); }
+.btn--danger:hover { color: var(--danger); border-color: var(--danger); box-shadow: none; background: var(--danger-soft); }
+
+/* Supprimer mon compte : derrière son lien, en bas des réglages et sans lumière, pour qu'on ne l'actionne pas en passant. Le liseré et le mot à
+   taper reprennent le rouge des erreurs (base.css, .notice--error). */
+.erase { display: grid; gap: 14px; border-top: 2px solid var(--danger); }
+.erase p, .erase__field { margin: 0; }
+.erase__form { display: grid; gap: 14px; }
+.erase__lead { max-width: calc(64 * var(--ch-inter)); color: var(--muted); }
+.erase__word { color: var(--danger); font-weight: 800; }
+.erase__row { display: flex; flex-wrap: wrap; gap: 10px; }
+.erase__row .input { flex: 1 1 200px; width: auto; min-width: 0; max-width: 320px; letter-spacing: 0.08em; }
+.erase__row .btn { min-height: 48px; }
+.erase__hint { font-size: 1rem; color: var(--muted); }
+.erase__also { display: flex; align-items: flex-start; gap: 10px; font-size: 1rem; color: var(--muted); }
+.erase__also input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+/* 2.13.1 (NOTE 2026-12-19) : ce qui part se voit (or, grade, victoires barrés), la case reste le geste. */
+.erase__also-pic { flex: none; width: 40px; height: 40px; border-radius: var(--radius-xs); }
+
+.confirm { width: min(92vw, 440px); padding: 24px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: inset 0 1px 0 rgb(255 45 117 / calc(0.45 * var(--lum-op))), var(--shadow-2); }
+/* NOTE 2026-12-25 (D-478) : une question longue défile au-dessus de la barre du téléphone, au lieu d'y poser ses boutons. */
+.confirm { max-height: calc(100vh - 2 * var(--bas)); max-height: calc(100dvh - 2 * var(--bas)); overflow-y: auto; }
+.confirm::backdrop { background: rgb(8 7 24 / 0.72); }
+.confirm__title { margin: 0 0 10px; font: 800 1.2rem/1.3 var(--font-display); }
+.confirm__text { margin: 0 0 22px; color: var(--muted); }
+.confirm__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+/* Écran distant (PROTOCOL §23.7.8) : section montrée par js/screen-hint.js ; [hidden] l'emporte sur la grille. */
+.account-screen { display: grid; gap: 12px; justify-items: start; }
+.account-screen[hidden], .account-screen [hidden] { display: none; }
+.account-screen p { margin: 0; }
+
+/* Grades (PROTOCOL §78.1) : une ligne par jeu, sa vraie couverture, le grade en très grand, la barre vers le suivant, puis
+   les chiffres. [hidden] l'emporte sur grid et flex (.account [hidden], plus haut). */
+.acct-progress, .acct-rounds, .acct-sessions, .acct-mates { display: grid; gap: 14px; }
+/* Sans joueur Google : la phrase, puis le bouton. */
+/* NOTE 2026-12 (2.13.2, chasse rf-site-390 D4) : .acct-progress__join (compte du téléphone, account-progress.js) suit
+   la même ligne ; sans règle, son bouton se collait à la phrase ou retombait avec la marge d'un <p>. */
+.acct-progress__login, .acct-progress__join { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 0; }
+.acct-progress__login > span, .acct-progress__join > span { flex: 1 1 220px; min-width: 0; }
+.acct-progress__login:focus { outline: none; }
+.acct-progress__body { display: grid; gap: 14px; }
+.acct-progress__status, .acct-progress__durable { margin: 0; }
+.acct-progress__retry, .acct-progress__none, .acct-rounds__more { justify-self: start; }
+.acct-progress__list { display: grid; gap: 20px; }
+.acct-progress__list:empty { display: none; }
+.acct-progress__tile { display: grid; grid-template: 'cover head' auto 'bar bar' auto 'stats stats' auto 'play play' auto / 116px minmax(0, 1fr); gap: 14px 16px; align-items: center; min-width: 0; }
+.acct-progress__tile + .acct-progress__tile { padding-top: 20px; border-top: 1px solid var(--line); }
+/* La couverture est l'écran du jeu : bord d'appareil, image lissée (jeu plat) ou pixel selon sa source. */
+.acct-progress__cover { grid-area: cover; display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; background: var(--device); border: 3px solid var(--device); border-radius: var(--radius-sm); }
+.acct-progress__cover[src*='/shot-'] { image-rendering: pixelated; }
+.acct-progress__head { grid-area: head; display: grid; gap: 6px; min-width: 0; }
+.acct-progress__title { margin: 0; font: 800 1.25rem/1.2 var(--font-display); overflow-wrap: anywhere; }
+.acct-progress__title a { color: var(--text); }
+.acct-progress__grade { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin: 0; font: 700 1.25rem/1 var(--font-text); color: var(--muted); }
+.acct-progress__grade strong { font: 800 clamp(4rem, 8vw, 5.5rem)/0.9 var(--font-display); letter-spacing: -0.04em; color: var(--text); font-variant-numeric: tabular-nums; }
+.acct-progress__grade-box { grid-area: bar; }
+.acct-progress__play { grid-area: play; }
+/* 2.13.1 (S32, SPEC V20) : la barre vers le grade suivant, ce qui manque écrit en mots ; mêmes noms que l'écran et la
+   manette (ar-grade), habillés ici aux couleurs du site. La pièce d'or (ar-coin) précède tout solde. */
+.ar-grade { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; font: 700 1rem/1.3 var(--font-text); }
+.ar-grade__track { grid-column: 1 / -1; display: block; height: 14px; overflow: hidden; border-radius: var(--radius-pill); background: var(--line); }
+.ar-grade__fill { display: block; height: 100%; border-radius: inherit; background: var(--neon-cyan); }
+.ar-grade.is-top .ar-grade__fill { background: var(--warning); }
+.ar-grade__xp { font-variant-numeric: tabular-nums; }
+.ar-grade__text { text-align: right; color: var(--muted); }
+.ar-grade.is-top .ar-grade__text { grid-column: 1 / -1; text-align: left; color: var(--warning); }
+.acct-progress__stats { grid-area: stats; display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 12px; margin: 0; }
+.acct-progress__stat { display: grid; gap: 2px; align-content: start; min-width: 0; }
+.acct-progress__stat dt { font: 500 1rem/1.25 var(--font-text); color: var(--muted); overflow-wrap: anywhere; }
+.acct-progress__stat dd { margin: 0; font: 800 1.5rem/1.15 var(--font-display); font-variant-numeric: tabular-nums; }
+@media (min-width: 620px) {
+  .acct-progress__tile { grid-template: 'cover head play' auto 'cover bar bar' auto 'cover stats stats' auto / minmax(150px, 30%) minmax(0, 1fr) auto; gap: 14px 24px; align-items: start; }
+  .acct-progress__cover { aspect-ratio: 4 / 3; }
+}
+.ar-coin { display: inline-block; flex: none; width: 32px; height: 32px; line-height: 0; }
+.ar-coin svg { display: block; width: 100%; height: 100%; }
+.ar-coin.is-bump { animation: ar-coin-bump 0.4s var(--ease); }
+@keyframes ar-coin-bump { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.25) rotate(-8deg); } }
+@media (prefers-reduced-motion: reduce) { .ar-coin.is-bump { animation: none; } }
+
+/* Parties : le jeu et l'heure, le rang en grand, ce qu'elle a rapporté dessous. */
+.acct-rounds__list, .acct-mates__list { list-style: none; margin: 0; padding: 0; }
+.acct-rounds__list { display: grid; }
+.acct-rounds__empty { margin: 0; }
+.acct-round { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.acct-round:first-child { padding-top: 0; border-top: 0; }
+.acct-round:focus { outline: none; }
+.acct-round__cover { grid-row: 1 / span 2; display: block; width: 76px; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: var(--device); border-radius: var(--radius-xs); }
+.acct-round__game { display: grid; min-width: 0; }
+.acct-round__title { font: 800 1.0625rem/1.25 var(--font-display); overflow-wrap: anywhere; }
+.acct-round__when { font-size: 1rem; line-height: 1.3; color: var(--muted); }
+.acct-round__rank { font: 800 1.25rem/1.2 var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.acct-round.is-won .acct-round__rank { color: var(--success); }
+.acct-round__gains { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 2px 14px; font: 700 1rem/1.3 var(--font-text); font-variant-numeric: tabular-nums; }
+.acct-round__gain--gold { color: var(--warning); }
+
+/* Rivaux : qui revient souvent, sa couleur et le nombre de groupes partagés. */
+.acct-mates__list { display: flex; flex-wrap: wrap; gap: 10px; }
+.acct-mate { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); }
+.acct-mate .acct-session__dot { flex: none; width: 16px; height: 16px; }
+.acct-mate__name { min-width: 0; font: 800 1.125rem/1.25 var(--font-display); overflow-wrap: anywhere; }
+.acct-mate__times { color: var(--muted); font-size: 1rem; }
+
+/* Réglages du compte : tout ce qui ne parle pas du jeu, replié ; la suppression n'y est qu'un lien discret (E23). */
+.acct-settings { padding: 0; }
+.acct-settings__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 14px 24px; cursor: pointer; list-style: none; }
+.acct-settings__head::-webkit-details-marker { display: none; }
+.acct-settings__head::after { content: ''; flex: none; width: 10px; height: 10px; border: solid var(--muted); border-width: 0 2.5px 2.5px 0; transform: translateY(-3px) rotate(45deg); }
+.acct-settings[open] .acct-settings__head::after { transform: translateY(3px) rotate(225deg); }
+.acct-settings__body { display: grid; gap: 24px; padding: 0 24px 24px; }
+.acct-settings__body > section { padding-top: 24px; border-top: 1px solid var(--line); min-width: 0; }
+.acct-settings p { font-size: 1rem; }
+/* Mot de passe d'un compte à nom (2.14.0, D-401) : deux champs l'un sous l'autre, à la largeur de ceux du profil. */
+.acct-pass__form { display: grid; gap: 14px; max-width: 420px; }
+.acct-pass__form :is(p, .field) { margin: 0; }
+.acct-pass__form .btn { justify-self: start; min-height: 48px; }
+.acct-leave { display: grid; gap: 14px; }
+.acct-leave p { margin: 0; }
+.account__email { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.account__email:empty { display: none; }
+.acct-leave__row { display: flex; flex-wrap: wrap; gap: 10px; }
+.acct-leave__link { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); font: 500 1rem/1.3 var(--font-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.acct-leave__link:hover { color: var(--text); }
+
+.acct-sessions__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.acct-sessions__more { justify-self: start; }
+.acct-session { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: start; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); }
+.acct-session__toggle { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; min-width: 0; min-height: 44px; padding: 0; text-align: left; color: var(--text); background: none; border: 0; border-radius: var(--radius-sm); font: inherit; cursor: pointer; }
+.acct-session__toggle:focus-visible { outline: none; box-shadow: var(--ring); }
+.acct-session__toggle:hover .acct-session__name { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--neon-cyan); }
+.acct-session__name { font: 800 1.0625rem/1.3 var(--font-display); overflow-wrap: anywhere; }
+.acct-session__when { font-size: 1rem; color: var(--muted); white-space: nowrap; }
+.acct-session__games, .acct-session__summary { grid-column: 1 / -1; font-size: 1rem; color: var(--muted); overflow-wrap: anywhere; }
+/* Renommer (2.13.3, E43) : un champ à la taille d'un nom, « OK » et « Annuler » juste à côté. */
+.acct-session__form { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.acct-session__input.input { flex: 1 1 180px; width: auto; min-width: 0; max-width: 320px; }
+.acct-session__form .btn { min-height: 48px; }
+/* Vignettes des jeux joués (2.13.1, game-card.js gameThumbs) : toute la largeur, sous le titre. */
+.acct-session__thumbs { grid-column: 1 / -1; }
+.acct-session__note { grid-column: 1 / -1; margin: 0; font-size: 1rem; color: var(--danger); }
+.acct-session__note:empty { display: none; }
+.acct-session__detail { grid-column: 1 / -1; display: grid; gap: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.acct-session__forget { justify-self: start; }
+.acct-session__boardbox { display: grid; gap: 6px; }
+.acct-session__board-head { margin: 0; font-size: 1rem; color: var(--muted); }
+.acct-session__board { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.acct-session__row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 10px; border-radius: var(--radius-sm); }
+.acct-session__row.is-me { background: var(--accent-soft); font-weight: 700; }
+/* Pastille de la couleur du joueur : un fil clair autour, pour qu'une couleur sombre se voie sur la nuit. */
+.acct-session__dot { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 1.5px rgb(241 238 252 / 0.35); }
+.acct-session__pseudo { min-width: 0; overflow-wrap: anywhere; }
+/* Ce qu'on tape pour renommer tient dans la rangée, même à 320 px. */
+@media (max-width: 400px) { .acct-session { padding: 12px; } .acct-session__toggle { grid-template-columns: minmax(0, 1fr); } .acct-session__when { white-space: normal; } }

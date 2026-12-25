@@ -1,0 +1,483 @@
+/* Arcadian — textes de l'écran hôte : peu de mots, gros, et le dessin d'abord (SPEC §53, règle Y34, PROTOCOL §69).
+   NOTE 2026-12 (2.13.3, E3, E6, E10, E19) : « je veux afficher le moins de texte possible, mais quand il y a du texte, il
+   faut vraiment qu'il soit compréhensible et gros ». Sur la toile 1920 × 1080 : 28 px au moins pour tout texte, 36 px
+   pour une valeur ; au téléphone qui héberge (data-fit 'flow') : 16 et 20 px. Un texte qui ne tient pas se raccourcit dans
+   le jeu, il ne rapetisse pas : c'est le dessin qui cède sa place (rangée en minmax(0, 1fr), image en object-fit).
+   Chargée par play.html après les autres feuilles de l'écran ; « #host » l'emporte sur les règles à classes de shell.css
+   sans qu'on ait à les recopier. Contrôle : scripts/test-textes-hote.js (tailles réelles, lib/tailles-textes.js). */
+
+/* Plancher de tout texte de la toile, repris par chaque règle ci-dessous (suivi d'une taille de texte de 100 à 200 %). */
+#host .host-stage { --min: calc(28px * min(var(--ts, 1), 1.25)); }
+#host .host-stage-wrap[data-fit='flow'] .host-stage { --min: 16px; }
+
+/* ---------- Le « i » : l'explication sur demande ---------- */
+
+/* Au survol et au clavier, la tuile entière ouvre déjà l'infobulle : dans une tuile-bouton, le « i » ne se montre qu'au
+   doigt, où le survol n'existe pas. Zone de toucher : 60 px, rond dessiné de 44 px. */
+#host .host-i {
+  position: relative; flex: none; display: inline-grid; place-items: center; box-sizing: border-box; width: 44px; height: 44px; margin: 0; padding: 0;
+  border: 3px solid currentColor; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer;
+  font: 800 28px/1 var(--font-text); text-transform: none; letter-spacing: 0; text-shadow: none; box-shadow: none; -webkit-appearance: none; appearance: none;
+}
+#host .host-i::after { content: ''; position: absolute; inset: -8px; }
+#host .host-i:hover { color: var(--text); border-color: var(--ring); }
+#host .host-i:focus-visible { outline: 4px solid var(--ring); outline-offset: 2px; }
+#host .host-i.host-i--in { display: none; }
+@media (hover: none) { #host .host-i.host-i--in { display: inline-grid; position: absolute; top: 4px; right: 4px; z-index: 2; } }
+/* Une seule explication par tuile : là où la fenêtre des chances a déjà son rond (odds.js), le nôtre s'efface. */
+#host .host-option:has(.odds-i) > .host-i { display: none; }
+#host .host-tip { max-width: 640px; padding: 20px 26px; font: 500 var(--fs-text)/1.35 var(--font-text); }
+#host .host-tip .host-tip__title { font: 700 var(--fs-val)/1.15 var(--font-b); }
+
+/* ---------- Cartes d'options : nom, dessin, valeur ---------- */
+
+/* NOTE 2026-12 (2.13.3, E6) : une seule carte pour Règles, Terrain et Stats. Le nom et le « i » en haut, le dessin entre
+   ‹ et ›, la valeur dessous sur toute la largeur, les points. Le dessin absorbe la hauteur : la carte ne déborde jamais.
+   La face (un bouton) garde sa boîte, sous les flèches : display: contents lui ôterait son focus. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-cards='1'] .host-option.host-card:not(.host-card--pick, .host-card--nums) {
+  display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'label label label' 'prev face next' 'dots dots dots';
+  align-items: center; align-content: stretch; justify-items: stretch; gap: 4px 6px; flex: 1 1 0; min-width: 0; max-width: none; min-height: 0; padding: 8px 10px 10px;
+}
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-cards='1'] .host-card:not(.host-card--pick, .host-card--nums) > .host-card__label { grid-area: label; min-height: 44px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-cards='1'] .host-card:not(.host-card--pick, .host-card--nums) .host-card__cursor { display: contents; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-cards='1'] .host-card:not(.host-card--pick, .host-card--nums) .host-option__btn { z-index: 1; align-self: center; width: 48px; height: 64px; margin-bottom: calc(var(--fs-val) * 1.1); }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-cards='1'] .host-card:not(.host-card--pick, .host-card--nums) .host-option__btn:first-child { grid-area: prev; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-cards='1'] .host-card:not(.host-card--pick, .host-card--nums) .host-option__btn:last-child { grid-area: next; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-cards='1'] .host-card:not(.host-card--pick, .host-card--nums) .host-card__face {
+  grid-area: 2 / 1 / 3 / -1; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: 'icon' 'value';
+  align-items: center; justify-items: center; align-self: stretch; gap: 2px; width: 100%; min-height: 0; padding: 0; text-align: center;
+}
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-cards='1'] .host-card:not(.host-card--pick, .host-card--nums) .host-card__face > .host-option__icon { grid-area: icon; position: relative; display: grid; place-items: center; width: calc(100% - 116px); height: 100%; min-height: 56px; margin: 0; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-cards='1'] .host-card:not(.host-card--pick, .host-card--nums) .host-card__face > .host-option__icon > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-cards='1'] .host-card:not(.host-card--pick, .host-card--nums) .host-card__face > .host-option__icon:empty { display: none; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-cards='1'] .host-card:not(.host-card--pick, .host-card--nums) .host-card__face > .host-card__value { grid-area: value; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-cards='1'] .host-card:not(.host-card--pick, .host-card--nums) > :is(.host-card__dots, .host-card__bar) { grid-area: dots; justify-self: center; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-cards='1'] .host-card:not(.host-card--pick, .host-card--nums) > .host-i { position: absolute; top: 8px; right: 8px; z-index: 2; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-cards='1'] .host-card:not(.host-card--pick, .host-card--nums).host-card--cycle .host-card__face:not(:disabled)::after { top: 4px; right: 10px; font-size: 34px; }
+#host .host-stage .host-card .host-card__label {
+  display: flex; align-items: center; justify-content: center; font: 700 var(--min)/1.1 var(--font-text); color: var(--text); padding: 0 44px;
+}
+#host .host-stage .host-card .host-card__value { font: 700 var(--fs-val)/1.1 var(--font-t); overflow-wrap: normal; word-break: normal; hyphens: manual; }
+/* NOTE 2026-12-25 (D-465, TR-07) : une valeur sans effet à cet effectif reste montrée, éteinte, sa raison dessous en clair. */
+#host .host-stage .host-card__why { display: block; font: 600 var(--min)/1.1 var(--font-text); color: var(--text); }
+#host .host-stage .host-card.is-off :is(.host-option__icon, .host-card__dots, .host-card__bar) { opacity: 0.4; filter: grayscale(1); }
+#host .host-stage-wrap:not([data-fit='flow']) .host-size__words--head > .host-size__note { font-size: 28px; line-height: 1.15; }
+#host .host-stage .host-recap__line--miss { color: var(--yellow, var(--text)); }
+
+/* Une page d'une seule option : ses valeurs en grandes cartes, mêmes tailles. */
+#host .host-stage .host-card--pick .host-card__label { padding: 0; }
+
+/* Tuile d'un choix multiple (set) : le dessin, le nom, ses points. Éteinte : le dessin pâlit, le nom reste lisible. */
+#host .host-stage .host-options[data-cards='1'] .host-option--case { position: relative; opacity: 1; filter: none; }
+#host .host-stage .host-options[data-cards='1'] .host-option--case:not(.is-on) .host-option__icon { opacity: 0.4; filter: saturate(0.5); }
+#host .host-stage .host-option--case .host-option__label {
+  font: 700 max(var(--min), min(var(--min), calc(180cqi / var(--wl, 1))))/1.1 var(--font-text); overflow-wrap: normal; word-break: normal; hyphens: manual;
+}
+#host .host-stage .host-option--case .host-option__pips { min-height: 12px; gap: 5px; }
+#host .host-stage .host-option--case .host-option__pips > i { width: 12px; height: 12px; }
+#host .host-stage .host-options__row-title { font: 700 max(var(--min), calc(var(--fs-val) * var(--tk, 1)))/1.1 var(--font-t); color: var(--text); }
+
+/* ---------- Terrain : les dispositions, l'aperçu, les pièces ---------- */
+
+/* NOTE 2026-12 (2.13.3, E3) : « donner plus de place à la visualisation des types de terrains comme cours, etc. Parce que
+   là on les voit très mal ». Trois colonnes sur toute la hauteur du corps (660 px) : les dispositions, une carte de 124 px
+   chacune (dessin carré de 112 px et son nom) ; l'aperçu, qui prend tout le reste, titre compris ; à droite, sous le titre
+   et la taille, les pièces (objets du terrain, caisses, décor). Aucune phrase : le « i » et l'infobulle les gardent.
+   « L'aperçu à gauche, le curseur de vignettes de 56 px dessous » (PROTOCOL §50.7) est DEPRECATED 2026-12. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-stage__body:has(> .host-options-box[data-terrain='1']:not(.hidden) > .host-options:is([data-tpage='vue'], [data-tpage='salle'])) { grid-template-columns: minmax(0, 1fr) 700px; grid-template-rows: auto minmax(0, 1fr); column-gap: 20px; row-gap: 16px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stage__body:has(> .host-options-box[data-terrain='1']:not(.hidden) > .host-options:is([data-tpage='vue'], [data-tpage='salle'])) > .host-step { grid-column: 2; grid-row: 1; position: relative; z-index: 1; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stage__body:has(> .host-options-box[data-terrain='1']:not(.hidden) > .host-options:is([data-tpage='vue'], [data-tpage='salle'])) > .host-join:not(.is-open) { display: none; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stage__body:has(> .host-options-box[data-terrain='1']:not(.hidden) > .host-options:is([data-tpage='vue'], [data-tpage='salle'])) > .host-options-box {
+  grid-column: 1 / -1; grid-row: 1 / -1; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; gap: 16px 20px;
+}
+#host .host-stage-wrap:not([data-fit='flow']) .host-stage__body:has(> .host-options-box[data-terrain='1']:not(.hidden) > .host-options:is([data-tpage='vue'], [data-tpage='salle'])) > .host-options-box > .host-options {
+  grid-column: 1 / -1; grid-row: 1 / -1; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; gap: 16px 20px; align-items: stretch; min-height: 0;
+}
+#host .host-stage-wrap:not([data-fit='flow']) .host-stage__body:has(> .host-options-box[data-terrain='1']:not(.hidden) > .host-options:is([data-tpage='vue'], [data-tpage='salle'])) .host-terrain__live { grid-column: 1; grid-row: 1 / -1; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stage__body:has(> .host-options-box[data-terrain='1']:not(.hidden) > .host-options:is([data-tpage='vue'], [data-tpage='salle'])) .host-terrain__parts { grid-column: 2; grid-row: 2; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-tpage='vue'] > .host-terrain__live { display: grid; grid-template-columns: 312px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 20px; min-height: 0; }
+/* Jeu à taille réglable sans dispositions : l'aperçu prend les deux colonnes. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-tpage='vue'] > .host-terrain__live > .host-terrain__sizebox:first-child { grid-column: 1 / -1; }
+#host .host-terrain__sizebox, #host .host-size { min-height: 0; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-terrain__sizebox > .host-size > .host-size__plot { align-content: center; justify-content: center; }
+
+/* Cartes des dispositions : l'une sous l'autre, cinq au plus à l'écran. */
+#host .host-stage .host-terrain__cours { min-height: 0; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-cours { display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 0; background: none; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-cours__band { flex: 1 1 0; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 10px; min-height: 0; overflow: visible; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-cours__item {
+  flex: 0 1 124px; flex-direction: row; align-items: center; gap: 12px; min-height: 0; padding: 4px 10px 4px 4px; text-align: left;
+  border: 4px solid var(--s-line); border-radius: var(--r-ctl); background: var(--s-card); color: var(--text); opacity: 1;
+}
+/* La bande d'avant cachait les noms et les cartes éloignées du choix (shell.css, .host-terrain__live) : les cinq se montrent. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-terrain__live .host-cours__band > .host-cours__item { display: flex; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-terrain__live .host-cours__item > .host-cours__nm { display: block; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-cours__item > :first-child { flex: none; width: auto; height: 100%; aspect-ratio: 1; border-radius: 12px; object-fit: contain; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-cours__item.is-on { transform: none; border-color: var(--face); background: var(--s-card-2); box-shadow: 0 0 0 3px var(--face); }
+#host .host-stage-wrap:not([data-fit='flow']) .host-cours__item:hover:not(.is-on):not(:disabled) { border-color: var(--ring); opacity: 1; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-cours__item.is-off { opacity: 0.35; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-cours__arrow { flex: none; min-height: 48px; }
+#host .host-stage .host-cours__nm { min-width: 0; font: 700 var(--min)/1.1 var(--font-text); text-align: left; overflow-wrap: normal; }
+
+/* Règles de la taille : graduations de 28 px, bulle de la valeur en cours, dans les 56 px de SIZE_AXIS (shell.js). */
+#host .host-stage-wrap:not([data-fit='flow']) .host-size__plot { grid-template-columns: 56px auto; grid-template-rows: auto 56px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-size__axis--x { height: 56px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-size__axis--y { width: 56px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-size__tick { font: 700 28px/1 var(--font-text); }
+#host .host-stage-wrap:not([data-fit='flow']) .host-size__axis--x .host-size__tick { top: 18px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-size__axis--y .host-size__tick { right: 16px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-size__bubble { min-width: 46px; height: 40px; padding: 0 6px; border-radius: 20px; font: 800 30px/1 var(--font-text); }
+#host .host-stage-wrap:not([data-fit='flow']) .host-size__axis--x .host-size__bubble { top: 12px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-size__axis--y .host-size__bubble { right: 6px; }
+#host .host-stage .host-size__big { font: 800 var(--fs-val)/1.1 var(--font-t); }
+
+/* Pièces du terrain : une seule grille de douze colonnes pour tous les groupes (leurs titres restent aux lecteurs
+   d'écran). Quatre tuiles par rangée ; un groupe de trois cases se partage la rangée ; trois cartes à valeur par rangée. Les
+   rangées partent de leur plus petite hauteur (dessin de 44 px, 56 dans une carte) et se partagent le reste : à huit
+   objets, trois caisses et trois cartes, 495 des 564 px de la zone, et un nom sur deux lignes tient encore.
+   NOTE 2026-12-25 (2.14.2) : avec les Spéciaux, une cinquième rangée rognait les cartes (534 px de zone à cette étape,
+   vu à l'écran). Une caisse et une case sans cran mettent leur dessin à gauche du nom, et une rangée ne descend plus
+   sous son contenu (min-content). */
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-tpage='vue'] > .host-terrain__parts {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: minmax(min-content, auto); align-content: stretch; gap: 8px; min-height: 0;
+}
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-tpage='vue'] > .host-terrain__parts :is(.host-options__group, .host-options__tiles) { display: contents; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-tpage='vue'] > .host-terrain__parts .host-option--case {
+  grid-column: span 3; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(44px, 1fr) auto auto; grid-template-areas: 'icon' 'label' 'pips';
+  justify-items: center; align-items: center; gap: 2px; min-width: 0; min-height: 0; padding: 2px 2px 3px;
+}
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-tpage='vue'] > .host-terrain__parts .host-options__tiles:has(> .host-option--case:nth-child(3)):not(:has(> .host-option--case:nth-child(4))) > .host-option--case {
+  grid-column: span 4; grid-template-columns: 46px auto; grid-template-rows: auto auto; grid-template-areas: 'icon label' 'icon pips'; justify-content: center; gap: 2px 6px;
+}
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-tpage='vue'] > .host-terrain__parts .host-option--case:not(.host-option--steps) {
+  grid-column: span 6; grid-template-columns: 52px auto; grid-template-rows: minmax(44px, 1fr); grid-template-areas: 'icon label'; justify-content: center; gap: 2px 10px;
+}
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-tpage='vue'] > .host-terrain__parts .host-option--case:not(.host-option--steps) .host-option__label { grid-area: label; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-tpage='vue'] > .host-terrain__parts .host-option--case .host-option__icon { grid-area: icon; position: relative; width: 100%; height: 100%; min-height: 44px; aspect-ratio: auto; margin: 0; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-tpage='vue'] > .host-terrain__parts .host-option--case .host-option__icon > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-tpage='vue'] > .host-terrain__parts .host-option.host-card:not(.host-card--pick, .host-card--nums) { grid-column: span 4; padding: 2px 6px 5px; grid-template-columns: 38px minmax(0, 1fr) 38px; gap: 2px 4px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-tpage='vue'] > .host-terrain__parts .host-option.host-card:not(.host-card--pick, .host-card--nums) > .host-card__label { justify-content: flex-start; min-height: 32px; padding: 0 0 0 6px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-tpage='vue'] > .host-terrain__parts .host-option.host-card:not(.host-card--pick, .host-card--nums) .host-card__face { grid-template-rows: minmax(48px, 1fr) auto; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-tpage='vue'] > .host-terrain__parts .host-option.host-card:not(.host-card--pick, .host-card--nums) .host-card__face > .host-option__icon { width: calc(100% - 88px); }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-tpage='vue'] > .host-terrain__parts .host-option.host-card:not(.host-card--pick, .host-card--nums) .host-option__btn { width: 38px; height: 56px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-tpage='vue'] > .host-terrain__parts .host-option.host-card:not(.host-card--pick, .host-card--nums) > .host-i { top: 4px; right: 4px; width: 38px; height: 38px; }
+
+/* Terrain sans taille réglable (une salle, un niveau) : le même partage, l'aperçu seul à gauche. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-tpage='salle'] > .host-terrain__live { display: grid; place-items: center; min-height: 0; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-tpage='salle'] .host-terrain__preview { width: 100%; height: 100%; justify-content: center; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-tpage='salle'] .host-terrain__shot { width: min(100%, 1076px); }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-tpage='salle'] .host-option.host-card:not(.host-card--pick, .host-card--nums) { min-height: 230px; }
+
+/* ---------- Règles et Stats ---------- */
+
+/* Règles : un ou deux panneaux de même hauteur, leurs cartes en rangées égales ; la page tient dans ses 564 px quel que
+   soit le nombre de cartes, le dessin seul grandit ou rétrécit. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-options-box:not([data-terrain='1']) > .host-options[data-cards='1'] { flex: 1 1 0; min-height: 0; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options-box:not([data-terrain='1']) > .host-options[data-cards='1']:not([data-panels='1'], [data-statlay='1']) > .host-options__row { flex: 1 1 0; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options-box:not([data-terrain='1']) > .host-options[data-cards='1']:not([data-panels='1'], [data-statlay='1']) > .host-options__row > .host-options__tiles { flex: 1 1 0; align-items: stretch; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options-box:not([data-terrain='1']) > .host-options[data-cards='1']:not([data-panels='1'], [data-statlay='1']) .host-option.host-card:not(.host-card--pick, .host-card--nums) { max-width: 460px; max-height: 420px; align-self: center; height: 100%; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-panels='1'] { grid-template-rows: minmax(0, 1fr); align-items: stretch; gap: 18px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-panels='1'] > .host-options__row { padding: 12px 16px 16px; gap: 10px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-panels='1'] > .host-options__row > .host-options__tiles {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); flex: 1 1 0; gap: 10px; min-height: 0;
+}
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-panels='1'] > .host-options__row > .host-options__tiles:has(> :nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* Stats : à gauche les persos et leurs valeurs, à droite une carte par stat, quatre par rangée. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-statlay='1'] { grid-template-columns: 520px minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: minmax(0, 1fr); column-gap: 24px; row-gap: 10px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-statlay='1'] > .host-stat { grid-row: 1 / -1; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-statlay='1']:not(:has(> .host-options__row:nth-of-type(2))) { grid-template-rows: minmax(0, 1fr); }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options[data-statlay='1'] > .host-options__row > .host-options__tiles {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); flex: 1 1 0; gap: 12px; min-height: 0;
+}
+/* La colonne des persos : boutons et « Pour tous » sur une ligne, puis une carte par joueur (deux par rangée dès trois).
+   À huit, 256 × 120 px chacune : pseudo de 28 px, sept valeurs de 32 px sur deux lignes. Le pseudo d'un seul long mot
+   finit en points de suite plutôt que d'ajouter une ligne ; son Skin et sa couleur disent toujours qui c'est. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-stat { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: center; gap: 10px 16px; min-height: 0; }
+#host .host-stage .host-stat__btn { min-height: 48px; padding: 6px 18px; font: 700 var(--min)/1 var(--font-text); }
+#host .host-stage .host-stat__sub { font: 700 var(--min)/1.1 var(--font-text); color: var(--text); }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stat__list { grid-column: 1 / -1; align-self: stretch; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 200px); align-content: start; gap: 10px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stat__card { align-items: center; min-width: 0; min-height: 0; padding: 12px 16px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stat__card .host-stat__num { width: 44px; height: 44px; font: 800 28px/1 var(--font-text); }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stat__card.is-bench .host-stat__num { width: auto; padding: 0 12px; border-radius: 22px; font-size: 28px; }
+#host .host-stage .host-stat__name { font: 700 var(--min)/1.15 var(--font-text); overflow-wrap: normal; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stat__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stat__grid { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stat__it { gap: 6px; font: 800 36px/1 var(--font-text); }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stat__it .host-picto { width: 38px; height: 38px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stat__it .host-stat__sq { width: 28px; height: 28px; margin: 4px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stat__list:has(> .host-stat__card:nth-child(3)) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); align-content: stretch; gap: 8px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stat__list:has(> .host-stat__card:nth-child(3)) .host-stat__card { grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 6px 8px; padding: 6px 8px; border-width: 3px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stat__list:has(> .host-stat__card:nth-child(3)) .host-stat__num { width: 34px; height: 34px; font-size: 28px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stat__list:has(> .host-stat__card:nth-child(3)) .host-stat__grid { gap: 6px 10px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stat__list:has(> .host-stat__card:nth-child(3)) .host-stat__it { gap: 4px; font-size: 36px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stat__list:has(> .host-stat__card:nth-child(3)) .host-stat__it .host-picto { width: 32px; height: 32px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stat__list:has(> .host-stat__card:nth-child(5)) { gap: 6px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stat__list:has(> .host-stat__card:nth-child(5)) .host-stat__card { gap: 2px 6px; padding: 4px 6px; border-width: 2px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stat__list:has(> .host-stat__card:nth-child(5)) .host-stat__num { width: 32px; height: 32px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stat__list:has(> .host-stat__card:nth-child(5)) .host-stat__grid { gap: 0 8px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stat__list:has(> .host-stat__card:nth-child(5)) .host-stat__it { gap: 3px; font-size: 32px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stat__list:has(> .host-stat__card:nth-child(5)) .host-stat__it .host-picto { width: 27px; height: 27px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stat__list:has(> .host-stat__card:nth-child(5)) .host-stat__it .host-stat__sq { width: 21px; height: 21px; margin: 3px; }
+
+/* ---------- Mode : la carte est une image, un nom, une pastille ---------- */
+
+#host .host-stage-wrap:not([data-fit='flow']) .host-variant > .host-variant__art { flex: 1 1 0; height: auto; min-height: 120px; max-height: none; }
+#host .host-stage .host-variant-slot { position: relative; }
+#host .host-stage .host-variant-slot > .host-i { position: absolute; top: 14px; left: 14px; z-index: 2; background: color-mix(in srgb, var(--bg) 80%, transparent); color: var(--text); }
+#host .host-stage .host-variant__obj-name { font: 700 max(var(--min), calc(32px * var(--tk, 1)))/1.1 var(--font-t); }
+#host .host-stage .host-variant__obj-arrow { font-size: var(--min); }
+
+/* ---------- Groupe : les grands jeux d'abord, en grand ; les petits repliés ---------- */
+
+/* NOTE 2026-12 (2.13.3, E19) : douze colonnes ; un grand jeu seul prend la rangée (image à gauche, 700 × 394, nom de
+   56 px), deux se partagent la rangée, trois ou quatre aussi. Dessous, un bouton « Petits jeux » et leur nombre. */
+#host .host-stage .host-grid { gap: 16px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-pick > .host-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-grid > li { grid-column: span 3; min-width: 0; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stage__body:has(> .host-join:not(.hidden):not(.is-open)) .host-grid > li { grid-column: span 6; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-grid > :is(.host-grid__more, .host-grid__item--big, .host-grid__wait) { grid-column: 1 / -1; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-grid[data-big='2'] > .host-grid__item--big { grid-column: span 6; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-grid[data-big='3'] > .host-grid__item--big { grid-column: span 4; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-grid[data-big='4'] > .host-grid__item--big { grid-column: span 3; }
+#host .host-stage .host-tile { width: 100%; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-pick .host-tile { grid-template-columns: 128px minmax(0, 1fr); gap: 2px 14px; min-height: 104px; padding: 8px 14px 8px 8px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-pick .host-tile__shot { width: 128px; height: 84px; }
+#host .host-stage .host-tile--flat .host-tile__shot { image-rendering: auto; }
+#host .host-stage .host-tile .host-tile__title { font-size: var(--min); line-height: 1.12; }
+#host .host-stage .host-tile .host-tile__facts { font: 700 var(--min)/1.12 var(--font-text); }
+#host .host-stage-wrap:not([data-fit='flow']) .host-pick .host-tile--big { grid-template-columns: 700px minmax(0, 1fr); gap: 8px 40px; padding: 14px 40px 14px 14px; border-width: 4px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stage__body:has(> .host-join:not(.hidden):not(.is-open)) .host-pick .host-tile--big { grid-template-columns: 480px minmax(0, 1fr); gap: 8px 28px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-pick .host-tile--big .host-tile__shot { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-pick .host-tile--big .host-tile__title { font-size: calc(var(--fs-h1) * var(--tk, 1)); line-height: 1.05; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-pick .host-tile--big .host-tile__facts { font-size: var(--fs-val); }
+#host .host-stage-wrap:not([data-fit='flow']) .host-grid:not([data-big='1']) .host-tile--big { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; padding: 12px 12px 18px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-grid:not([data-big='1']) .host-tile--big .host-tile__shot { grid-row: auto; height: 260px; aspect-ratio: auto; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-grid:not([data-big='1']) .host-tile--big .host-tile__title { font-size: calc(var(--fs-h2) * var(--tk, 1)); }
+#host .host-stage .host-grid__fold {
+  display: flex; align-items: center; gap: 16px; width: 100%; min-height: 72px; padding: 0 28px; border: 3px solid var(--s-line); border-radius: var(--r-ctl);
+  background: transparent; color: var(--text); font: 700 var(--fs-val)/1.1 var(--font-text); text-align: left; cursor: pointer;
+}
+#host .host-stage .host-grid__fold::after { content: ''; flex: none; width: 16px; height: 16px; margin-left: auto; border: solid currentColor; border-width: 0 5px 5px 0; transform: translateY(-4px) rotate(45deg); }
+#host .host-stage .host-grid__fold[aria-expanded='true']::after { transform: translateY(4px) rotate(-135deg); }
+#host .host-stage .host-grid__fold:hover { border-color: var(--ring); }
+#host .host-stage .host-grid__fold:focus-visible { outline: 5px solid var(--ring); outline-offset: 4px; }
+#host .host-stage .host-grid__count { color: var(--muted); font-variant-numeric: tabular-nums; }
+#host .host-stage-wrap[data-fit='flow'] .host-grid__fold { min-height: 52px; padding: 0 16px; }
+#host .host-stage-wrap[data-fit='flow'] .host-tile--big .host-tile__title { font-size: var(--fs-val); }
+#host .host-stage .host-party-head .host-game__title { display: inline-flex; align-items: center; gap: 18px; }
+
+
+
+
+/* ---------- Accueil : joueurs, code et lien ---------- */
+
+#host .host-stage .host-player__name { font-size: max(var(--min), 30px); }
+#host .host-stage .host-players--chips :is(.host-player__name, .host-player__kind, .host-player__next, .host-player__level) { font-size: var(--min); }
+/* Cartes de l'accueil, jusqu'à huit places : accueil.css (E48). */
+
+/* NOTE 2026-12 (2.13.3, Y34) : pastilles du pied en largeur, quatre par rangée. La bouille au-dessus du pseudo, huit de
+   front, laissait 117 px à un pseudo, qui tombait à 15 px. Une pastille fait 293 px (rangée de 1 210) : bouille de 36,
+   numéro de 32, 195 px de pseudo, douze lettres à 28 px ; seul un pseudo de lettres larges finit en points de suite, son
+   numéro et sa couleur disent toujours qui c'est. Deux rangées de 54 px : les 116 px d'avant. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: auto; align-items: stretch; gap: 8px 12px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips > .host-player:not(.host-player--empty) {
+  flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; align-content: center; gap: 2px 6px; height: auto; min-height: 54px; padding: 4px 6px; text-align: left;
+}
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips .host-avatar { position: static; flex: none; width: 36px; height: 36px; margin: 0; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips .host-player > .host-player__name { display: block; flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips .host-player__chef { top: -8px; left: 7px; width: 34px; height: 22px; }
+/* NOTE 2026-12 (2.13.3, vu dans Chrome, état 72) : « Faire hôte » en toutes lettres mangeait la pastille et « ANNA »
+   finissait en « A… ». Dans une pastille, la couronne seule le dit (le mot reste pour les lecteurs d'écran et la bulle ;
+   la question « Céder le rôle d'hôte à ANNA ? » s'écrit en entier avant tout effet). */
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips .host-lead__ask { position: relative; width: 46px; min-width: 46px; min-height: 44px; height: 44px; padding: 0; font-size: 0; color: transparent; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips .host-lead__ask::before {
+  content: ''; position: absolute; left: 10px; top: 13px; width: 26px; height: 17px; background: var(--yellow);
+  clip-path: polygon(0 100%, 0 22%, 24% 52%, 50% 0, 76% 52%, 100% 22%, 100% 100%);
+}
+/* La question prend sa propre rangée : à côté du pseudo, elle le poussait dehors. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips .host-lead:has(.host-lead__yes) { flex: 1 0 100%; margin-left: 0; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips .host-player > .host-player__rtt { position: static; flex: none; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips .host-player__far { position: static; order: 1; font-size: var(--min); }
+/* Le camp : son signe (● ou ◆) et le liseré du bas ; le fanion redisait la couleur. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips .host-player__flag { display: none; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips .host-player__team { font-size: var(--min); }
+/* Une IA : son Skin, prénom, ses cinq crans et « − » dans la pastille (deux rangées : dans le coin, il mordait la voisine). */
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips .host-player--bot > .host-avatar { width: 44px; height: 44px; margin: -4px 0; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips .host-player__level { min-height: 40px; padding: 0 6px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips .host-player__level::before { content: none; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips .host-player--bot > .host-player__remove { position: static; flex: none; width: 48px; height: 48px; margin: -4px; }
+/* Banc et connexion perdue : leur ligne sous le pseudo ; le temps restant à côté du pseudo. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips .host-player__next { order: 2; flex: 1 1 100%; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips .host-player > [data-away] { display: contents; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips .host-player > [data-away] > .host-player__away-what { order: 3; flex: 1 1 100%; font-size: var(--min); line-height: 1.1; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips .host-player > [data-away] > .host-player__away-time { order: 0; flex: none; font-size: var(--min); }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips .host-player:has(> [data-away]) > .host-avatar { display: none; }
+/* « Retirer du groupe ? » couvre deux colonnes et deux rangées : la question et ses deux boutons y tiennent. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips > .host-player.is-asking { grid-column: span 2; min-height: 112px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips > .host-player--empty { grid-column: 1 / -1; justify-self: start; height: auto; min-height: 54px; padding: 0 28px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips > .host-player--add { grid-column: auto; width: 96px; padding: 0; }
+/* 2.13.3 (E7 : « à droite de l'affichage des joueurs ») : à quatre places prises, le « + » tombait seul sous le premier
+   joueur et ouvrait une rangée pour lui ; il prend une cinquième colonne, à droite. Pas quand une pastille s'élargit (« Retirer du
+   groupe ? », « Connexion perdue ») : elle a besoin de la largeur, et une pastille tomberait dans la colonne étroite. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips:has(> .host-player--add:nth-child(5)):not(:has(.is-asking, [data-away])) { grid-template-columns: repeat(4, minmax(0, 1fr)) 72px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--chips > .host-player--add:nth-child(5) { width: 72px; }
+#host .host-stage .host-join > .host-join__link { font-size: var(--min); }
+#host .host-stage .host-join > .host-join__title { font-size: max(var(--min), calc(var(--fs-h2) * var(--tk))); }
+#host .host-stage .host-join.is-open::after { font-size: 28px; }
+#host .host-stage-wrap[data-fit='flow'] .host-stage :is(.host-player__name, .host-player__name[data-len]) { font-size: 20px; }
+#host .host-stage-wrap[data-fit='flow'] .host-stage .host-players--chips .host-player__name { font-size: 16px; }
+#host .host-stage-wrap[data-fit='flow'] .host-stage .host-join.is-open::after { font-size: 16px; }
+
+/* Barre des touches du pied : une seule ligne. */
+#host .host-stage .host-keybar { flex-wrap: nowrap; gap: 6px 26px; font-size: var(--min); }
+/* NOTE 2026-12-23 (2.13.3, vu à l'écran) : à l'accueil, le pied n'a que la colonne de droite et « Jouer au clavier »
+   sortait de l'écran. « M Son » cède la place : le bouton « Son » est juste au-dessus, et la touche agit toujours. */
+#host[data-step='accueil'] .host-stage-wrap:not([data-fit='flow']) .host-keybar__item[data-key='M'] { display: none; }
+
+/* ---------- Équipes ---------- */
+
+/* NOTE 2026-12 (2.13.3, Y34) : une équipe de 3 ou 4 range ses cartes deux par deux, la bouille à gauche, le pseudo et la
+   mention à droite : quatre de front laissaient 170 px à un pseudo, qui tombait à 20 px. */
+#host .host-stage .host-camps__size { font-size: max(36px, calc(var(--fs-h2) * var(--tk) * 0.9)); }
+#host .host-stage-wrap[data-fit='flow'] .host-camps__size { font-size: 20px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-camps__list:is([data-cols='3'], [data-cols='4']) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-camps__list:is([data-cols='3'], [data-cols='4']) .host-camps__seat.host-camps__card {
+  grid-template-columns: minmax(52px, 34%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr); column-gap: 12px; row-gap: 4px; padding: 6px 10px; justify-items: start; text-align: left;
+}
+/* 2.14.0 (D-419) : une équipe inégale peut compter de cinq à sept cartes : quatre par rangée, la mention laissée au pied. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-camps__list[data-many='1']:is([data-cols='3'], [data-cols='4']) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#host .host-stage-wrap:not([data-fit='flow']) .host-camps__list[data-many='1']:is([data-cols='3'], [data-cols='4']) .host-camps__seat.host-camps__card { grid-template-columns: 44px minmax(0, 1fr); column-gap: 6px; padding: 6px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-camps__list[data-many='1'] .host-camps__kind { display: none; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-camps__list:is([data-cols='3'], [data-cols='4']) .host-camps__face { grid-area: 1 / 1 / -1 / 2; min-height: 0; overflow: hidden; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-camps__list:is([data-cols='3'], [data-cols='4']) .host-camps__seat.host-camps__card .host-camps__name { grid-area: 2 / 2; font-size: max(var(--min), calc(32px * min(1, 9 / var(--name-len, 9)))); }
+#host .host-stage-wrap:not([data-fit='flow']) .host-camps__list:is([data-cols='3'], [data-cols='4']) .host-camps__kind { grid-area: 3 / 2; padding: 0 12px; font-size: var(--min); line-height: 1.15; }
+
+/* Texte à 150 ou 200 % : ~150 px pour deux rangées. La mention (« IA · niveau 3 ») se lit déjà à la pastille du pied. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-stage[data-text='big'] .host-camps__list:is([data-cols='3'], [data-cols='4']) .host-camps__kind { display: none; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-stage[data-text='big'] .host-camps__list:is([data-cols='3'], [data-cols='4']) .host-camps__seat.host-camps__card { padding: 2px 10px; row-gap: 0; }
+
+/* ---------- Manche : la bande des outils, sous le jeu ---------- */
+
+/* NOTE 2026-12 (2.13.3, E6) : hors de la toile, un pixel ne grandit pas avec l'écran : 12 px sur un téléviseur ne se
+   lisaient pas. La taille suit la hauteur, comme la toile (28 px sur 1 080), et la bande avec elle. */
+@media (min-width: 1000px) and (min-height: 600px) {
+  #host:not(.host--solo)[data-view='game'] { --bar-fs: clamp(16px, 2.6vh, 56px); --host-bar: max(52px, 5.2vh); }
+  #host:not(.host--solo)[data-view='game'] .host-top .host-tool { min-height: calc(var(--host-bar) - 10px); font-size: var(--bar-fs); }
+  #host:not(.host--solo)[data-view='game'] .host-top > .host-keybar { flex-wrap: nowrap; font-size: var(--bar-fs); }
+  #host:not(.host--solo)[data-view='game'] .host-mini { bottom: 5px; max-height: calc(var(--host-bar) - 10px); padding: 2px 14px; }
+  #host:not(.host--solo)[data-view='game'] .host-mini:has(.host-mini__qr:not(.hidden)) { max-height: none; padding: 10px 14px; }
+  #host:not(.host--solo)[data-view='game'] :is(.host-mini__label, .host-mini__code) { font-size: var(--bar-fs); }
+  #host:not(.host--solo)[data-view='game'] .host-mini__link { font-size: var(--bar-fs); width: calc(var(--bar-fs) * 24); }
+  #host:not(.host--solo)[data-view='game'] .host-causes { bottom: 5px; max-width: 34vw; height: calc(var(--host-bar) - 10px); }
+  #host:not(.host--solo)[data-view='game'] .host-cause { font-size: var(--bar-fs); }
+  #host:not(.host--solo)[data-view='game'] :is(.host-toast, .host-ask__text, .host-ask__count, .host-ask__warn, .host-ask .btn, .host-ask__input, .host-stagecard__n, .host-stagecard__news) { font-size: var(--bar-fs); line-height: 1.2; }
+  #host:not(.host--solo)[data-view='game'] .host-ask { width: min(calc(100% - 24px), calc(var(--bar-fs) * 26)); }
+  /* Équipes : le signe et les pseudos, sur une ligne entre « Rejoindre » (10 em) et les outils ; toute la bande quand ils
+     sont effacés. Un pseudo trop large finit en points de suite, sa couleur reste. */
+  #host:not(.host--solo)[data-view='game'] .host-teambar {
+    left: calc(var(--bar-fs) * 10.5); right: calc(var(--bar-fs) * 22); bottom: 5px; max-width: none; height: calc(var(--host-bar) - 10px); transform: none; justify-content: center;
+  }
+  #host:not(.host--solo)[data-view='game'][data-idle='yes'] .host-teambar { right: 16px; }
+  #host:not(.host--solo)[data-view='game'] .host-teambar__team { flex: 0 1 auto; flex-wrap: nowrap; padding: 0 12px; font-size: var(--bar-fs); }
+  #host:not(.host--solo)[data-view='game']:has(.host-teambar:not(.hidden)) .host-top > .host-keybar { display: none; }
+  /* « Qui a eu qui » et les équipes se posaient au même endroit : la cause passe devant, le temps qu'elle dure. */
+  #host:not(.host--solo)[data-view='game'] .host-play:has(.host-cause) > .host-teambar { visibility: hidden; }
+  /* Pastille du son : dans la bande, après « Rejoindre ». */
+  #host:not(.host--solo)[data-view='game'] .host-sound-pill { left: calc(var(--bar-fs) * 10.5); bottom: 5px; max-width: calc(100vw - var(--bar-fs) * 32.5); padding: 0.2em 0.8em; font-size: var(--bar-fs); }
+  #host:not(.host--solo)[data-view='game'] :is(.host-keys-hint, .host-tell) { font-size: var(--bar-fs); }
+  #host:not(.host--solo)[data-view='game'] .host-keys-hint { left: max(200px, calc(var(--bar-fs) * 10.5)); bottom: 5px; max-width: calc(100vw - var(--bar-fs) * 32.5); max-height: calc(var(--host-bar) - 10px); }
+  /* « Qui a eu qui » passe avant le rappel des touches : les deux ne tiennent pas côte à côte. */
+  #host:not(.host--solo)[data-view='game'] .host-play:has(.host-cause) ~ .host-top > .host-keybar, #host:not(.host--solo)[data-view='game']:has(.host-cause) .host-top > .host-keybar { display: none; }
+}
+
+/* ---------- Ce qui se pose hors de la toile : panne, son, équipes, visionneur ---------- */
+
+/* NOTE 2026-12 (2.13.3, E6) : « Connexion perdue » faisait 17 px sur un téléviseur, la pastille du son 21 : hors de la
+   toile, un texte suit la hauteur de l'écran, comme elle (28 px sur 1 080). */
+#host .host-teambar__team { font-size: max(16px, 2.6vh); }
+#host .host-teambar__player { min-width: 2.6em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#host:not(.host--solo) .host-banner { font-size: max(16px, 2.6vh); }
+#host:not(.host--solo):not([data-view='game']) .host-sound-pill { font-size: max(16px, 2.6vh); }
+#host:not(.host--solo):not([data-bilan]) .host-stage-wrap:not(.hidden) ~ .host-sound-pill { padding: 0.2em 0.9em; }
+#host:not(.host--solo):has(.host-banner:not(.hidden)) .host-stage-wrap:not(.hidden) ~ .host-sound-pill { top: calc(max(16px, 2.6vh) * 1.35 + 32px); }
+#host:not(.host--solo) .host-regard__badge { font-size: max(16px, 2.6vh); }
+#host.host--solo :is(.host-ask__text, .host-ask__count, .host-ask__warn, .host-ask .btn, .host-tell, .host-toast, .host-banner) { font-size: 16px; }
+
+/* ---------- Menu et réglages de l'écran ---------- */
+
+/* 28 et 36 px là aussi (26 : DEPRECATED 2026-12) ; au téléphone, --ts-p vaut 0,6 : 16,8 et 21,6 px. */
+#host .host-stage .host-setup { --p-note: var(--p-text); }
+#host .host-stage .host-setup__value { font-size: calc(36px * var(--ts-p)); white-space: nowrap; }
+#host .host-stage .host-setup__row:not([role='group']) { grid-template-columns: auto minmax(0, 1.1fr) minmax(0, 1fr) calc(112px * var(--ts-p)); }
+
+/* ---------- Pause ---------- */
+
+#host .host-stage :is(.host-pause__pad li, .host-pause__how-title, .host-pause__item-group, .host-pause__items li, .host-pause__kb) { font-size: var(--min); }
+#host .host-stage .host-pause__items li { line-height: 1.1; }
+#host .host-stage .host-pause__how-title { display: flex; align-items: center; gap: 14px; }
+
+/* ---------- Fin de partie : bilan et podium ---------- */
+
+#host .host-fin { --min: 28px; }
+#host .host-fin .host-fin__name { font-size: 34px; }
+#host .host-fin .host-fin__rank small { font-size: max(var(--min), 0.4em); }
+#host .host-fin :is(.host-fin__title, .host-fin__title strong, .host-fin__guest, .host-fin__gold small, .host-fin__notes, .host-fin__line, .host-fin__hint, .host-fin__points, .host-rematch) { font-size: var(--min); line-height: 1.15; }
+/* NOTE 2026-12 (2.13.3, Y34) : à cinq cartes et plus, le perso passe à gauche du rang et du pseudo : à la verticale, les
+   chiffres sortaient par le bas de la carte (340 px). Le détail de chacun (notes, provenance de l'or) est sur son téléphone. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-fin:is([data-count='5'], [data-count='6'], [data-count='7'], [data-count='8']) .host-fin__cards { grid-template-columns: repeat(4, minmax(0, 420px)); gap: 16px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-fin:is([data-count='5'], [data-count='6'], [data-count='7'], [data-count='8']) .host-fin__eyebrow { display: none; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-fin:is([data-count='5'], [data-count='6'], [data-count='7'], [data-count='8']) .host-fin__card {
+  display: grid; grid-template-columns: 136px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-auto-rows: auto; align-content: stretch; align-items: center; justify-items: center; column-gap: 10px; row-gap: 4px;
+}
+#host .host-stage-wrap:not([data-fit='flow']) .host-fin:is([data-count='5'], [data-count='6'], [data-count='7'], [data-count='8']) .host-fin__card > * { grid-column: 1 / -1; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-fin:is([data-count='5'], [data-count='6'], [data-count='7'], [data-count='8']) .host-fin__card > .host-fin__perso { grid-area: 1 / 1 / 3 / 2; align-self: stretch; min-height: 96px; max-height: none; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-fin:is([data-count='5'], [data-count='6'], [data-count='7'], [data-count='8']) .host-fin__card > .host-fin__rank { grid-area: 1 / 2; align-self: end; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-fin:is([data-count='5'], [data-count='6'], [data-count='7'], [data-count='8']) .host-fin__card > .host-fin__name { grid-area: 2 / 2; align-self: start; font-size: 32px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-fin:is([data-count='5'], [data-count='6'], [data-count='7'], [data-count='8']) :is(.host-fin__gold, .host-fin__grade) { font-size: 28px; line-height: 1.1; white-space: nowrap; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-fin:is([data-count='5'], [data-count='6'], [data-count='7'], [data-count='8']) :is(.host-fin__gold, .host-fin__grade) strong { font-size: 36px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-fin:is([data-count='5'], [data-count='6'], [data-count='7'], [data-count='8']) :is(.host-fin__gold small, .host-fin__notes, .host-fin__title ~ .host-fin__title) { display: none; }
+
+#host .host-stage .host-podium__name { font-size: 36px; }
+#host .host-stage :is(.host-podium__award, .host-podium__wins, .host-podium__score, .host-podium__row-rank, .host-podium__row-score, .host-podium__row-name, .host-podium__hint, .host-podium__side-title, .host-podium__durable) { font-size: var(--min); }
+
+/* ---------- Paris ---------- */
+
+/* NOTE 2026-12 (2.13.3, E6) : une ligne par joueur, le pseudo et ce qu'il fait en haut, son grade et son or dessous. À cinq
+   et plus, deux colonnes : pseudo, or, état ; le grade reste dans la vue « Joueurs » et sur chaque téléphone. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-bet { grid-template-columns: minmax(0, 600fr) minmax(0, 440fr) minmax(0, 640fr); }
+#host .host-stage :is(.host-bet__title, .host-bet__rank, .host-bet__grade, .host-bet__state, .host-bet__wait, .host-bet__cap, .host-bet__none, .host-bet__trow--head, .host-bet__who, .host-bet__xp, .host-bet__net, .host-bet__pot-word, .ar-grade__name) { font-size: var(--min); line-height: 1.15; }
+#host .host-stage .host-bet__title { display: flex; align-items: center; gap: 14px; }
+#host .host-stage .host-bet__table.is-few .host-bet__xp { font-size: 42px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-bet__table:not(.is-few, .is-wide) .host-bet__xp { white-space: nowrap; }
+#host .host-stage .host-bet__trow--pot .host-bet__who { color: var(--yellow); }
+#host .host-stage-wrap:not([data-fit='flow']) .host-bet__board:not(:has(> :nth-child(5))) .host-bet__row {
+  grid-template-columns: 32px 60px minmax(0, 1fr) auto; grid-template-areas: 'rank face name state' 'rank face grade gold'; row-gap: 4px; padding: 6px 14px;
+}
+#host .host-stage-wrap:not([data-fit='flow']) .host-bet__board:not(:has(> :nth-child(5))) .host-bet__state { justify-self: end; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-bet__board:not(:has(> :nth-child(5))) .host-bet__gold { justify-self: end; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-bet__board:has(> :nth-child(5)) .host-bet__row { grid-template-columns: 52px minmax(0, 1fr); grid-template-areas: 'face name' 'face gold' 'face state'; row-gap: 0; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-bet__board:has(> :nth-child(5)) .host-bet__grade { display: none; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-bet__board:has(> :nth-child(5)) :is(.host-bet__name, .host-bet__gold, .host-bet__state) { justify-self: start; font-size: 28px; line-height: 1.05; }
+/* La liste des paris dit déjà qui peut parier : pas une seconde fois au pied. */
+#host[data-step='mises'] .host-stage .host-players--chips .host-player__bet { display: none; }
+#host .host-stage .host-player__bet { font-size: var(--min); }
+
+/* ---------- Téléphone qui héberge : la page défile, 16 px au moins, 20 pour une valeur ---------- */
+
+#host .host-stage-wrap[data-fit='flow'] .host-stage :is(.host-podium__name, .host-fin__name, .host-camps__name) { font-size: 20px; }
+#host .host-stage-wrap[data-fit='flow'] :is(.host-size__tick, .host-size__bubble) { font-size: 16px; }
+#host .host-stage-wrap[data-fit='flow'] .host-fin { --min: 16px; }
+#host .host-stage-wrap[data-fit='flow'] .host-tip:not(.hidden) { position: fixed; inset: auto 12px var(--bas) 12px; max-width: none; padding: 16px 18px; }
+
+/* ---------- Jeux d'avant (tuiles sans carte) ---------- */
+
+#host .host-stage :where(.host-options__tiles > .host-option) .host-option__label { font-size: var(--min); }
+/* La valeur en grand ; le dessin rend les 16 px qu'elle prend, deux rangées tiennent toujours. */
+#host .host-stage .host-options:not([data-cards='1']) .host-option__value { font-size: var(--fs-val); line-height: 1.05; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-options:not([data-cards='1']) .host-option__icon:not(:empty) { width: 112px; height: 112px; }
+#host .host-stage-wrap[data-fit='flow'] .host-option__value { font-size: 20px !important; }
+#host .host-stage .host-tile__tag { font-size: var(--min); }
+#host .host-stage .host-glyph__badge { font-size: var(--min); }
+#host .host-stage .host-box__title { font-size: max(var(--min), calc(36px * var(--tk, 1))); }

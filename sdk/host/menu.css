@@ -1,0 +1,31 @@
+/* Arcadian — « Menu » de l'écran hôte (2.13.2, vague 2 point 3, RECETTES RC-50).
+   NOTE 2026-12 (2.13.2) : le bouton « Écran » du bandeau devient « Menu » ; son panneau (shell.js, buildSetup et
+   renderMenu) s'ouvre sur les actions du moment en gros boutons, puis les réglages de l'écran repliés. Feuille à part,
+   chargée par play.html après shell.css, dont elle reprend les variables du panneau (--ts-p, --p-text, --p-note).
+   2.13.3 (E19, PROTOCOL §73) : le Menu continue, la croix sort ; ses actions de sortie et leur question (.host-menu__ask)
+   sont dans sortie.css (.host-exit). */
+
+.host-menu .host-setup__box { align-content: start; max-height: 100%; overflow-y: auto; }
+
+/* Actions : une colonne de grands boutons, la raison d'un bouton grisé juste dessous. */
+.host-menu__acts { display: grid; gap: calc(16px * var(--ts-p, 1)); max-width: 980px; }
+.host-menu__item { display: grid; gap: 6px; min-width: 0; }
+.host-menu__act { width: 100%; justify-content: center; font-size: var(--p-text, 28px); }
+.host-stage .host-menu__act.btn--lg { min-height: calc(96px * var(--ts-p, 1)); }
+.host-menu__act.btn--danger { color: var(--danger, #ff5a6e); border-color: color-mix(in srgb, var(--danger, #ff5a6e) 60%, transparent); }
+.host-menu__act:disabled { opacity: 0.45; cursor: not-allowed; }
+.host-menu__why { font: 500 var(--p-note, 24px)/1.3 var(--font-text); color: var(--muted); }
+
+/* Réglages de l'écran : un rang replié sous les actions. */
+.host-menu__more {
+  display: flex; align-items: center; gap: 16px; width: 100%; max-width: 980px; min-height: calc(72px * var(--ts-p, 1));
+  padding: 0 24px; border: 3px solid var(--s-line); border-radius: var(--r-ctl, 12px); background: transparent;
+  font: 700 var(--p-text, 28px)/1.2 var(--font-text); color: var(--text); text-align: left; cursor: pointer;
+}
+.host-menu__more::after { content: ''; margin-left: auto; width: 18px; height: 18px; border: solid currentColor; border-width: 0 4px 4px 0; transform: rotate(45deg); }
+.host-menu__more[aria-expanded='true']::after { transform: rotate(-135deg); }
+.host-menu :is(.host-menu__act, .host-menu__more):focus-visible { outline: 5px solid var(--ring); outline-offset: 4px; }
+.host-menu__body { display: grid; gap: calc(24px * var(--ts-p, 1)); }
+.host-menu__body.hidden { display: none; }
+
+.host-stage-wrap[data-fit='flow'] .host-menu__acts, .host-stage-wrap[data-fit='flow'] .host-menu__more { max-width: none; }

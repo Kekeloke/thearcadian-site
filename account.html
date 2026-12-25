@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://bomberman-online-7p0q.onrender.com; connect-src 'self' https://bomberman-online-7p0q.onrender.com wss://bomberman-online-7p0q.onrender.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="/js/frame-guard.js?v=4eeec69b12"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- seo:debut -->
+  <title>Mon compte | Arcadian</title>
+  <meta name="description" content="Ton profil Arcadian, ta progression, ton or et tes groupes.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg?v=270f20ca94" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/icon-48.png?v=c5b12c76ff" type="image/png" sizes="48x48">
+  <link rel="icon" href="/assets/icons/icon-32.png?v=56a7f9e428" type="image/png" sizes="32x32">
+  <link rel="icon" href="/assets/icons/icon-16.png?v=917b1bc6c7" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=ce469f2b71" sizes="180x180">
+  <link rel="manifest" href="/site.webmanifest?v=39bcc5518e">
+  <meta name="theme-color" content="#141233">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-title" content="Arcadian">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Arcadian">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Mon compte">
+  <meta property="og:description" content="Ton profil Arcadian, ta progression, ton or et tes groupes.">
+  <meta property="og:image" content="https://thearcadians.io/assets/og/site-2026-12.png?v=f52cefd283">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mon compte">
+  <meta name="twitter:description" content="Ton profil Arcadian, ta progression, ton or et tes groupes.">
+  <meta name="twitter:image" content="https://thearcadians.io/assets/og/site-2026-12.png?v=f52cefd283">
+  <meta name="twitter:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <!-- seo:fin -->
+  <link rel="stylesheet" href="/sdk/controller/bas.css?v=73bdc5fd1d">
+  <link rel="stylesheet" href="/css/base.css?v=3c8197ceaa">
+  <link rel="stylesheet" href="/css/market.css?v=d759b92f45">
+  <link rel="stylesheet" href="/css/account.css?v=4bb4c44740">
+  <link rel="stylesheet" href="/css/compte-or.css?v=cdb3399992">
+  <link rel="stylesheet" href="/css/compte-skins.css?v=d41f6d5952">
+</head>
+<body>
+  <header data-chrome="nav">
+    <!-- chrome:debut -->
+    <div class="nav"><div class="container nav__in">
+      <a class="nav__logo" href="/" aria-label="Arcadian, accueil"><img class="nav__enseigne" src="/assets/brand/logo.svg" alt="" width="200" height="32"></a>
+      <nav aria-label="Navigation principale" style="display:flex;flex-wrap:wrap;gap:4px"><a class="btn btn--ghost btn--sm" href="/games.html">Jeux</a><a class="btn btn--ghost btn--sm" href="/groupes.html">Groupes</a><a class="btn btn--ghost btn--sm" href="/comment-ca-marche.html">Comment ça marche</a><a class="btn btn--ghost btn--sm" href="/faq.html">FAQ</a></nav>
+    </div></div>
+    <!-- chrome:fin -->
+  </header>
+
+  <!-- NOTE 2026-12 (2.13.3, E23, PROTOCOL §78.1) : la page suit ce qu'un joueur vient chercher : qui il est et son or, ses
+       grades, ses parties, puis la boutique et les envois ; profil, @, écran distant, déconnexion et effacement sont
+       repliés tout en bas. DEPRECATED 2026-12 : profil en tête, puis « Ma progression », puis « Mes groupes ». -->
+  <main class="section account-main">
+    <div class="container account">
+      <section class="card acct-hero" aria-labelledby="account-name">
+        <!-- NOTE 2026-12 (2.14.0) : le visage du joueur est son Skin, dessiné et animé par /js/account-skins.js ; ni photo
+             importée ni photo Google (DEPRECATED 2026-12). -->
+        <div class="acct-hero__pic"><canvas class="acct-hero__skin" id="account-skin" width="208" height="208" aria-hidden="true"></canvas></div>
+        <div class="acct-hero__names">
+          <h1 class="acct-hero__name" id="account-name">Mon compte</h1>
+          <p class="acct-hero__at" id="account-at" hidden></p>
+          <button class="btn btn--sm acct-hero__choose" id="account-at-choose" type="button" data-open-handle hidden>Choisir ton @</button>
+        </div>
+        <div class="acct-hero__bank" id="acct-hero-bank" hidden>
+          <p class="acct-hero__gold" id="acct-progress-gold"></p>
+          <p class="acct-hero__due" id="acct-progress-due" hidden></p>
+          <a class="btn btn--sm acct-hero__shop" id="account-skins" href="#skins" hidden>Mes Skins</a>
+          <a class="btn btn--sm acct-hero__shop" id="account-shop" href="#shop">Boutique</a>
+        </div>
+      </section>
+
+      <!-- Grades, parties, groupes et rivaux : remplis par /js/account-progress.js. Sans jeton de joueur, seule la ligne de
+           connexion paraît ; une rubrique sans rien à montrer reste cachée. -->
+      <section class="card acct-progress" id="acct-progress" aria-labelledby="acct-progress-title">
+        <h2 class="block__title" id="acct-progress-title">Grades</h2>
+        <p class="acct-progress__login" id="acct-progress-login" tabindex="-1" hidden>
+          <span id="acct-progress-login-text"></span>
+          <a class="btn btn--sm btn--primary" href="/login.html?google=1&amp;next=/account.html">Se connecter avec Google</a>
+          <a class="btn btn--sm" href="/login.html?google=1&amp;next=/account.html#compte">Nom de compte et mot de passe</a>
+        </p>
+        <div class="acct-progress__body" id="acct-progress-body">
+          <p class="notice acct-progress__status" id="acct-progress-status" role="status">Chargement…</p>
+          <button class="btn btn--sm acct-progress__retry" id="acct-progress-retry" type="button" hidden>Réessayer</button>
+          <div class="acct-progress__list" id="acct-progress-list" aria-live="polite"></div>
+          <p class="acct-progress__durable muted" id="acct-progress-durable" hidden>Pour l’instant, l’or et les grades repartent à zéro quand le serveur redémarre.</p>
+        </div>
+      </section>
+
+      <section class="card acct-rounds" id="acct-rounds" aria-labelledby="acct-rounds-title" hidden>
+        <h2 class="block__title" id="acct-rounds-title">Parties</h2>
+        <ol class="acct-rounds__list" id="acct-rounds-list"></ol>
+        <p class="muted acct-rounds__empty" id="acct-rounds-empty" hidden>Aucune partie pour l’instant.</p>
+        <button class="btn btn--sm acct-rounds__more" id="acct-rounds-more" type="button" hidden>Voir plus</button>
+      </section>
+
+      <!-- NOTE 2026-12 (2.14.0, contrat des Skins §8) : la vitrine des Skins, remplie par /js/account-skins.js ; cachée sans
+           jeton de joueur. Prix, noms et couleurs viennent de /sdk/kernel/skins.js, jamais d'ici. -->
+      <section class="card skins" id="skins" aria-labelledby="skins-title" hidden>
+        <h2 class="block__title skins__title" id="skins-title">Mes Skins <span class="block__count" id="skins-count"></span></h2>
+        <div class="skins__side">
+          <div class="skins__stage" id="skins-stage">
+            <div class="skins__show"><canvas class="skins__pic" id="skins-canvas" width="560" height="560" role="img"></canvas></div>
+            <div class="skins__about">
+              <p class="skins__tier" id="skins-tier"></p>
+              <h3 class="skins__name" id="skins-name"></h3>
+              <p class="skins__worn" id="skins-worn">Équipé</p>
+              <span class="skins__bar" id="skins-bar" aria-hidden="true" hidden><span></span></span>
+              <div class="skins__acts">
+                <button class="btn btn--primary skins__buy" id="skins-buy" type="button"></button>
+                <button class="btn btn--sm" id="skins-cancel" type="button" hidden>Annuler</button>
+                <a class="btn btn--sm" id="skins-get-gold" href="#shop" hidden>Obtenir de l’or</a>
+              </div>
+              <p class="skins__note" id="skins-note" role="status"></p>
+            </div>
+          </div>
+          <div class="skins__inks">
+            <p class="skins__inks-title" id="skins-colors-title">Couleur <strong id="skins-color-name"></strong></p>
+            <div class="skins__colors" id="skins-colors" role="group" aria-labelledby="skins-colors-title"></div>
+          </div>
+        </div>
+        <div class="skins__grid" id="skins-grid"></div>
+      </section>
+
+      <section class="card acct-sessions" id="acct-sessions" aria-labelledby="acct-sessions-title" hidden>
+        <h2 class="block__title" id="acct-sessions-title">Groupes</h2>
+        <ol class="acct-sessions__list" id="acct-sessions-list"></ol>
+        <button class="btn btn--sm acct-sessions__more" id="acct-sessions-more" type="button" hidden>Voir plus</button>
+      </section>
+
+      <section class="card acct-mates" id="acct-mates" aria-labelledby="acct-mates-title" hidden>
+        <h2 class="block__title" id="acct-mates-title">Rivaux</h2>
+        <ul class="acct-mates__list" id="acct-mates-list"></ul>
+      </section>
+
+      <!-- Boutique (2.13.1, S102, PROTOCOL-compte-or) : remplie par /js/compte-boutique.js (solde, cinq packs lus dans
+           GET /api/shop/packs, commande, confirmation). Aucun prix n'est écrit ici : server/shop/packs.js en est la
+           seule source. Les achats passés se lisent dans « Historique » (compte-envoi.js). -->
+      <section class="card shop" id="shop" aria-labelledby="shop-title">
+        <h2 class="block__title" id="shop-title">Boutique</h2>
+        <p class="shop__lead">L’or sert aux Skins et aux paris.</p>
+        <div class="shop__body" id="shop-body"></div>
+      </section>
+
+      <!-- NOTE 2026-12 (2.13.1, S103) : envoi d'or par @ et historique de l'or (achats, envois, réceptions), remplis par
+           /js/compte-envoi.js ; un envoi passe toujours par la confirmation #or-envoi-confirm. -->
+      <section class="card or-envoi" id="or-envoi" aria-labelledby="or-envoi-title" hidden>
+        <h2 class="block__title" id="or-envoi-title">Envoyer</h2>
+        <p class="or-envoi__wallet"><span id="or-envoi-coin"></span><span>Ton solde : <strong id="or-envoi-solde">…</strong> or</span></p>
+        <p class="notice or-envoi__gate" id="or-envoi-gate" hidden>Choisis d’abord ton @ : c’est lui que voit le joueur qui reçoit ton or.</p>
+        <button class="btn btn--sm or-envoi__choose" id="or-envoi-choose" type="button" data-open-handle hidden>Choisir ton @</button>
+        <form class="or-envoi__form" id="or-envoi-form" novalidate>
+          <div class="field">
+            <label for="or-envoi-input">Destinataire</label>
+            <div class="or-pick" id="or-envoi-pick" hidden>
+              <span class="or-pick__who"></span>
+              <button class="or-pick__drop" type="button" aria-label="Retirer ce joueur">×</button>
+            </div>
+            <div class="or-combo" id="or-envoi-combo">
+              <span class="or-at"><span class="or-at__sign" aria-hidden="true">@</span><input class="input or-at__input" id="or-envoi-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="or-envoi-list" aria-describedby="or-envoi-to-hint" maxlength="21" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="joueur"></span>
+              <ul class="or-list" id="or-envoi-list" role="listbox" aria-label="Joueurs trouvés" hidden></ul>
+            </div>
+            <p class="muted or-envoi__hint" id="or-envoi-to-hint" aria-live="polite">Tape le @ du joueur, puis choisis-le dans la liste.</p>
+          </div>
+          <div class="field">
+            <label for="or-envoi-amount">Montant</label>
+            <!-- NOTE 2026-12 (2.13.3, E42) : une somme tapée au milieu de quatre pièces, comme l'étape Paris du téléphone.
+                 DEPRECATED 2026-12 : le curseur de toute la largeur et ses deux flèches. -->
+            <div class="or-step">
+              <button class="or-step__btn" type="button" data-d="-10" aria-label="Retirer 10 or" aria-controls="or-envoi-amount">−10</button>
+              <button class="or-step__btn" type="button" data-d="-1" aria-label="Retirer 1 or" aria-controls="or-envoi-amount">−1</button>
+              <input class="input or-step__input" id="or-envoi-amount" name="amount" type="number" inputmode="numeric" min="1" step="1" value="1" aria-describedby="or-envoi-amount-hint">
+              <button class="or-step__btn" type="button" data-d="1" aria-label="Ajouter 1 or" aria-controls="or-envoi-amount">+1</button>
+              <button class="or-step__btn" type="button" data-d="10" aria-label="Ajouter 10 or" aria-controls="or-envoi-amount">+10</button>
+            </div>
+            <p class="muted or-envoi__hint" id="or-envoi-amount-hint" aria-live="polite"></p>
+          </div>
+          <p class="notice or-envoi__status" id="or-envoi-status" role="status" hidden></p>
+          <button class="btn btn--primary or-envoi__go" id="or-envoi-go" type="submit" disabled>Envoyer</button>
+        </form>
+      </section>
+
+      <section class="card or-histo" id="or-histo" aria-labelledby="or-histo-title" hidden>
+        <h2 class="block__title" id="or-histo-title">Historique</h2>
+        <ol class="or-histo__list" id="or-histo-list"></ol>
+        <p class="muted or-histo__empty" id="or-histo-empty" hidden>Tes achats, envois et réceptions d’or s’afficheront ici.</p>
+        <p class="notice or-histo__status" id="or-histo-status" role="status" hidden></p>
+      </section>
+
+      <!-- NOTE 2026-12 (2.13.1, S46, décision du propriétaire du 2026-12-20) : « Mes crédits », leur historique et
+           « Mes jeux » sont retirés : les joueurs ne créent plus de jeux sur le site (Studio DEPRECATED 2026-12). Un jeu
+           fait pour soi se demande à l'équipe. -->
+      <p class="account-sur-mesure muted"><a href="/sur-mesure.html">Demander un jeu sur mesure</a></p>
+
+      <details class="card acct-settings" id="reglages">
+        <summary class="acct-settings__head"><h2 class="block__title">Réglages du compte</h2></summary>
+        <div class="acct-settings__body">
+          <section class="profile" aria-labelledby="profile-title">
+            <h3 class="block__title profile__title" id="profile-title">Profil</h3>
+            <form class="profile__form" id="profile-form" novalidate>
+              <div class="field profile__field">
+                <label for="profile-name">Pseudo</label>
+                <div class="profile__row">
+                  <input class="input" id="profile-name" name="name" type="text" minlength="2" maxlength="16" autocomplete="nickname" spellcheck="false" aria-describedby="profile-name-hint" required>
+                  <button class="btn btn--b btn--sm" id="profile-save" type="submit">Enregistrer</button>
+                </div>
+                <p class="profile__hint" id="profile-name-hint">De 2 à 16 caractères.</p>
+              </div>
+              <p class="notice hidden" id="profile-status" role="status"></p>
+            </form>
+          </section>
+
+          <!-- NOTE 2026-12 (2.13.1, S103) : le @ unique du joueur Google, rempli par /js/compte-envoi.js ; cachée sans jeton
+               de joueur. 2.13.3 (E23) : rangée ici, l'en-tête montre le @ ou « Choisir ton @ », qui ouvre ces réglages. -->
+          <section class="or-handle" id="or-handle" aria-labelledby="or-handle-title" hidden>
+            <h3 class="block__title" id="or-handle-title">Ton @</h3>
+            <div class="or-handle__show" id="or-handle-show" hidden>
+              <p class="or-handle__current" id="or-handle-current"></p>
+              <button class="btn btn--sm" id="or-handle-change" type="button">Changer</button>
+              <p class="muted or-handle__next" id="or-handle-next"></p>
+            </div>
+            <p class="notice or-handle__done" id="or-handle-done" role="status" hidden></p>
+            <div class="or-handle__show" id="or-handle-unknown" hidden>
+              <p class="notice" id="or-handle-unknown-text" role="status">Ton @ n’a pas pu se charger.</p>
+              <button class="btn btn--sm" id="or-handle-retry" type="button">Réessayer</button>
+            </div>
+            <form class="or-handle__form" id="or-handle-form" novalidate hidden>
+              <p class="or-handle__lead">On le tape pour t’envoyer de l’or.</p>
+              <div class="field">
+                <label for="or-handle-input">Choisis ton @</label>
+                <div class="or-handle__row">
+                  <span class="or-at"><span class="or-at__sign" aria-hidden="true">@</span><input class="input or-at__input" id="or-handle-input" name="handle" type="text" maxlength="21" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="text" aria-describedby="or-handle-state or-handle-rule"></span>
+                  <button class="btn btn--primary btn--sm" id="or-handle-save" type="submit" disabled>Choisir</button>
+                  <button class="btn btn--ghost btn--sm" id="or-handle-cancel" type="button" hidden>Annuler</button>
+                </div>
+                <p class="or-handle__state" id="or-handle-state" aria-live="polite"></p>
+                <p class="muted or-handle__rule" id="or-handle-rule">De 3 à 20 caractères : lettres a à z, chiffres et _, en commençant par une lettre. Un changement tous les 30 jours.</p>
+              </div>
+            </form>
+          </section>
+
+          <!-- Écran distant (PROTOCOL §23.7.8) : montré par /js/screen-hint.js seulement quand ARCADIAN.SCREENS est vrai ; la
+               ligne Google, seulement pour un compte connecté sans jeton de joueur (e-mail, ou session d'avant la 2.12). -->
+          <section class="account-screen" id="account-screen" aria-labelledby="account-screen-title" data-screen-section hidden>
+            <h3 class="block__title" id="account-screen-title">Écran distant</h3>
+            <p>Tu joues de loin ? Sur un ordinateur ou une télé au même compte, ta partie s’affiche comme chez l’hôte.</p>
+            <p class="notice" data-screen-need-google hidden>Pour voir tes groupes sur cet écran, connecte-toi.</p>
+            <a class="btn btn--sm" href="/ecran.html">Voir ma partie sur cet écran</a>
+          </section>
+
+          <!-- NOTE 2026-12 (2.14.0, D-401, PROTOCOL §88) : pour un compte à nom et mot de passe seulement, remplie par
+               /js/account-password.js. -->
+          <section class="acct-pass" id="acct-pass" aria-labelledby="acct-pass-title" hidden>
+            <h3 class="block__title" id="acct-pass-title">Mot de passe</h3>
+            <form class="acct-pass__form" id="acct-pass-form" novalidate>
+              <input class="sr-only" id="acct-pass-login" name="username" type="text" autocomplete="username" tabindex="-1" aria-hidden="true" readonly>
+              <div class="field">
+                <label for="acct-pass-now">Mot de passe actuel</label>
+                <input class="input" id="acct-pass-now" name="current" type="password" autocomplete="current-password" maxlength="200" required>
+              </div>
+              <div class="field">
+                <label for="acct-pass-new">Nouveau mot de passe</label>
+                <input class="input" id="acct-pass-new" name="password" type="password" autocomplete="new-password" maxlength="200" aria-describedby="acct-pass-hint" required>
+                <p class="profile__hint" id="acct-pass-hint">10 caractères au moins. Oublié, il ne se retrouve pas : garde-le bien.</p>
+              </div>
+              <button class="btn btn--b btn--sm" id="acct-pass-save" type="submit">Changer</button>
+              <p class="notice" id="acct-pass-status" role="status" hidden></p>
+            </form>
+          </section>
+
+          <section class="acct-leave" aria-labelledby="acct-leave-title">
+            <h3 class="block__title" id="acct-leave-title">Connexion</h3>
+            <p class="account__email" id="account-email"></p>
+            <div class="acct-leave__row">
+              <button class="btn btn--sm" id="account-logout" type="button">Déconnexion</button>
+              <button class="btn btn--sm btn--danger" id="acct-progress-erase" type="button">Effacer ma progression et mes groupes</button>
+            </div>
+            <p class="notice" id="acct-erase-note" role="status" hidden></p>
+            <!-- La loi impose de pouvoir supprimer son compte ; rien n'impose de le mettre en avant (E23). -->
+            <button class="acct-leave__link" id="erase-open" type="button" aria-expanded="false" aria-controls="erase">Supprimer mon compte</button>
+          </section>
+
+          <section class="erase" id="erase" aria-labelledby="erase-title" hidden>
+            <h3 class="block__title" id="erase-title">Supprimer mon compte</h3>
+            <p class="erase__lead">Ton compte (adresse e-mail, pseudo) et tout ce qui s’y rattache seront effacés, sans retour.</p>
+            <form class="erase__form" id="erase-form" novalidate>
+              <div class="field erase__field">
+                <label for="erase-confirm">Tape <span class="erase__word">SUPPRIMER</span> pour confirmer</label>
+                <div class="erase__row">
+                  <input class="input" id="erase-confirm" name="confirm" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-describedby="erase-hint" required>
+                  <button class="btn btn--sm btn--danger" id="erase-submit" type="submit" disabled>Supprimer mon compte</button>
+                </div>
+                <p class="erase__hint" id="erase-hint">En majuscules. Le bouton s’active quand le mot est juste.</p>
+              </div>
+              <label class="erase__also" id="erase-also-row" hidden>
+                <input type="checkbox" id="erase-also" checked>
+                <img class="erase__also-pic" src="/assets/options/compte/effacer-tout.svg" alt="" width="40" height="40">
+                <!-- NOTE 2026-12 (2.13.2, PROTOCOL §61.8) : les deux jetons présents (Google et compte de ce téléphone) ; « du
+                     joueur Google de cet appareil » seul DEPRECATED 2026-12. -->
+                <span>Effacer aussi la progression du joueur connecté et du compte de ce téléphone (leur or, leurs Skins, et dans chaque jeu grade, victoires et défaites, avec leurs groupes). Ceux d’un joueur Google relié à ce compte partent avec lui dans tous les cas.</span>
+              </label>
+              <p class="notice hidden" id="erase-status" role="status"></p>
+            </form>
+          </section>
+        </div>
+      </details>
+    </div>
+  </main>
+
+  <dialog class="confirm" id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <h2 class="confirm__title" id="confirm-title"></h2>
+    <p class="confirm__text" id="confirm-text"></p>
+    <form class="confirm__actions" method="dialog">
+      <button class="btn btn--sm" value="cancel">Annuler</button>
+      <button class="btn btn--sm btn--danger" id="confirm-ok" value="ok"></button>
+    </form>
+  </dialog>
+  <dialog class="confirm or-confirm" id="or-envoi-confirm" aria-labelledby="or-envoi-confirm-title" aria-describedby="or-envoi-confirm-text">
+    <h2 class="confirm__title" id="or-envoi-confirm-title"></h2>
+    <p class="confirm__text" id="or-envoi-confirm-text"></p>
+    <p class="notice or-confirm__error" id="or-envoi-confirm-error" role="alert" hidden></p>
+    <div class="confirm__actions">
+      <button class="btn btn--sm" id="or-envoi-cancel" type="button">Annuler</button>
+      <button class="btn btn--sm btn--primary" id="or-envoi-ok" type="button">Envoyer</button>
+    </div>
+  </dialog>
+
+  <footer data-chrome="footer">
+    <!-- chrome:debut -->
+    <div class="footer"><div class="container" style="display:grid;gap:24px">
+      <p><a class="nav__logo" href="/" aria-label="Arcadian, accueil"><img class="nav__enseigne" src="/assets/brand/logo.svg" alt="" width="200" height="32"></a></p>
+      <p>Des jeux multijoueur entre amis. Le jeu sur un écran, ton téléphone pour manette, rien à installer.</p>
+      <nav aria-label="Pied de page" style="display:flex;flex-wrap:wrap;gap:24px 48px">
+        <div><h2 class="eyebrow">Jouer</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/games.html">Tous les jeux</a></li><li><a href="/jeux-de-soiree.html">Jeux de soirée</a></li><li><a href="/comment-ca-marche.html">Comment ça marche</a></li><li><a href="/groupes.html">Rejoindre un groupe</a></li></ul></div>
+        <div><h2 class="eyebrow">Jeux officiels</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/jeux/balle-traqueuse.html">Balle Traqueuse</a></li><li><a href="/jeux/boom-royal.html">Boom Royal</a></li><li><a href="/jeux/canon-party.html">Canon Party</a></li><li><a href="/jeux/cavale-express.html">Cavale Express</a></li><li><a href="/jeux/chantier-piege.html">Chantier Piégé</a></li><li><a href="/jeux/chars-en-furie.html">Chars en furie</a></li><li><a href="/jeux/coffres-maudits.html">Coffres Maudits</a></li><li><a href="/jeux/colonnes-neon.html">Colonnes Néon</a></li><li><a href="/jeux/degaine.html">Dégaine !</a></li><li><a href="/jeux/envol-royal.html">Envol Royal</a></li><li><a href="/jeux/equipage-panique.html">Équipage Paniqué</a></li><li><a href="/jeux/escalier-express.html">Escalier Express</a></li><li><a href="/jeux/evasion-neon.html">Évasion Néon</a></li><li><a href="/jeux/fabrique-a-memes.html">Fabrique à Mèmes</a></li><li><a href="/jeux/foot-ressort.html">Foot Ressort</a></li><li><a href="/jeux/foule-folle.html">Foule Folle</a></li><li><a href="/jeux/gloutons-du-dedale.html">Gloutons du Dédale</a></li><li><a href="/jeux/gouffre-glouton.html">Gouffre Glouton</a></li><li><a href="/jeux/gros-bobards.html">Gros Bobards</a></li><li><a href="/jeux/ile-en-panique.html">Île en Panique</a></li><li><a href="/jeux/lave-montante.html">Lave Montante</a></li><li><a href="/jeux/le-colosse.html">Le Colosse</a></li><li><a href="/jeux/menteur-neon.html">Menteur Néon</a></li><li><a href="/jeux/micro-folies.html">Micro Folies</a></li><li><a href="/jeux/minorite-neon.html">Minorité Néon</a></li><li><a href="/jeux/mot-sur-le-front.html">Mot sur le Front</a></li><li><a href="/jeux/neon-boum.html">Néon Boum</a></li><li><a href="/jeux/paires-eclair.html">Paires Éclair</a></li><li><a href="/jeux/patate-chaude.html">Patate Chaude</a></li><li><a href="/jeux/petanque-cosmique.html">Pétanque Cosmique</a></li><li><a href="/jeux/pioche-piegee.html">Pioche Piégée</a></li><li><a href="/jeux/pluie-de-meteores.html">Pluie de Météores</a></li><li><a href="/jeux/quiz-fusee.html">Quiz Fusée</a></li><li><a href="/jeux/pong-party.html">Raquette Party</a></li><li><a href="/jeux/reflexe-couleur.html">Réflexe Couleur</a></li><li><a href="/jeux/serpents-neon.html">Serpents Néon</a></li><li><a href="/jeux/sprint-pouce.html">Sprint Pouce</a></li><li><a href="/jeux/stop-ou-fonce.html">Stop ou Fonce</a></li><li><a href="/jeux/sumo-neon.html">Sumo Néon</a></li><li><a href="/jeux/tempo-neon.html">Tempo Néon</a></li><li><a href="/jeux/territoire-neon.html">Territoire Néon</a></li><li><a href="/jeux/tir-a-la-corde.html">Tir à la corde</a></li><li><a href="/jeux/toits-branlants.html">Toits Branlants</a></li><li><a href="/jeux/tours-de-garde.html">Tours de Garde</a></li><li><a href="/jeux/traitre-a-bord.html">Traître à Bord</a></li></ul></div>
+        <div><h2 class="eyebrow">Sur mesure</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/sur-mesure.html">Demander un jeu sur mesure</a></li></ul></div>
+        <div><h2 class="eyebrow">Informations</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/faq.html">Questions fréquentes</a></li><li><a href="/a-propos.html">À propos</a></li><li><a href="/legal.html#mentions">Mentions légales</a></li><li><a href="/legal.html#conditions">Conditions d’utilisation</a></li><li><a href="/legal.html#confidentialite">Confidentialité</a></li></ul></div>
+      </nav>
+    </div></div>
+    <!-- chrome:fin -->
+  </footer>
+
+  <script src="/js/config.js?v=f95bfce788"></script>
+  <script src="/js/api.js?v=20854f955e"></script>
+  <script src="/js/chrome.js?v=ecd7709d58"></script>
+  <script src="/js/screen-hint.js?v=7e92144263"></script>
+  <script src="/js/taxonomy.js?v=ce166c4b28"></script>
+  <script src="/js/game-card.js?v=b7c95eef37"></script>
+  <script src="/sdk/kernel/skins.js?v=a97da7652a"></script>
+  <script src="/js/skin-canvas.js?v=959f6e385e"></script>
+  <script src="/js/account-skins.js?v=22acfceed1"></script>
+  <script src="/js/account-password.js?v=3f82efd644"></script>
+  <script src="/sdk/net/device-id.js?v=c8b0750c16"></script>
+  <script src="/js/account-progress.js?v=c8767aed59"></script>
+  <script src="/js/compte-boutique.js?v=7c280fb48a"></script>
+  <script src="/js/compte-envoi.js?v=fe70968700"></script>
+  <script src="/js/account.js?v=e20e137c62"></script>
+</body>
+</html>

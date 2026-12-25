@@ -1,0 +1,509 @@
+/* Arcadian — marketplace : catalogue (games.html), fiche (game.html, jeux/<slug>.html) et carte de jeu partagée
+   (web/js/game-card.js). index.html, studio.html, login.html et account.html chargent aussi ce fichier pour leurs
+   cartes : les noms de classes restent propres au marketplace (game-*, chip, shots, gallery, fiche-jeu, perso).
+   Complète /css/base.css, ne le redéfinit pas.
+   NOTE 2026-12 (2.13, DA du site, lanes/DA-site/DA-FUSION.md §0 ter) : la nuit d'arcade, un seul mode. Les cartes sont des
+   panneaux (base.css) ; une image de jeu est une fenêtre (bord d'appareil, rayon 14) que la lueur cyan allume au survol ;
+   le gros jeu est une borne, un tube rose en fronton. Aucun défilement de côté (demande du propriétaire, 16 h 40) : tout
+   se pose en grille qui tient dans la largeur. Animations en transform et opacity seulement, coupées en mouvement réduit.
+   Aucune lueur sur un texte (test-da.js) : la lumière reste aux bords, aux fenêtres et au bouton A. */
+
+/* ---------- Catalogue ---------- */
+.market-head { padding-block: clamp(28px, 5vw, 64px) clamp(16px, 2.4vw, 28px); }
+.market-head .title-xl { max-width: 20ch; }
+/* Le mot en couleur de l'écran (un seul), sans lueur : la couleur pleine garde son contraste (13,3:1 sur la nuit). */
+.market-head__accent { color: var(--neon-cyan); }
+.market-head .lead { margin-bottom: 0; }
+.market-head__links { margin: 12px 0 0; color: var(--muted); font-size: 1rem; }
+
+.filters { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; margin-bottom: 18px; }
+.filters .field { margin-bottom: 0; }
+/* Tri caché depuis le 2026-11-29 (DEPRECATED, games.html) : `hidden` doit l'emporter sur le display de .field. */
+.filters .field[hidden] { display: none; }
+.filters__label { font: 700 1rem/1 var(--font-text); color: var(--muted); }
+.filters__search { position: relative; }
+/* Le champ de recherche, seul outil du catalogue : plus haut que les autres, sa loupe s'allume avec lui. */
+.filters__search .input { min-height: 56px; padding-left: 50px; border-radius: var(--radius-pill); }
+.filters__search svg { position: absolute; left: 18px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); color: var(--muted); pointer-events: none; transition: color 0.2s; }
+.filters__search:focus-within svg { color: var(--neon-cyan); }
+
+/* Panneau « Trouve ton jeu » (questions illustrées, choix, pastilles) : /css/filters.css, chargée par games.html seule. */
+
+.catalog-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 32px; margin-bottom: 12px; }
+.select { appearance: none; padding-right: 40px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat; }
+.select option { background: var(--surface-2); color: var(--text); }
+
+.seg { display: inline-flex; padding: 4px; gap: 4px; min-height: 48px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-pill); }
+.seg__btn { min-height: 38px; padding: 0 16px; border: 1px solid transparent; border-radius: var(--radius-pill); background: transparent; color: var(--muted); font: 800 1rem/1 var(--font-text); cursor: pointer; transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
+.seg__btn:hover { color: var(--text); }
+.seg__btn[aria-pressed='true'] { background: var(--surface); border-color: var(--neon-cyan); color: var(--text); box-shadow: var(--lueur-cyan); }
+
+.catalog-count { margin: 0; font: 700 1rem/1.6 var(--font-text); color: var(--muted); }
+/* Trois colonnes sur ordinateur, deux sur tablette et téléphone (DA-FUSION.md §0 ter) : la page reste courte. */
+.game-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding-bottom: clamp(48px, 7vw, 96px); }
+@media (max-width: 959px) { .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Les cartes écartées par les puces restent dans la page : `hidden` doit l'emporter sur leur display. */
+.game-grid > [hidden] { display: none; }
+/* Petits jeux (games.js, 2026-11-29) : les jeux d'avant, en pixel, repliés sous un bouton pleine largeur après les gros
+   jeux ; .is-small-open sur la grille les montre (bouton, ou recherche en cours). */
+.game-grid:not(.is-small-open) > .game-card--small { display: none; }
+/* La borne : le gros jeu prend toute la rangée, un tube rose allumé en fronton. NOTE 2026-12 : la vedette prenait deux
+   colonnes sur trois ou quatre et laissait un trou à côté de Boom Royal ; elle prend désormais toute la rangée, en carte
+   horizontale sur ordinateur (image à gauche, fiche à droite), empilée au téléphone. */
+#catalog > .game-card:not(.game-card--small) { grid-column: 1 / -1; border-radius: 26px; }
+#catalog > .game-card:not(.game-card--small)::before {
+  content: ''; position: absolute; z-index: 3; top: 0; left: 8%; right: 8%; height: 3px; border-radius: 3px;
+  background: var(--tube-rose); box-shadow: var(--lueur-rose); pointer-events: none;
+}
+@media (min-width: 900px) {
+  #catalog > .game-card:not(.game-card--small) { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  #catalog > .game-card:not(.game-card--small) .game-card__thumb { margin: 14px 0 14px 14px; }
+  #catalog > .game-card:not(.game-card--small) .game-card__body { justify-content: center; gap: 14px; padding: 28px 32px; }
+  #catalog > .game-card:not(.game-card--small) .game-card__title { font-size: clamp(1.6rem, 2.4vw, 2.2rem); }
+  #catalog > .game-card:not(.game-card--small) .game-card__tagline { font-size: 1.0625rem; }
+  #catalog > .game-card:not(.game-card--small) .game-card__foot { margin-top: 8px; }
+}
+/* Sans le tri caché, la recherche prend toute la largeur. */
+.filters:has(> .field[hidden]) { grid-template-columns: minmax(0, 1fr); }
+/* « Petits jeux » : un tube cyan en contour, comme le bouton B, qui déplie la suite de la grille. */
+.catalog-more {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px;
+  min-height: 60px; margin: 8px 0; padding: 10px 22px;
+  border: 2px solid var(--neon-cyan); border-radius: var(--radius-pill);
+  background: rgb(0 245 255 / calc(0.06 * var(--lum-op))); color: var(--text); cursor: pointer;
+  box-shadow: var(--lueur-cyan), inset 0 0 12px rgb(0 245 255 / calc(0.2 * var(--lum-op)));
+  transition: background-color 0.2s, transform 0.08s;
+}
+@media (hover: hover) {
+  .catalog-more:hover { background: rgb(0 245 255 / calc(0.14 * var(--lum-op))); }
+}
+.catalog-more:active { transform: translateY(2px); }
+.catalog-more__title { font: 800 1.125rem/1.25 var(--font-display); }
+.catalog-more__count { min-width: 28px; height: 24px; padding: 0 8px; border-radius: 999px; background: var(--surface-2); color: var(--text); font: 800 0.75rem/24px var(--font-text); text-align: center; }
+.catalog-more__hint { color: var(--muted); font: 500 1rem/1.4 var(--font-text); }
+.catalog-more::after {
+  content: ''; width: 8px; height: 8px; border: solid var(--neon-cyan); border-width: 0 2.5px 2.5px 0;
+  transform: translateY(-3px) rotate(45deg); transition: transform 0.2s;
+}
+.catalog-more[aria-expanded='true']::after { transform: translateY(2px) rotate(-135deg); }
+
+/* ---------- Carte de jeu (game-card.js) ---------- */
+/* Survol : la carte monte de 4 px (propriété translate, à part de transform, que l'entrée au défilement occupe) et
+   base.css (.card--hover) allume son bord en cyan. */
+.game-card { display: flex; flex-direction: column; padding: 0; overflow: hidden; color: var(--text); transition: translate 0.25s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s; }
+.game-card:hover { text-decoration: none; color: var(--text); }
+@media (hover: hover) { .game-card:hover { translate: 0 -4px; } }
+.game-card:focus-visible { border-radius: var(--radius); }
+/* La fenêtre : la vraie image du jeu dans un cadre d'appareil ; au survol de la carte, l'écran éclaire son bord. */
+.game-card__thumb { position: relative; flex: none; aspect-ratio: 16 / 9; margin: 10px 10px 0; overflow: hidden; border: 3px solid var(--device); border-radius: var(--radius-sm); background: var(--device-screen); transition: box-shadow 0.25s var(--ease); }
+.game-card:hover .game-card__thumb, .game-card:focus-visible .game-card__thumb { box-shadow: 0 0 0 1px var(--neon-cyan), 0 0 22px rgb(0 245 255 / calc(0.4 * var(--lum-op))); }
+.thumb { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+/* En bas : le haut de chaque image de jeu porte le bandeau du SDK (scores, chrono), qu'il ne faut pas cacher. */
+.game-card__badge { position: absolute; z-index: 2; bottom: 8px; left: 8px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-1); }
+/* Pastille « Écran secret » (SPEC.md §13). */
+.tag--secret { display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
+.tag--secret .icon { width: 22px; height: 14px; }
+.game-card__secret { position: absolute; z-index: 2; bottom: 8px; right: 8px; max-width: calc(100% - 16px); background: var(--surface); color: var(--text); box-shadow: var(--shadow-1); }
+/* NOTE 2026-12 : « Officiel » et « Écran secret » demandent environ 304 px côte à côte ; sur une carte plus étroite
+   (catalogue à deux colonnes au téléphone, Studio « Jeux mélangés ») la seconde recouvrait la première. La vignette
+   mesure sa propre largeur : en dessous, « Officiel » monte d'une ligne ; très étroite, la pastille secrète garde son
+   icône seule (son title garde le libellé). */
+.game-card__thumb { container-type: inline-size; }
+@container (max-width: 319px) { .game-card__thumb:has(.game-card__secret) .game-card__badge { bottom: 40px; } }
+@container (max-width: 210px) { .game-card__secret > span { display: none; } }
+.game-card__body { display: flex; flex-direction: column; flex: 1; gap: 10px; padding: 16px 18px; }
+/* Jeu mis en avant (game-card.js, NEW_UNTIL) : bord rose et pastille « Nouveau » au-dessus du titre, hors de l'image,
+   dont le haut porte le bandeau du SDK et le bas les pastilles « Officiel » et « Écran secret ». */
+.game-card--new { border-color: color-mix(in srgb, var(--accent) 70%, transparent); }
+.game-card__new { align-self: flex-start; background: var(--accent-soft); color: var(--accent); }
+.game-card__title { margin: 0; font: 800 1.1875rem/1.25 var(--font-display); letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.game-card__tagline { margin: 0; color: var(--muted); font-size: 1rem; line-height: 1.5; }
+.game-card__chips { margin-top: 2px; }
+
+/* Petits jeux au téléphone : deux par rangée, l'image et le nom seulement (le reste est sur leur fiche) ; la page reste
+   courte, et rien ne déborde à 320 px. */
+@media (max-width: 600px) {
+  .game-grid { gap: 12px; }
+  .game-card--small .game-card__thumb { margin: 6px 6px 0; border-width: 2px; }
+  .game-card--small .game-card__body { gap: 4px; padding: 10px 10px 12px; }
+  .game-card--small .game-card__title { font-size: 1rem; }
+  .game-card--small .game-card__tagline, .game-card--small .game-card__chips, .game-card--small .game-card__foot,
+  .game-card--small .game-card__badge { display: none; }
+}
+
+/* Entrée des cartes au défilement, une fois, pilotée par le navigateur (aucun script) : elles montent et s'éclairent en
+   entrant dans la vue. Sans animation-timeline, ou en mouvement réduit, elles sont simplement là. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .game-grid > .game-card { animation: carte-entre linear both; animation-timeline: view(); animation-range: entry 0% cover 18%; }
+  }
+}
+@keyframes carte-entre { from { opacity: 0; transform: translateY(28px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+/* Images fixes du jeu, en fondu : 4 images de 3 s (SHOT_COUNT et SHOT_SECONDS de game-card.js), chacune décalée
+   de --i images et la carte de --offset secondes. En pause hors écran (.is-paused) et en mouvement réduit. */
+.shots { position: absolute; inset: 0; }
+.shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; opacity: 0; animation: shot-cycle 12s linear infinite; animation-delay: calc(var(--offset, 0s) + var(--i, 0) * 3s - 12s); }
+.shots.is-paused .shot { animation-play-state: paused; }
+.shots--still .shot { animation: none; }
+.shots--still .shot:first-child { opacity: 1; }
+@keyframes shot-cycle { 0% { opacity: 0; } 4% { opacity: 1; } 25% { opacity: 1; } 29% { opacity: 0; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .shot { animation: none; }
+  .shot:first-child { opacity: 1; }
+}
+.game-card__clip { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: 0; transition: opacity 0.18s; }
+.game-card__clip.is-playing { opacity: 1; }
+
+/* Puces d'un jeu, identiques sur la carte et sur la fiche. NOTE 2026-12 (2.13) : les teintes d'avant (bleu de la charte
+   claire, bruns du jour) ne se lisaient plus sur la nuit ; chaque puce garde une couleur de texte contrastée (4,5:1 au
+   moins sur --surface) et un bord de la même famille, sans lueur. */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; font: 700 1rem/1.3 var(--font-text); color: var(--muted); }
+.chip--realtime { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.chip--turns { color: var(--warning); border-color: color-mix(in srgb, var(--warning) 45%, transparent); }
+/* Mixte : entre le rose du temps réel et le jaune du tour par tour. */
+.chip--mixed { color: var(--warning); border-color: var(--line-strong); }
+.chip--genre { color: var(--neon-cyan); border-color: color-mix(in srgb, var(--neon-cyan) 40%, transparent); }
+/* Mots-clés de la fiche (PROTOCOL.md §10.1) : des liens vers le catalogue filtré par la recherche, plus discrets que les puces. */
+.game-keywords { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 16px; padding: 0; list-style: none; }
+.game-keywords__label { margin-right: 4px; font: 700 1rem/1.3 var(--font-text); color: var(--muted); }
+.keyword { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border: 1px solid transparent; border-radius: 999px; background: var(--surface-2); font: 700 1rem/1.3 var(--font-text); color: var(--text); text-decoration: none; overflow-wrap: anywhere; transition: border-color 0.2s, color 0.2s; }
+.keyword::before { content: '#'; margin-right: 2px; color: var(--muted); }
+.keyword:hover, .keyword:focus-visible { border-color: var(--neon-cyan); color: var(--text); text-decoration: none; }
+.chip--pad { color: var(--text); }
+/* Formats et buts (PROTOCOL.md §11.3). La manche chacun pour soi, valeur de tous les jeux d'avant, reste sobre ; ce qui
+   change l'expérience se voit : aventure et coopération en vert, survie et match en rose, record en jaune. */
+.chip--format-round, .chip--goal-versus { color: var(--text); }
+.chip--format-adventure { color: var(--success); border-color: color-mix(in srgb, var(--success) 45%, transparent); }
+.chip--format-survival { color: var(--accent); border-color: var(--line-strong); }
+/* v1.7 (PROTOCOL §17) : match en manches, « 3 modes », aperçus lissés d'un jeu en rendu plat. */
+.chip--format-match { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.chip--variants { color: var(--warning); border-color: color-mix(in srgb, var(--warning) 45%, transparent); }
+.game-card__thumb--flat .shot, .game-card__thumb--flat .game-card__clip,
+.gallery--flat .gallery__still, .gallery--flat .gallery__clip, .gallery--flat .gallery__pick img { image-rendering: auto; }
+.chip--goal-coop { color: var(--success); border-color: color-mix(in srgb, var(--success) 45%, transparent); background: var(--success-soft); }
+.chip--record { color: var(--warning); border-color: color-mix(in srgb, var(--warning) 45%, transparent); background: color-mix(in srgb, var(--warning) 10%, transparent); text-transform: none; }
+/* Fiche : phrase du format et rangée « Habillage » (style du créateur, musique déclarée). */
+.game-format { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+.game-look { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 16px; }
+.look-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); font: 700 0.75rem/1.3 var(--font-text); color: var(--text); }
+.look-tag .icon { color: var(--accent); }
+.look-tag--music .icon { color: var(--neon-cyan); }
+.icon { flex: none; width: 14px; height: 14px; }
+.icon--pad, .icon--phone { width: 24px; height: 15px; }
+/* NOTE 2026-12 : l'auteur était coupé par des points de suspension sans moyen de le lire ; le pied passe à la ligne. */
+.game-card__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); font-size: 1rem; color: var(--muted); }
+.game-card__author { min-width: 0; overflow-wrap: anywhere; }
+.game-card__plays { flex: none; color: var(--text); font-weight: 700; }
+
+/* Squelettes : mêmes dimensions que le contenu final pour éviter tout saut de mise en page. Le reflet passe en
+   transform (aucune peinture de mise en page). */
+.skeleton { position: relative; overflow: hidden; background: var(--surface-2); border-radius: 6px; animation: none; }
+.skeleton::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.06), transparent); animation: market-shimmer 1.3s infinite; }
+@keyframes market-shimmer { to { transform: translateX(100%); } }
+/* base.css réduit la durée à presque rien : en boucle infinie, le reflet deviendrait un scintillement. */
+@media (prefers-reduced-motion: reduce) { .skeleton::after { animation: none; } }
+.game-card--skeleton .game-card__thumb { border-radius: var(--radius-sm); }
+.sk-line { height: 14px; }
+.sk-line--title { height: 20px; width: 70%; }
+.sk-line--short { width: 45%; }
+
+.state { grid-column: 1 / -1; display: grid; justify-items: center; gap: 14px; padding: clamp(36px, 7vw, 72px) 24px; text-align: center; }
+.state__icon { width: 84px; height: 84px; }
+.state__title { margin: 0; font: 800 1.1875rem/1.25 var(--font-display); }
+.state__text { margin: 0; max-width: calc(46 * var(--ch-inter)); color: var(--muted); }
+.state__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+/* ---------- Fiche d'un jeu ---------- */
+.crumb { display: inline-flex; align-items: center; gap: 8px; margin: clamp(18px, 3vw, 28px) 0; color: var(--muted); font: 700 1rem/1 var(--font-text); }
+.crumb:hover { color: var(--text); text-decoration: none; }
+
+.game-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding-bottom: clamp(32px, 5vw, 64px); }
+/* L'écran du jeu : un cadre d'appareil, l'image qui éclaire le mur derrière lui (lueur cyan large et douce). */
+.cover { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 4px solid var(--device); border-radius: var(--radius); background: var(--device-screen);
+  box-shadow: 0 0 0 1px rgb(0 245 255 / calc(0.55 * var(--lum-op))), 0 0 60px rgb(0 245 255 / calc(0.22 * var(--lum-op))), var(--shadow-2); }
+/* Galerie de la fiche : la séquence ou l'image choisie en grand, les vignettes dessous. */
+.gallery { display: grid; gap: 12px; min-width: 0; }
+.gallery__still, .gallery__clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.gallery__clip { opacity: 0; }
+/* La séquence reste visible en pause (elle garde sa dernière image) ; avant la première lecture, le canvas vide laisse voir l'image fixe. */
+.gallery--clip .gallery__clip { opacity: 1; }
+.gallery__toggle[hidden] { display: none; }
+/* Vignettes en grille de cinq qui tient dans la largeur (jamais une rangée qui défile de côté). */
+.gallery__thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+/* NOTE 2026-12 (2.13.1, AV-43) : 44 px de haut au moins, cible du pouce (41 × 23 à 360 avant). */
+.gallery__pick { position: relative; display: block; width: 100%; min-width: 44px; min-height: 44px; aspect-ratio: 16 / 9; padding: 0; overflow: hidden; border: 2px solid var(--device); border-radius: 10px; background: var(--device-screen); cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; }
+.gallery__pick img { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; opacity: 0.6; transition: opacity 0.2s; }
+.gallery__pick:hover img, .gallery__pick[aria-pressed='true'] img { opacity: 1; }
+.gallery__pick[aria-pressed='true'] { border-color: var(--neon-cyan); box-shadow: var(--lueur-cyan); }
+.gallery__pick--clip { display: grid; place-items: center; gap: 2px; align-content: center; color: var(--text); font: 800 0.8125rem/1 var(--font-text); letter-spacing: 0; }
+.gallery__pick--clip img { position: absolute; inset: 0; opacity: 0.3; }
+.gallery__pick--clip svg, .gallery__pick--clip span { position: relative; }
+.gallery__pick--clip svg { width: 18px; height: 18px; color: var(--neon-cyan); }
+/* NOTE 2026-12 : masqué seulement sous 900 px d'écran, « Séquence » était rogné de chaque côté sur ordinateur (vignette de
+   82 à 87 px pour un mot de 90). La vignette mesure sa propre largeur : trop étroite, le triangle suffit, le bouton garde
+   son nom (aria-label). */
+.gallery__thumbs > li { min-width: 0; container-type: inline-size; }
+@container (max-width: 108px) { .gallery__pick--clip span { display: none; } }
+/* Vignettes et bouton Pause sur une même rangée, sous l'image : rien ne recouvre le jeu. */
+.gallery__bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.gallery__bar .gallery__thumbs { flex: 1; min-width: 0; }
+/* Largeur de « Lecture », la plus longue des deux : passer de Pause à Lecture ne rétrécit plus les cinq vignettes d'un coup. */
+.gallery__toggle { flex: none; margin-left: auto; }
+@media (min-width: 601px) { .gallery__toggle { min-width: 8.6em; } }
+.gallery__toggle:disabled { opacity: 0.45; cursor: default; }
+.game-hero__tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.game-hero__chips { margin-bottom: 18px; }
+.game-hero__title { margin-bottom: 12px; overflow-wrap: anywhere; }
+.game-hero__author { margin: 0 0 22px; color: var(--muted); font-size: 1rem; }
+.game-hero__author strong { color: var(--text); font-weight: 700; }
+.game-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 240px)); gap: 12px; margin: 0 0 clamp(28px, 5vw, 56px); padding: 0; list-style: none; }
+.stat { padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.stat__value { display: block; font: 800 clamp(1.0625rem, 1.8vw, 1.375rem)/1.25 var(--font-display); color: var(--text); font-variant-numeric: tabular-nums; }
+.stat__label { display: block; margin-top: 4px; font: 700 1rem/1.4 var(--font-text); color: var(--muted); }
+
+/* NOTE 2026-11 : deux colonnes égales et de même hauteur : « Le jeu », plus court, laissait un grand vide à côté.
+   NOTE 2026-12-22 (2.13.2, capture 04) : DEPRECATED 2026-12, la même hauteur : étirée à celle de « Comment jouer »
+   (747 px sur Sumo Néon), « Le jeu » devenait un grand panneau vide sous deux lignes ; chaque carte garde sa hauteur,
+   et une carte seule (fiche avec « Bien comprendre le jeu ») prend toute la largeur. */
+.game-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; margin-bottom: 20px; }
+.game-cols > :only-child { grid-column: 1 / -1; }
+.block__title { margin-bottom: 16px; font: 800 1.25rem/1.25 var(--font-display); }
+.game-desc { margin: 0; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
+
+/* Étapes : des anneaux de tube cyan, le chiffre en couleur pleine (DA-FUSION.md §9, sans lueur sur le texte). */
+.how-steps { display: grid; gap: 12px; margin: 22px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.how-steps li { position: relative; padding-left: 48px; min-height: 32px; color: var(--muted); counter-increment: step; }
+.how-steps li::before { content: counter(step); position: absolute; left: 0; top: -3px; display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid var(--tube-bord-cyan); border-radius: 50%; background: var(--surface); box-shadow: var(--lueur-cyan); color: var(--neon-cyan); font: 800 0.9375rem/1 var(--font-display); }
+.how-steps strong { color: var(--text); font-weight: 700; }
+
+.pad { display: block; width: 100%; max-width: 380px; margin: 0 0 16px; }
+.pad__body { fill: var(--device); stroke: rgba(255, 255, 255, 0.28); stroke-width: 2; }
+.pad__screen { fill: var(--surface-2); }
+.pad__dir { fill: var(--device-screen); stroke: var(--accent-on-dark); stroke-width: 2; }
+.pad__arrow { fill: var(--accent-on-dark); }
+.pad__knob { fill: var(--accent-on-dark); }
+/* Boutons de la manette dessinée par scripts/make-pages.js (fiche statique) ; js/game.js pose les mêmes couleurs en attribut. */
+.pad__btn--a { fill: var(--accent); }
+.pad__btn--b { fill: var(--muted); }
+.pad__btn--c { fill: var(--success); }
+.pad__btn--d { fill: var(--warning); }
+.pad__letter { fill: var(--device); font: 800 22px var(--font-text); text-anchor: middle; dominant-baseline: central; }
+/* Tout à gauche sous le dessin : but, notes, légendes et astuces partent du même bord. */
+.pad-note { margin: 0; color: var(--muted); font-size: 1rem; }
+
+/* ---------- Comment jouer : le but, la manette, une légende par commande (SPEC.md §18) ---------- */
+/* La pastille d'une commande a la couleur de son bouton sur le dessin (A rose, B gris, C vert, D ambre) : on fait le
+   lien d'un coup d'œil sans lire la lettre, que la pastille porte toujours. */
+.howto-aim { margin: 0 0 16px; overflow-wrap: anywhere; }
+.howto-keys, .howto-tips { display: grid; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+.howto-key { display: flex; align-items: center; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.howto-key__mark { flex: none; display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 10px; border-radius: 999px; background: var(--muted); color: var(--on-accent); font: 800 0.8125rem/1 var(--font-text); }
+.howto-key__mark--dir { border: 2px solid var(--neon-cyan); background: transparent; color: var(--text); font-weight: 700; }
+.howto-key__mark--a { background: var(--accent); }
+.howto-key__mark--c { background: var(--success); }
+.howto-key__mark--d { background: var(--warning); }
+.howto-tips { gap: 6px; color: var(--muted); font-size: 1rem; }
+.howto-tips strong { color: var(--warning); font-weight: 700; }
+/* NOTE 2026-12 (clavier, PROTOCOL §29.7) : « Au clavier » sous la manette légendée. Une touche se reconnaît à son texte
+   et à son cadre plein de 2 px, jamais à une teinte ; « ou » s'écrit en mots ; une ligne trop longue passe à la ligne,
+   jamais par-dessus la suivante. */
+.howto-board { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.howto-board__title { margin: 0 0 8px; font: 800 1rem/1.4 var(--font-text); overflow-wrap: anywhere; }
+.howto-board__intro, .howto-board__mode { margin: 0 0 12px; color: var(--muted); font-size: 1rem; overflow-wrap: anywhere; }
+.howto-board__mode { margin-bottom: 8px; color: var(--text); font-weight: 700; }
+.howto-board__keys { display: grid; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+.howto-board__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-width: 0; overflow-wrap: anywhere; }
+.howto-board__caps { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.howto-board__group { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.howto-board__or { color: var(--muted); font-size: 1rem; }
+.arc-key { display: inline-grid; place-items: center; min-width: 1.6em; min-height: 1.6em; padding: 0 0.45em; border: 2px solid var(--text); border-radius: 6px; background: var(--surface-2); color: var(--text); font: 700 0.875rem/1 var(--font-text); white-space: nowrap; }
+
+/* ---------- En bref : une scène de web/js/filter-art.js par fait du jeu ---------- */
+/* Les scènes se peignent avec --art-a, --art-b, --art-c ; currentColor trace les cadres et le sol. */
+.brief { margin-bottom: 20px; }
+/* NOTE 2026-12 : une case descend à 150 px au plus étroit, les autres passent à la ligne (grille, jamais de défilement
+   de côté). auto-fit et non auto-fill : six faits ne laissent pas de colonne vide à droite. */
+.brief__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.brief__item { --art-a: var(--accent); --art-b: var(--neon-cyan); --art-c: var(--warning); display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); }
+.brief__art { display: grid; place-items: center; aspect-ratio: 3 / 2; margin-bottom: 6px; overflow: hidden; border-radius: 10px; color: var(--text); background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--art-a) 16%, transparent), transparent 70%), var(--bg); }
+.brief__art svg { display: block; width: 100%; height: 100%; }
+.brief__art .pad { width: 88%; height: auto; max-width: none; margin: 0; }
+.pad-note + .howto-keys { margin-top: 14px; }
+.brief__kicker { margin: 0; font: 700 1rem/1.4 var(--font-text); color: var(--muted); overflow-wrap: anywhere; }
+.brief__label { margin: 0; font: 800 1rem/1.3 var(--font-text); color: var(--text); overflow-wrap: anywhere; }
+.brief__text { margin: 0; font-size: 1rem; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+
+/* ---------- Les modes d'un jeu (scripts/make-pages.js, modesSection) ---------- */
+/* NOTE 2026-12 (2.12.1, revu en 2.13) : un bloc par mode, ouvert par la grande illustration du mode quand le jeu en
+   déclare (art, mode:<id>), puis ses faits en deux colonnes, son but, ses commandes et ses astuces. Deux par rangée sur
+   ordinateur (les quatre de Boom Royal en 2 × 2, demande du propriétaire de 16 h 40), un seul au téléphone. */
+.modes { margin-bottom: 20px; }
+/* Fiche riche (js/game.js) : « Le jeu » puis « Les modes », chacun en pleine largeur. */
+.game-cols--modes { grid-template-columns: minmax(0, 1fr); }
+.game-cols--modes .modes { margin-bottom: 0; }
+.modes > .muted { margin: 8px 0 16px; }
+.modes__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.mode-card { min-width: 0; padding: 14px 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
+.mode-card__art { margin: -2px -4px 14px; aspect-ratio: 16 / 9; overflow: hidden; border: 3px solid var(--device); border-radius: var(--radius-sm); background: var(--device-screen); }
+.mode-card__art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mode-card__name { margin: 0 0 12px; font: 800 1.375rem/1.2 var(--font-display); letter-spacing: -0.015em; color: var(--text); overflow-wrap: anywhere; }
+.mode-card__facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; margin: 0 0 16px; font-size: 1rem; }
+.mode-card__facts dt { color: var(--muted); }
+.mode-card__facts dd { margin: 0; overflow-wrap: anywhere; }
+.mode-card .howto-keys, .mode-card .howto-tips { margin-bottom: 12px; }
+.mode-card > :last-child { margin-bottom: 0; }
+@media (max-width: 759px) { .modes__grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Les persos d'un jeu (make-pages.js, persosSection ; SPEC §24) ---------- */
+/* NOTE 2026-12 (2.13, demande du propriétaire du 19/12 à 16 h 40) : les huit persos de Boom Royal sont les mascottes
+   d'Arcadian. Grille de huit (4 × 2 sous 720 px), jamais une rangée qui défile. Trois calques pour que les mouvements
+   ne se relancent pas l'un l'autre : le corps respire (3,4 s, décalé d'un perso à l'autre), le saut d'entrée suit le
+   défilement (animation-timeline: view(), décalé par --i), l'image saute penchée au survol. Transform seul ; tout coupé
+   en mouvement réduit (les règles d'animation ne vivent que sous no-preference). */
+.persos { margin-top: 32px; }
+.persos > .muted { margin: 0 0 18px; }
+/* 2.14.0 : 24 Skins, quatre rangées pleines de six, une par étage. */
+.persos__grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px 12px; margin: 0; padding: 8px 0 0; list-style: none; }
+.perso { display: grid; justify-items: center; gap: 6px; min-width: 0; text-align: center; }
+.perso__corps { position: relative; isolation: isolate; display: block; width: 100%; max-width: 120px; transform-origin: 50% 92%; }
+/* L'ombre au sol, posée sous les pieds : elle ne bouge pas avec le saut. */
+.perso__corps::after { content: ''; position: absolute; z-index: -1; left: 22%; right: 22%; bottom: 2%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent); }
+.perso__saut, .perso img { display: block; width: 100%; height: auto; transform-origin: 50% 100%; }
+.perso__nom { font: 800 1rem/1.2 var(--font-text); color: var(--text); overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) {
+  .perso__corps { animation: perso-respire 3.4s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -0.43s); }
+  @media (hover: hover) { .perso:hover img { animation: perso-saut-survol 0.6s var(--ease) 1; } }
+  @supports (animation-timeline: view()) {
+    .perso__saut { animation: perso-saut linear both; animation-timeline: view(); animation-range: entry 20% cover 40%; }
+  }
+}
+@keyframes perso-respire { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.018, 0.972); } }
+@keyframes perso-saut { 0% { transform: translate3d(0, 0, 0) scale(1.06, 0.9); } 35% { transform: translate3d(0, -18%, 0) scale(0.96, 1.05); } 70% { transform: translate3d(0, 0, 0) scale(1.05, 0.93); } 100% { transform: none; } }
+@keyframes perso-saut-survol { 0% { transform: scale(1.05, 0.92); } 35% { transform: translate3d(0, -14%, 0) rotate(-5deg) scale(0.97, 1.04); } 70% { transform: translate3d(0, 0, 0) scale(1.04, 0.95); } 100% { transform: none; } }
+@media (max-width: 719px) { .persos__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 6px; } .perso__nom { font-size: clamp(0.625rem, 3.3vw, 0.8125rem); letter-spacing: -0.01em; } }
+/* Téléphone étroit : le panneau se resserre pour laisser aux persos et à leur nom (« Crapouille ») la largeur d'une case. */
+@media (max-width: 420px) { .persos { padding: 18px 14px; } }
+/* ---------- Les objets d'un jeu (make-pages.js, itemsSection ; SPEC §31) ---------- */
+/* NOTE 2026-12 (2.13) : les styles écrits dans la page passent ici, à la charte de la nuit. Deux colonnes dès que la
+   largeur le permet : la liste de Boom Royal tient sur moitié moins de hauteur (le propriétaire n'aime pas défiler). */
+.items { margin-top: 32px; }
+.items__mode { margin: 24px 0 0; }
+.items__groupe { margin: 16px 0 8px; }
+.items__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 8px 20px; margin: 0; padding: 0; list-style: none; }
+.items__ligne { display: flex; gap: 12px; align-items: center; }
+/* 2.13.3 (E13, SPEC §48.1) : 60 px, 48 avant ; sans pastille pleine derrière, l'objet se voit d'abord. */
+.items__img { flex: none; width: 60px; height: 60px; object-fit: contain; }
+/* 2.13.2 (capture 03) : un objet une seule fois, un effet par groupe de modes, chacun sur sa ligne. */
+.items__effet { display: block; }
+.items__effet + .items__effet { margin-top: 4px; }
+.items__modes { color: var(--muted); }
+
+/* ---------- Personnalisation pour un événement ----------
+   DEPRECATED 2026-12 (2.13.2, VAGUE-2 §19, PROTOCOL §64) : le formulaire a quitté la fiche pour evenement.html
+   (css/evenement.css) ; .custom* et .opt-* ne servent plus à aucune page, gardés jusqu'à l'accord de suppression.
+   .share* reste vivant (bloc du lien de partie de la page événement). */
+.custom { margin-bottom: 20px; }
+.custom__lead { margin-bottom: 22px; max-width: calc(68 * var(--ch-inter)); color: var(--muted); }
+.custom__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; }
+.custom__grid .field--wide { grid-column: 1 / -1; }
+.custom__submit { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 8px; }
+.custom__hint { margin: 0; color: var(--muted); font-size: 1rem; }
+.custom .notice { margin-top: 16px; }
+.field__hint { color: var(--muted); font-size: 1rem; }
+
+.opt-range { display: flex; align-items: center; gap: 14px; min-height: 48px; }
+.opt-range input { flex: 1; min-width: 0; height: 28px; accent-color: var(--accent); cursor: pointer; }
+.opt-range output { flex: none; min-width: 44px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); text-align: center; font: 800 1rem/1 var(--font-text); color: var(--text); font-variant-numeric: tabular-nums; }
+
+.opt-toggle { position: relative; display: inline-flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
+.opt-toggle input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.opt-toggle__track { position: relative; flex: none; width: 54px; height: 30px; border: 1.5px solid var(--line-strong); border-radius: 999px; background: var(--surface-2); transition: background-color 0.2s, border-color 0.2s; }
+.opt-toggle__track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: var(--muted); transition: transform 0.2s var(--ease), background-color 0.2s; }
+.opt-toggle input:checked + .opt-toggle__track { background: var(--success-soft); border-color: var(--success); }
+.opt-toggle input:checked + .opt-toggle__track::after { transform: translateX(24px); background: var(--success); }
+.opt-toggle input:focus-visible + .opt-toggle__track { outline: 2px solid var(--neon-cyan); outline-offset: 3px; }
+.opt-toggle__state { font: 700 1rem/1 var(--font-text); color: var(--muted); }
+
+.opt-colors { display: flex; flex-wrap: wrap; gap: 8px; min-height: 48px; align-items: center; }
+.opt-color { position: relative; width: 36px; height: 36px; }
+.opt-color input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.opt-color span { display: block; width: 100%; height: 100%; border: 2px solid rgb(255 255 255 / 0.22); border-radius: 8px; background: var(--swatch); transition: transform 0.15s var(--ease), box-shadow 0.2s; }
+.opt-color input:checked + span { border-color: var(--text); transform: scale(1.12); }
+.opt-color input:focus-visible + span { outline: 2px solid var(--neon-cyan); outline-offset: 3px; }
+
+.share { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; }
+.share__title { margin-bottom: 8px; font: 800 1.125rem/1.25 var(--font-display); color: var(--success); }
+.share__text { color: var(--muted); }
+.share__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.share__code { font: 700 1rem/1 var(--font-text); letter-spacing: 0.14em; color: var(--muted); }
+.share__code strong { color: var(--neon-cyan); }
+/* Marge blanche de 16 px : la zone calme dont un lecteur de QR code a besoin autour des modules. */
+.share__qr { width: 184px; height: 184px; padding: 16px; border-radius: var(--radius-sm); background: #fff; }
+.share__qr canvas, .share__qr svg, .share__qr img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+/* NOTE 2026-12 (2.13.2, PROTOCOL §58) : sous le QR, son adresse et « Copier le lien » (sdk/host/lien-qr.css), à la
+   largeur du QR : l'adresse y passe à la ligne au lieu d'élargir la colonne. */
+.share__side { display: grid; gap: 12px; justify-items: center; width: 216px; max-width: 100%; min-width: 0; }
+.share__link { width: 100%; min-width: 0; font-size: 1rem; }
+.share__url { margin: 0; overflow-wrap: anywhere; text-align: center; font: 700 1rem/1.3 var(--font-text); }
+
+.remix { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: clamp(48px, 7vw, 96px); }
+.remix p { margin: 0; color: var(--muted); max-width: calc(60 * var(--ch-inter)); }
+.remix .block__title { margin-bottom: 8px; }
+
+.sk-hero-title { height: 44px; width: 80%; margin-bottom: 16px; }
+.sk-hero-line { height: 18px; margin-bottom: 10px; }
+.sk-hero-btn { height: 56px; width: 260px; max-width: 100%; margin-top: 18px; border-radius: var(--radius-pill); }
+
+/* ---------- Fiche statique (scripts/make-pages.js, gameMain) : lue sans JavaScript et par les robots ---------- */
+/* NOTE 2026-12 (2.13) : les styles en ligne du gabarit passent ici, pour que la fiche prenne l'allure du site. La
+   bannière et les captures sont des fenêtres : cadre d'appareil de 4 px (3 pour les captures), rayon extérieur égal au
+   rayon de l'image (12 px, posé en ligne par imgTag) plus l'épaisseur du cadre. */
+.fiche-jeu { padding-block: 28px 64px; }
+.fiche-jeu__crumb { margin-bottom: 20px; font-size: 1rem; }
+.fiche-jeu__banner { margin: 0 0 28px; overflow: hidden; border: 4px solid var(--device); border-radius: 16px; background: var(--device-screen);
+  box-shadow: 0 0 0 1px rgb(0 245 255 / calc(0.55 * var(--lum-op))), 0 0 60px rgb(0 245 255 / calc(0.22 * var(--lum-op))), var(--shadow-2); }
+.fiche-jeu__actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0; }
+.fiche-jeu__gallery { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 16px; }
+.fiche-jeu__gallery figure { margin: 0; overflow: hidden; border: 3px solid var(--device); border-radius: 15px; background: var(--device-screen); }
+.fiche-jeu__facts { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 10px 24px; margin: 20px 0 0; }
+.fiche-jeu__facts dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .fiche-jeu__facts { grid-template-columns: minmax(0, 1fr); gap: 2px 0; } .fiche-jeu__facts dd { margin-bottom: 10px; } }
+/* Cartes du catalogue sans JavaScript (bloc seo:catalogue de make-pages.js), remplacées par games.js dès son rendu. */
+#catalog > article.card { display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 18px; }
+#catalog > article.card img { border: 3px solid var(--device); }
+#catalog > article.card .title-lg { margin: 4px 6px 0; font-size: 1.1875rem; }
+#catalog > article.card p { margin: 0 6px; font-size: 1rem; }
+
+/* ---------- Largeurs ---------- */
+@media (max-width: 900px) {
+  .filters { grid-template-columns: minmax(0, 1fr) auto; }
+  .filters__search { grid-column: 1 / -1; }
+  .game-hero { grid-template-columns: minmax(0, 1fr); }
+  .game-cols { grid-template-columns: minmax(0, 1fr); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .brief__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .brief__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .brief__item { padding: 10px; }
+  .filters { grid-template-columns: minmax(0, 1fr); }
+  .gallery__thumbs { gap: 6px; }
+  .seg { display: flex; }
+  .seg__btn { flex: 1; }
+  .game-hero__actions .btn, .fiche-jeu__actions .btn { width: 100%; }
+  .custom__grid { grid-template-columns: minmax(0, 1fr); }
+  .custom__submit .btn { width: 100%; }
+  .share { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .share > div:first-child { width: 100%; }
+  .remix .btn { width: 100%; }
+}
+/* 320 px : la grille de cinq vignettes et les deux colonnes de cartes tiennent encore ; les marges se resserrent. */
+@media (max-width: 360px) {
+  .game-grid { gap: 10px; }
+  .gallery__thumbs { gap: 4px; }
+  .mode-card { padding: 12px 12px 16px; }
+}

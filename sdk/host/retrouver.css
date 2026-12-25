@@ -1,0 +1,15 @@
+/* La demande d'un joueur qui reprend son compte (retrouver.js, 2.14.2, D-467) : à la place des messages, sous le bandeau,
+   où elle ne couvre ni le QR code ni la rangée des joueurs. Posée dans la toile, cachée avec elle dès que l'on joue. */
+.host-stage > .host-find { position: absolute; top: 156px; right: 96px; z-index: 41; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px 20px; box-sizing: border-box; width: 640px; padding: 20px 24px; border: 3px solid var(--yellow, var(--accent)); border-radius: var(--radius); background: var(--card, var(--surface)); color: var(--text); }
+.host-stage > .host-find[hidden] { display: none; }
+.host-find__face { width: 104px; height: 104px; object-fit: contain; }
+.host-find__words { min-width: 0; margin: 0; font: 600 32px/1.25 var(--font-text); overflow-wrap: anywhere; }
+.host-find__words strong { font-weight: 800; }
+.host-find__acts { grid-column: 1 / -1; display: flex; gap: 16px; }
+.host-find .host-find__do { flex: 1 1 0; min-height: 72px; font-size: 32px; }
+.host-stage:has(> .host-find:not([hidden])) > .host-toasts { top: 420px; }
+/* Écran en colonne (petite fenêtre, téléphone qui héberge) : une bande en haut, aux tailles du téléphone. */
+.host-stage-wrap[data-fit='flow'] .host-stage > .host-find { position: fixed; top: 8px; right: 8px; left: 8px; width: auto; max-width: 460px; margin: 0 auto; padding: 12px; gap: 8px 12px; }
+.host-stage-wrap[data-fit='flow'] .host-find__face { width: 52px; height: 52px; }
+.host-stage-wrap[data-fit='flow'] :is(.host-find__words, .host-find .host-find__do) { font-size: 18px; }
+.host-stage-wrap[data-fit='flow'] .host-find .host-find__do { min-height: 48px; }

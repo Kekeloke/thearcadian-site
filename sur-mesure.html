@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://bomberman-online-7p0q.onrender.com; connect-src 'self' https://bomberman-online-7p0q.onrender.com wss://bomberman-online-7p0q.onrender.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="/js/frame-guard.js?v=4eeec69b12"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- NOTE 2026-12 (2.13.1, S46, décision du propriétaire du 2026-12-20) : les joueurs ne créent plus de jeux sur le site
+       (Studio retiré, DEPRECATED 2026-12) ; à la place, cette page envoie une demande de jeu sur mesure à l'équipe The
+       Arcadian. Page écrite à la main, sauf les blocs entre marqueurs (tête, menu, pied de page) que produit
+       scripts/make-pages.js ; title et description vivent dans sa table PAGES. Envoi par /js/sur-mesure.js vers
+       POST /api/requests (server/api/requests.js) ; l'adresse de l'API vient de /js/config.js.
+       Le formulaire n'a pas d'attribut action et se poste en JavaScript : sans script, rien ne part, et jamais l'e-mail
+       ne se retrouve dans une adresse (journal d'un serveur, historique). Identifiants lus par scripts/test-sur-mesure.js :
+       ne pas les renommer. -->
+  <!-- seo:debut -->
+  <title>Jeu sur mesure : demande ton jeu multijoueur | Arcadian</title>
+  <meta name="description" content="Un anniversaire, un séminaire, une classe ? Demande à l’équipe The Arcadian un jeu multijoueur fait pour toi : le jeu sur un écran, les téléphones en manettes.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://thearcadians.io/sur-mesure.html">
+  <link rel="icon" href="/favicon.svg?v=270f20ca94" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/icon-48.png?v=c5b12c76ff" type="image/png" sizes="48x48">
+  <link rel="icon" href="/assets/icons/icon-32.png?v=56a7f9e428" type="image/png" sizes="32x32">
+  <link rel="icon" href="/assets/icons/icon-16.png?v=917b1bc6c7" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=ce469f2b71" sizes="180x180">
+  <link rel="manifest" href="/site.webmanifest?v=39bcc5518e">
+  <meta name="theme-color" content="#141233">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-title" content="Arcadian">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Arcadian">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Jeu sur mesure : demande ton jeu multijoueur">
+  <meta property="og:description" content="Un anniversaire, un séminaire, une classe ? Demande à l’équipe The Arcadian un jeu multijoueur fait pour toi : le jeu sur un écran, les téléphones en manettes.">
+  <meta property="og:url" content="https://thearcadians.io/sur-mesure.html">
+  <meta property="og:image" content="https://thearcadians.io/assets/og/site-2026-12.png?v=f52cefd283">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Jeu sur mesure : demande ton jeu multijoueur">
+  <meta name="twitter:description" content="Un anniversaire, un séminaire, une classe ? Demande à l’équipe The Arcadian un jeu multijoueur fait pour toi : le jeu sur un écran, les téléphones en manettes.">
+  <meta name="twitter:image" content="https://thearcadians.io/assets/og/site-2026-12.png?v=f52cefd283">
+  <meta name="twitter:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://thearcadians.io/#organisation","name":"Arcadian","url":"https://thearcadians.io/","logo":{"@type":"ImageObject","url":"https://thearcadians.io/assets/icons/icon-512.png?v=6b48a892c2","width":512,"height":512},"description":"Arcadian est un site de jeux rétro multijoueur : le jeu s’affiche sur un grand écran et chaque téléphone devient une manette par QR code, sans rien installer."},{"@type":"WebSite","@id":"https://thearcadians.io/#site","name":"Arcadian","alternateName":"thearcadians.io","url":"https://thearcadians.io/","description":"Arcadian est un site de jeux rétro multijoueur : le jeu s’affiche sur un grand écran et chaque téléphone devient une manette par QR code, sans rien installer.","inLanguage":"fr","publisher":{"@id":"https://thearcadians.io/#organisation"}},{"@type":"WebPage","@id":"https://thearcadians.io/sur-mesure.html#page","name":"Jeu sur mesure : demande ton jeu multijoueur | Arcadian","description":"Un anniversaire, un séminaire, une classe ? Demande à l’équipe The Arcadian un jeu multijoueur fait pour toi : le jeu sur un écran, les téléphones en manettes.","url":"https://thearcadians.io/sur-mesure.html","inLanguage":"fr","isPartOf":{"@id":"https://thearcadians.io/#site"},"breadcrumb":{"@id":"https://thearcadians.io/sur-mesure.html#ariane"}},{"@id":"https://thearcadians.io/sur-mesure.html#ariane","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://thearcadians.io/"},{"@type":"ListItem","position":2,"name":"Jeu sur mesure","item":"https://thearcadians.io/sur-mesure.html"}]}]}</script>
+  <!-- seo:fin -->
+  <link rel="stylesheet" href="/sdk/controller/bas.css?v=73bdc5fd1d">
+  <link rel="stylesheet" href="/css/base.css?v=3c8197ceaa">
+  <link rel="stylesheet" href="/css/pages.css?v=661d474ee5">
+  <link rel="stylesheet" href="/css/sur-mesure.css?v=9eae066677">
+</head>
+<body class="page-texte">
+  <header data-chrome="nav">
+    <!-- chrome:debut -->
+    <div class="nav"><div class="container nav__in">
+      <a class="nav__logo" href="/" aria-label="Arcadian, accueil"><img class="nav__enseigne" src="/assets/brand/logo.svg" alt="" width="200" height="32"></a>
+      <nav aria-label="Navigation principale" style="display:flex;flex-wrap:wrap;gap:4px"><a class="btn btn--ghost btn--sm" href="/games.html">Jeux</a><a class="btn btn--ghost btn--sm" href="/groupes.html">Groupes</a><a class="btn btn--ghost btn--sm" href="/comment-ca-marche.html">Comment ça marche</a><a class="btn btn--ghost btn--sm" href="/faq.html">FAQ</a></nav>
+    </div></div>
+    <!-- chrome:fin -->
+  </header>
+
+  <main id="contenu" class="sm">
+    <section class="ph sm-ph" aria-labelledby="titre-page">
+      <div class="container sm__in">
+        <div class="sm__texte">
+          <h1 class="title-xl" id="titre-page">Un jeu sur mesure</h1>
+          <p class="lead">Anniversaire, séminaire, classe, soirée au bar&nbsp;: décris ton idée à The Arcadian, l’équipe qui fait les jeux du site.</p>
+          <ul class="sm__puces">
+            <li>Demander ne coûte rien et n’engage à rien.</li>
+            <li>Si ton jeu peut se faire, on t’écrit.</li>
+          </ul>
+          <!-- Décor : trois Skins d'Arcadian, muets pour les lecteurs d'écran. -->
+          <ul class="sm__mascottes" aria-hidden="true">
+            <li><img src="/assets/skins/fusee-6.png" alt="" width="160" height="160" decoding="async"></li>
+            <li><img src="/assets/skins/bobine-0.png" alt="" width="160" height="160" decoding="async"></li>
+            <li><img src="/assets/skins/piquant-0.png" alt="" width="160" height="160" decoding="async"></li>
+          </ul>
+        </div>
+
+        <div class="sm__panneau">
+          <noscript><p class="notice notice--error">Ce formulaire a besoin de JavaScript pour s’envoyer.</p></noscript>
+
+          <form class="card sm-form" id="sm-form" method="post" novalidate aria-labelledby="sm-form-title">
+            <h2 class="sm-form__title" id="sm-form-title">Ta demande</h2>
+            <div class="notice notice--error sm-errors" id="sm-errors" role="alert" tabindex="-1" hidden></div>
+
+            <fieldset class="sm-who" id="sm-who" aria-describedby="sm-who-error">
+              <legend class="sm-label">Qui demande&nbsp;?</legend>
+              <div class="sm-tuiles">
+                <label class="sm-tuile"><input type="radio" name="who" value="joueur"><img src="/assets/options/surmesure/qui-joueur.svg" alt="" width="64" height="64"><span>Joueur</span></label>
+                <label class="sm-tuile"><input type="radio" name="who" value="amis"><img src="/assets/options/surmesure/qui-amis.svg" alt="" width="64" height="64"><span>Groupe d’amis</span></label>
+                <label class="sm-tuile"><input type="radio" name="who" value="organisation"><img src="/assets/options/surmesure/qui-organisation.svg" alt="" width="64" height="64"><span>Entreprise</span></label>
+                <label class="sm-tuile"><input type="radio" name="who" value="ecole"><img src="/assets/options/surmesure/qui-ecole.svg" alt="" width="64" height="64"><span>École ou association</span></label>
+                <label class="sm-tuile"><input type="radio" name="who" value="autre"><img src="/assets/options/surmesure/qui-autre.svg" alt="" width="64" height="64"><span>Autre</span></label>
+              </div>
+              <p class="sm-error" id="sm-who-error" hidden></p>
+            </fieldset>
+
+            <div class="field sm-field" id="sm-who-other-field" hidden>
+              <label for="sm-who-other">Précise (facultatif)</label>
+              <input class="input" id="sm-who-other" name="whoOther" type="text" maxlength="120" autocomplete="organization" spellcheck="false" aria-describedby="sm-who-other-error">
+              <p class="sm-error" id="sm-who-other-error" hidden></p>
+            </div>
+
+            <div class="field sm-field">
+              <label for="sm-idea">Ton envie</label>
+              <p class="sm-aide" id="sm-idea-hint">L’occasion, le nombre de joueurs, le genre de jeu.</p>
+              <textarea class="textarea" id="sm-idea" name="idea" rows="6" maxlength="4000" aria-describedby="sm-idea-hint sm-idea-count sm-idea-error" placeholder="Pour l’anniversaire de Léa, une douzaine d’amis&nbsp;: un jeu de bluff où chacun cache un rôle sur son téléphone…"></textarea>
+              <p class="sm-compteur" id="sm-idea-count">0 / 2&nbsp;000</p>
+              <p class="sm-error" id="sm-idea-error" hidden></p>
+            </div>
+
+            <div class="field sm-field">
+              <label for="sm-email">Ton e-mail</label>
+              <p class="sm-aide" id="sm-email-hint">Seulement pour te répondre.</p>
+              <input class="input" id="sm-email" name="email" type="email" maxlength="254" autocomplete="email" inputmode="email" spellcheck="false" aria-describedby="sm-email-hint sm-email-error">
+              <p class="sm-error" id="sm-email-error" hidden></p>
+            </div>
+
+            <!-- Piège à robots : un humain ne voit ni n'atteint ce champ (hors écran, hors tabulation) ; rempli, la demande
+                 est reçue en apparence et jetée par le serveur. -->
+            <div class="sm-piege" aria-hidden="true">
+              <label for="sm-website">Site web</label>
+              <input id="sm-website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="sm-accord">
+              <label class="sm-case" for="sm-consent">
+                <input type="checkbox" id="sm-consent" name="consent" aria-describedby="sm-consent-error">
+                <span>J’accepte que The Arcadian m’écrive au sujet de ma demande, et pour rien d’autre.</span>
+              </label>
+              <p class="sm-error" id="sm-consent-error" hidden></p>
+            </div>
+
+            <button class="btn btn--primary btn--lg sm-envoyer" id="sm-submit" type="submit">Envoyer</button>
+            <p class="sm-statut" id="sm-status" role="status" aria-live="polite"></p>
+            <p class="sm-note">Demande et e-mail gardés douze mois au plus, pour te répondre (<a href="/legal.html#sur-mesure">confidentialité</a>). Sans nouvelles sous quinze jours, renvoie ta demande.</p>
+          </form>
+
+          <section class="card sm-done" id="sm-done" aria-labelledby="sm-done-title" hidden>
+            <h2 class="title-lg" id="sm-done-title" tabindex="-1">Demande reçue</h2>
+            <p>Merci&nbsp;! On t’écrit si elle peut se faire.</p>
+            <div class="sm-done__actions">
+              <button class="btn btn--sm sm-retirer" id="sm-done-erase" type="button">Retirer ma demande</button>
+              <a class="btn btn--primary btn--sm" href="/games.html">Voir les jeux</a>
+            </div>
+            <p class="sm-statut" id="sm-done-status" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="card sm-mine" id="sm-mine" aria-labelledby="sm-mine-title" hidden>
+            <h2 class="sm-form__title" id="sm-mine-title">Tes demandes</h2>
+            <ul class="sm-mine__list" id="sm-mine-list"></ul>
+            <p class="sm-mine__statut" id="sm-mine-status" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer data-chrome="footer">
+    <!-- chrome:debut -->
+    <div class="footer"><div class="container" style="display:grid;gap:24px">
+      <p><a class="nav__logo" href="/" aria-label="Arcadian, accueil"><img class="nav__enseigne" src="/assets/brand/logo.svg" alt="" width="200" height="32"></a></p>
+      <p>Des jeux multijoueur entre amis. Le jeu sur un écran, ton téléphone pour manette, rien à installer.</p>
+      <nav aria-label="Pied de page" style="display:flex;flex-wrap:wrap;gap:24px 48px">
+        <div><h2 class="eyebrow">Jouer</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/games.html">Tous les jeux</a></li><li><a href="/jeux-de-soiree.html">Jeux de soirée</a></li><li><a href="/comment-ca-marche.html">Comment ça marche</a></li><li><a href="/groupes.html">Rejoindre un groupe</a></li></ul></div>
+        <div><h2 class="eyebrow">Jeux officiels</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/jeux/balle-traqueuse.html">Balle Traqueuse</a></li><li><a href="/jeux/boom-royal.html">Boom Royal</a></li><li><a href="/jeux/canon-party.html">Canon Party</a></li><li><a href="/jeux/cavale-express.html">Cavale Express</a></li><li><a href="/jeux/chantier-piege.html">Chantier Piégé</a></li><li><a href="/jeux/chars-en-furie.html">Chars en furie</a></li><li><a href="/jeux/coffres-maudits.html">Coffres Maudits</a></li><li><a href="/jeux/colonnes-neon.html">Colonnes Néon</a></li><li><a href="/jeux/degaine.html">Dégaine !</a></li><li><a href="/jeux/envol-royal.html">Envol Royal</a></li><li><a href="/jeux/equipage-panique.html">Équipage Paniqué</a></li><li><a href="/jeux/escalier-express.html">Escalier Express</a></li><li><a href="/jeux/evasion-neon.html">Évasion Néon</a></li><li><a href="/jeux/fabrique-a-memes.html">Fabrique à Mèmes</a></li><li><a href="/jeux/foot-ressort.html">Foot Ressort</a></li><li><a href="/jeux/foule-folle.html">Foule Folle</a></li><li><a href="/jeux/gloutons-du-dedale.html">Gloutons du Dédale</a></li><li><a href="/jeux/gouffre-glouton.html">Gouffre Glouton</a></li><li><a href="/jeux/gros-bobards.html">Gros Bobards</a></li><li><a href="/jeux/ile-en-panique.html">Île en Panique</a></li><li><a href="/jeux/lave-montante.html">Lave Montante</a></li><li><a href="/jeux/le-colosse.html">Le Colosse</a></li><li><a href="/jeux/menteur-neon.html">Menteur Néon</a></li><li><a href="/jeux/micro-folies.html">Micro Folies</a></li><li><a href="/jeux/minorite-neon.html">Minorité Néon</a></li><li><a href="/jeux/mot-sur-le-front.html">Mot sur le Front</a></li><li><a href="/jeux/neon-boum.html">Néon Boum</a></li><li><a href="/jeux/paires-eclair.html">Paires Éclair</a></li><li><a href="/jeux/patate-chaude.html">Patate Chaude</a></li><li><a href="/jeux/petanque-cosmique.html">Pétanque Cosmique</a></li><li><a href="/jeux/pioche-piegee.html">Pioche Piégée</a></li><li><a href="/jeux/pluie-de-meteores.html">Pluie de Météores</a></li><li><a href="/jeux/quiz-fusee.html">Quiz Fusée</a></li><li><a href="/jeux/pong-party.html">Raquette Party</a></li><li><a href="/jeux/reflexe-couleur.html">Réflexe Couleur</a></li><li><a href="/jeux/serpents-neon.html">Serpents Néon</a></li><li><a href="/jeux/sprint-pouce.html">Sprint Pouce</a></li><li><a href="/jeux/stop-ou-fonce.html">Stop ou Fonce</a></li><li><a href="/jeux/sumo-neon.html">Sumo Néon</a></li><li><a href="/jeux/tempo-neon.html">Tempo Néon</a></li><li><a href="/jeux/territoire-neon.html">Territoire Néon</a></li><li><a href="/jeux/tir-a-la-corde.html">Tir à la corde</a></li><li><a href="/jeux/toits-branlants.html">Toits Branlants</a></li><li><a href="/jeux/tours-de-garde.html">Tours de Garde</a></li><li><a href="/jeux/traitre-a-bord.html">Traître à Bord</a></li></ul></div>
+        <div><h2 class="eyebrow">Sur mesure</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/sur-mesure.html">Demander un jeu sur mesure</a></li></ul></div>
+        <div><h2 class="eyebrow">Informations</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/faq.html">Questions fréquentes</a></li><li><a href="/a-propos.html">À propos</a></li><li><a href="/legal.html#mentions">Mentions légales</a></li><li><a href="/legal.html#conditions">Conditions d’utilisation</a></li><li><a href="/legal.html#confidentialite">Confidentialité</a></li></ul></div>
+      </nav>
+    </div></div>
+    <!-- chrome:fin -->
+  </footer>
+
+  <script src="/js/config.js?v=f95bfce788"></script>
+  <script src="/js/api.js?v=20854f955e"></script>
+  <script src="/js/chrome.js?v=ecd7709d58"></script>
+  <script src="/js/screen-hint.js?v=7e92144263"></script>
+  <script src="/js/sur-mesure.js?v=3d6d001a96"></script>
+</body>
+</html>

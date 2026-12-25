@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://bomberman-online-7p0q.onrender.com; connect-src 'self' https://bomberman-online-7p0q.onrender.com wss://bomberman-online-7p0q.onrender.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="/js/frame-guard.js?v=4eeec69b12"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- seo:debut -->
+  <title>Jouer | Arcadian</title>
+  <meta name="description" content="Écran d’un groupe Arcadian : chacun scanne le QR code avec son téléphone pour rejoindre le groupe, ou joue au clavier de cet ordinateur.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/favicon.svg?v=270f20ca94" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/icon-48.png?v=c5b12c76ff" type="image/png" sizes="48x48">
+  <link rel="icon" href="/assets/icons/icon-32.png?v=56a7f9e428" type="image/png" sizes="32x32">
+  <link rel="icon" href="/assets/icons/icon-16.png?v=917b1bc6c7" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=ce469f2b71" sizes="180x180">
+  <link rel="manifest" href="/site.webmanifest?v=39bcc5518e">
+  <meta name="theme-color" content="#0a0a12">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-title" content="Arcadian">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Arcadian">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Jouer">
+  <meta property="og:description" content="Écran d’un groupe Arcadian : chacun scanne le QR code avec son téléphone pour rejoindre le groupe, ou joue au clavier de cet ordinateur.">
+  <meta property="og:image" content="https://thearcadians.io/assets/og/site-2026-12.png?v=f52cefd283">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Jouer">
+  <meta name="twitter:description" content="Écran d’un groupe Arcadian : chacun scanne le QR code avec son téléphone pour rejoindre le groupe, ou joue au clavier de cet ordinateur.">
+  <meta name="twitter:image" content="https://thearcadians.io/assets/og/site-2026-12.png?v=f52cefd283">
+  <meta name="twitter:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <!-- seo:fin -->
+  <!-- NOTE 2026-12 : hors du bloc seo (refait par make-pages) ; retire l'icône d'Arcadian pour un jeu qui a la sienne. -->
+  <script src="/js/game-icon.js?v=eeaecd6b14"></script>
+  <!-- NOTE 2026-12-19 (2.13.1) : retro.css reste chargée pour les 44 petits jeux pixel ; shell.css la recouvre partout
+       ailleurs (section « Habillage Arcadian », data-look posé par shell.js) : création et accueil du groupe, choix du
+       jeu, chargement, erreur, visionneur gardent la charte du site. -->
+  <link rel="stylesheet" href="/sdk/controller/bas.css?v=73bdc5fd1d">
+  <link rel="stylesheet" href="/css/retro.css?v=280e1e5260">
+  <link rel="stylesheet" href="/sdk/host/shell.css?v=6050ebf2a6">
+  <!-- NOTE 2026-12 (2.13.2, vague 2 point 8, PROTOCOL §58) : sous chaque QR, l’adresse et « Copier le lien »
+       (ArcadianJoinLink), pour l’envoyer par message à qui ne peut pas scanner. -->
+  <link rel="stylesheet" href="/sdk/host/lien-qr.css?v=45bdeab01c">
+  <!-- NOTE 2026-12 (2.13.2, vague 2 point 3) : « Menu » de l’écran (ancien « Écran »), actions puis réglages. -->
+  <link rel="stylesheet" href="/sdk/host/menu.css?v=4f8b8a3b27">
+  <!-- NOTE 2026-12 (2.12.1, avenant carrousel §3) : cartes de l'étape Persos, une par joueur ; sans elles, shell.js
+       laisse l'étape vide. -->
+  <link rel="stylesheet" href="/sdk/host/cast-cards.css?v=0d2b316281">
+  <!-- NOTE 2026-12 (2.13.2, demande du propriétaire du 2026-12-21, PROTOCOL §23.3) : étape Équipes, une grande carte
+       par joueur, regroupées en colonnes d'équipe ; précise les règles host-camps de shell.css. -->
+  <link rel="stylesheet" href="/sdk/host/equipes.css?v=5fd9a2781b">
+  <!-- NOTE 2026-12 (2.13.2, VAGUE-2 §23, PROTOCOL §60) : barre de chargement à vraies étapes (renderLoad de shell.js). -->
+  <link rel="stylesheet" href="/sdk/host/chargement.css?v=656b5992fd">
+  <!-- 2.13.3 (E12, SPEC §52, PROTOCOL §67) : fenêtre des chances d'une caisse. -->
+  <link rel="stylesheet" href="/sdk/host/odds.css?v=567b3264fd">
+  <!-- NOTE 2026-12-23 (2.13.3, E46) : porte de la création, pari et carte de l'hôte connecté. -->
+  <link rel="stylesheet" href="/sdk/host/compte.css?v=a0b19a7c1b">
+  <!-- 2.14.0 (D-409, SPEC §63, PROTOCOL §90) : panneaux ouverts depuis le téléphone du même compte ; après shell.css, dont
+       les enfants de la toile prennent leur rang. -->
+  <link rel="stylesheet" href="/sdk/controller/panels.css?v=706b95f40b">
+  <link rel="stylesheet" href="/sdk/host/deux-ecrans.css?v=3b00b84683">
+  <!-- 2.14.2 (D-467, PROTOCOL §97) : un joueur demande à reprendre son compte, Oui ou Non. -->
+  <link rel="stylesheet" href="/sdk/host/retrouver.css?v=8b87963641">
+  <!-- NOTE 2026-12 (2.13.3, E3, E6, E10, E19, SPEC §53, PROTOCOL §69) : peu de texte et gros ; après toutes les autres
+       feuilles de l'écran, dont elle relève les tailles. -->
+  <link rel="stylesheet" href="/sdk/host/textes.css?v=117243f3fd">
+  <!-- 2.13.3 (E48, PROTOCOL §69) : l'accueil en scène, places en ronds sous un arc qui se remplit. -->
+  <link rel="stylesheet" href="/sdk/host/accueil.css?v=85e8476c29">
+  <!-- 2.13.3 (E19, SPEC §55, PROTOCOL §73) : la croix de tout écran hôte et sa fenêtre « Quitter ». -->
+  <link rel="stylesheet" href="/sdk/host/sortie.css?v=b0709c2729">
+  <!-- Commandes tactiles du siège local (PROTOCOL §9.4) : seules les classes pad-* de cette feuille servent ici. -->
+  <link rel="stylesheet" href="/sdk/controller/controller.css?v=eeab6bfa85">
+  <meta name="arcadian-empreintes" content="/sdk/kernel/skins.js?v=a97da7652a /sdk/kernel/kernel.js?v=ea72da6294 /sdk/kernel/sandbox.js?v=6b007e477f /sdk/games/balle-traqueuse.js?v=ecbb414178 /sdk/games/boom-royal.js?v=18e8f6ab60 /sdk/games/canon-party.js?v=402a9e3256 /sdk/games/cavale-express.js?v=f5c3388a42 /sdk/games/chantier-piege.js?v=ad5ecc00f3 /sdk/games/chars-en-furie.js?v=5dca0f2192 /sdk/games/coffres-maudits.js?v=74a820d427 /sdk/games/colonnes-neon.js?v=adeb4598c9 /sdk/games/degaine.js?v=176c7ee652 /sdk/games/envol-royal.js?v=35e974c1b7 /sdk/games/equipage-panique.js?v=809b259981 /sdk/games/escalier-express.js?v=aada1e91e0 /sdk/games/evasion-neon.js?v=24351aa925 /sdk/games/fabrique-a-memes.js?v=91af1d23f8 /sdk/games/foot-ressort.js?v=1be993be72 /sdk/games/foule-folle.js?v=edeeb74c29 /sdk/games/gloutons-du-dedale.js?v=8f1a04acbf /sdk/games/gouffre-glouton.js?v=e7ae0f418c /sdk/games/gros-bobards.js?v=b2b3ca59dc /sdk/games/ile-en-panique.js?v=07064ab178 /sdk/games/lave-montante.js?v=1aad99072a /sdk/games/le-colosse.js?v=449ed27298 /sdk/games/menteur-neon.js?v=6081f62130 /sdk/games/micro-folies.js?v=b102519495 /sdk/games/minorite-neon.js?v=7f4fd5fbf2 /sdk/games/mot-sur-le-front.js?v=4b7494b5f9 /sdk/games/neon-boum.js?v=dd1134320d /sdk/games/paires-eclair.js?v=809d29a71c /sdk/games/patate-chaude.js?v=a75bebfb09 /sdk/games/petanque-cosmique.js?v=451aa6319b /sdk/games/pioche-piegee.js?v=a5b1c63c46 /sdk/games/pluie-de-meteores.js?v=51ae31158d /sdk/games/pong-party.js?v=a1e3155c0a /sdk/games/quiz-fusee.js?v=6065ef0efe /sdk/games/reflexe-couleur.js?v=f0dcec3eb6 /sdk/games/serpents-neon.js?v=62ba71ebe9 /sdk/games/sprint-pouce.js?v=2d87528eae /sdk/games/stop-ou-fonce.js?v=cd1ce49c4a /sdk/games/sumo-neon.js?v=e1f33f42bc /sdk/games/tempo-neon.js?v=ed8f083b58 /sdk/games/territoire-neon.js?v=346d53438c /sdk/games/tir-a-la-corde.js?v=bd61b7e813 /sdk/games/toits-branlants.js?v=1217ffa2b1 /sdk/games/tours-de-garde.js?v=88c9a32d5b /sdk/games/traitre-a-bord.js?v=048435c1de">
+</head>
+<body class="host-page">
+  <main id="host" class="host" data-view="loading"></main>
+  <noscript><p class="host-noscript">L’écran de jeu a besoin de JavaScript pour fonctionner.</p></noscript>
+  <script src="/js/config.js?v=f95bfce788"></script>
+  <script src="/js/api.js?v=20854f955e"></script>
+  <script src="/sdk/net/relay-client.js?v=128c3e7bcb"></script>
+  <!-- 2.13.3 : réglages de l'hôte gardés avec son compte (PROTOCOL §70) ; sans lui, la mémoire de l'écran seule. -->
+  <script src="/sdk/net/host-prefs.js?v=4f1faf8fb6"></script>
+  <script src="/sdk/kernel/skins.js?v=a97da7652a"></script>
+  <script src="/sdk/kernel/kernel.js?v=ea72da6294"></script>
+  <script src="/sdk/kernel/frame.js?v=deb4dbf0b5"></script>
+  <script src="/sdk/host/qr.js?v=46e3c44f31"></script>
+  <script src="/sdk/host/lien-qr.js?v=188fc508c1"></script>
+  <!-- Facultatifs pour l'écran hôte : sans eux, ni miroir, ni siège local (DEPRECATED 2026-12, §92.3), ni lien direct (PROTOCOL
+       §14), le reste fonctionne. -->
+  <script src="/sdk/host/mirror-feed.js?v=c593435907"></script>
+  <script src="/sdk/controller/pad.js?v=dcbc616516"></script>
+  <script src="/sdk/net/direct-link.js?v=98b76bf5b2"></script>
+  <script src="/sdk/host/net-watch.js?v=df4c29867e"></script>
+  <script src="/sdk/host/cast-cards.js?v=38a43bf915"></script>
+  <script src="/sdk/host/odds.js?v=898a3cddd7"></script>
+  <script src="/sdk/kernel/panels.js?v=9d6c2b5a6b"></script>
+  <script src="/sdk/host/deux-ecrans.js?v=dfb0e99dc5"></script>
+  <script src="/sdk/host/retrouver.js?v=24d42155bf"></script>
+  <script src="/sdk/host/chargement.js?v=7d734f2972"></script>
+  <!-- 2.13.3 (E46, PROTOCOL §84) : compte de l’ordinateur, sa place dans le groupe ; sans lui, l’écran d’avant. -->
+  <script src="/sdk/host/host-account.js?v=64415455ad"></script>
+  <script src="/sdk/host/shell.js?v=1163a99f0a"></script>
+  <script>
+    (function () {
+      var host = document.getElementById('host');
+      // Sans le script de l'écran hôte (réseau coupé, fichier manquant), on le dit au lieu de laisser une page vide.
+      if (window.ArcadianHost) window.ArcadianHost.mount(host, new URLSearchParams(window.location.search));
+      else host.innerHTML = '<p class="host-noscript">L’écran de jeu n’a pas pu être chargé. Vérifie la connexion puis recharge la page.</p>';
+    })();
+  </script>
+</body>
+</html>

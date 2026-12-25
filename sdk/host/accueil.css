@@ -1,0 +1,116 @@
+/*
+ * Rôle : l'accueil de l'écran hôte en scène (2.13.3, demande E48 du propriétaire : « cet affichage est assez moche […] tu
+ *   peux faire mieux avec des courbes, barres remplies ou non, autres choses visuels »).
+ * Contrat : la couverture du jeu en grand, du bord haut de l'écran, derrière le bandeau, à une courbe ; sous elle un arc d'un segment par place, plein quand
+ *   elle est prise (renderGauge de shell.js) ; les places en ronds, pleins ou creux, qui suivent la même courbe. Vaut pour
+ *   tout jeu : couleurs, polices et couverture sont celles du jeu (jetons de shell.css).
+ * Invariants : chargée après textes.css (planchers de taille, --min) ; rien ne bouge en colonne (téléphone qui héberge) ni
+ *   au-delà de huit cartes ; un pseudo de douze lettres tient sans être coupé (Y15).
+ */
+
+#host .host-stage-wrap:not([data-fit='flow']) .host-welcome:has(.host-players--scene) { gap: 0; }
+
+/* La couverture. NOTE 2026-12 (2.14.0, D-402, demande du propriétaire : « on veut voir l'image tout en haut sous les
+   boutons ») : enfermée dans sa carte, elle n'était qu'une bande de cent pixels coupée net sous le bandeau. Elle sort de la
+   carte : jusqu'au bord haut et au bord droit de l'écran (174 px du bandeau et 96 px de marge de la toile, plus les bandes
+   d'un écran qui n'est pas en 16:9, --out-x et --out-y de fitCanvas), fondue à gauche, où la carte du QR la recouvre.
+   Pas toute la largeur de l'écran : l'image, étirée à 1 920 px, n'y montrerait plus que 45 % de sa hauteur, sans ses
+   personnages. Centre de la courbe : celui de la colonne, à 652 px du bord gauche de l'image, au-dessus de l'arc. */
+#host[data-step='accueil'] .host-stage-wrap:not([data-fit='flow']) .host-stage { overflow: clip; overflow-clip-margin: calc(var(--out-x, 0px) + var(--out-y, 0px)); }
+/* Sous le bandeau, qui garde ses clics ; le QR agrandi, lui, repasse devant tout. */
+#host[data-step='accueil'] .host-stage-wrap:not([data-fit='flow']) .host-lobby:not(:has(.host-join.is-open)) { z-index: 0; }
+/* Le bord fondu passe derrière la carte du QR, jamais dessus. */
+#host[data-step='accueil'] .host-stage-wrap:not([data-fit='flow']) .host-join:not(.is-open) { z-index: 1; }
+#host[data-step='accueil'] .host-stage-wrap:not([data-fit='flow']) .host-game:has(> .host-cover:not(.hidden)) { overflow: visible; border-radius: 0; background: none; }
+#host[data-step='accueil'] .host-stage-wrap:not([data-fit='flow']) .host-cover {
+  overflow: hidden; inset: calc(-174px - var(--out-y, 0px)) calc(-96px - var(--out-x, 0px)) 0 -140px;
+  -webkit-mask: linear-gradient(to right, transparent 0, #000 130px), linear-gradient(to top, transparent 0, #000 30%); -webkit-mask-composite: source-in;
+  mask: linear-gradient(to right, transparent 0, #000 130px), linear-gradient(to top, transparent 0, #000 30%); mask-composite: intersect;
+}
+#host[data-step='accueil'] .host-stage-wrap:not([data-fit='flow']) .host-cover__img { position: static; width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; }
+/* Couverture dessinée (art cover) : son haut est souvent un fond calme (ciel, nuit) de la couleur du jeu, qui se confondait
+   avec la page ; l'image paraissait encore commencer sous les boutons. Cadrée par le bas et un peu plus grande, son décor
+   touche le haut de l'écran et ses personnages restent sous le bandeau. */
+#host[data-themed][data-step='accueil'] .host-stage-wrap:not([data-fit='flow']) .host-cover__img {
+  --cover-w: max(100%, 1486px); position: absolute; top: 0; left: calc((100% - var(--cover-w)) * 0.3); width: var(--cover-w); max-width: none; object-position: 50% 100%;
+}
+/* Voile léger de la couleur du jeu derrière le bandeau, parti avant les personnages ; au bas, sous le titre et les étiquettes. */
+#host[data-step='accueil'] .host-stage-wrap:not([data-fit='flow']) .host-cover::after {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 60%, transparent) 0, color-mix(in srgb, var(--bg) 42%, transparent) calc(110px + var(--out-y, 0px)), transparent calc(210px + var(--out-y, 0px))),
+    linear-gradient(to top, color-mix(in srgb, var(--bg) 85%, transparent) 0, color-mix(in srgb, var(--bg) 70%, transparent) 30%, transparent 55%);
+}
+#host .host-stage-wrap:not([data-fit='flow']) .host-welcome:has(.host-players--scene) > .host-game { padding: 24px 32px 56px; }
+/* Avec l'arc : une courbe nette au lieu du fondu du bas. */
+#host[data-step='accueil'] .host-stage-wrap:not([data-fit='flow']) .host-welcome:has(.host-players--scene) .host-cover {
+  clip-path: ellipse(calc(940px + var(--out-x, 0px)) 100% at 652px 0);
+  -webkit-mask: linear-gradient(to right, transparent 0, #000 130px); mask: linear-gradient(to right, transparent 0, #000 130px);
+}
+#host[data-step='accueil'] .host-stage-wrap:not([data-fit='flow']) .host-welcome:has(.host-players--scene) .host-cover::after {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 60%, transparent) 0, color-mix(in srgb, var(--bg) 42%, transparent) calc(110px + var(--out-y, 0px)), transparent calc(210px + var(--out-y, 0px))),
+    linear-gradient(to top, color-mix(in srgb, var(--bg) 40%, transparent) 0, transparent 30%);
+}
+/* Le bandeau se lit sur n'importe quelle image : ce qui n'avait pas de fond en prend un. Les outils ont déjà le leur. */
+#host[data-step='accueil'] .host-stage-wrap:not([data-fit='flow']) .host-steps__item:not(.is-on), #host[data-step='accueil'] .host-stage-wrap:not([data-fit='flow']) .host-top__event { background: color-mix(in srgb, var(--bg) 88%, transparent); }
+#host .host-stage-wrap:not([data-fit='flow']) .host-welcome:has(.host-players--scene) .host-game__facts { position: absolute; top: min(110px, 40%); right: 14px; }
+/* L'arc dit combien de places, l'étape Mode combien de modes : sur la couverture, seul le « i » du jeu reste. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-welcome:has(.host-players--scene) .host-game__facts > .tag:not(.tag--pink) { display: none; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-welcome:has(.host-players--scene) .host-game__facts > .host-i { background: var(--s-card); color: var(--text); }
+
+/* Jeu sans couverture dessinée (jeu pixel) : son image est une vue de la partie, avec ses propres textes ; le titre se
+   pose sur un fond plein, en haut à gauche, sinon les deux se lisaient l'un sur l'autre. */
+#host:not([data-themed]) .host-stage-wrap:not([data-fit='flow']) .host-welcome:has(.host-players--scene) .host-game__title {
+  position: absolute; top: 14px; left: 14px; max-width: calc(100% - 110px); padding: 6px 18px; border-radius: var(--r-ctl); background: var(--bg); font-size: calc(44px * var(--ts-t, 1)); line-height: 1.2; text-shadow: none;
+}
+
+/* L'arc et le compte, au creux de la courbe. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-roster__head--scene { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 12px; height: 96px; }
+.host-gauge { position: absolute; inset: 0; }
+.host-gauge svg { display: block; width: 100%; height: 100%; }
+.host-gauge path { fill: none; stroke-width: 16; }
+.host-gauge__free { stroke: color-mix(in srgb, var(--muted) 34%, transparent); }
+.host-gauge__on { stroke: var(--yellow); }
+#host .host-stage-wrap:not([data-fit='flow']) .host-roster__head--scene > .host-box__title { margin: 0; padding: 0; font-size: var(--min); line-height: 40px; color: var(--muted); }
+#host .host-stage-wrap:not([data-fit='flow']) .host-roster__head--scene > .host-roster__count { order: -1; font: 800 calc(48px * var(--ts-t, 1))/40px var(--font-b); color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* Les places : un rond, le pseudo dessous ; les deux colonnes du milieu un peu plus haut, comme l'arc.
+   NOTE 2026-12-24 (2.14.0, D-415) : les présents et une seule case « + IA », au lieu de huit ronds dont sept creux : la
+   rangée se centre sous l'arc, sinon un joueur seul et sa case se tassaient à gauche. Une rangée incomplète reste plate. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--scene { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 4px 8px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--scene > .host-player {
+  flex: 0 0 calc(25% - 6px); box-sizing: border-box; min-width: 0; min-height: 138px;
+  align-items: center; justify-content: flex-start; gap: 4px; padding: 6px 4px 0; border: 0; background: none; box-shadow: none; text-align: center;
+}
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--scene > .host-player:is(:nth-child(4n + 2):nth-last-child(n + 3), :nth-child(4n + 3):nth-last-child(n + 2)) { top: -14px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--scene .host-avatar {
+  position: static; flex: none; box-sizing: border-box; width: 92px; height: 92px; margin: 0; border-radius: 50%;
+  outline: 5px solid var(--player); outline-offset: 0; background: var(--s-card);
+}
+/* Un Skin tient entier dans le rond : sans marge, ses pieds et ses ailes en touchaient le bord. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--scene .host-avatar--skin { padding: 9px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--scene .host-player__name { font-size: max(var(--min), 32px); line-height: 1.05; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--scene .host-player__name[data-len] { font-size: max(var(--min), 28px); }
+/* Une marque par coin du rond : réseau à droite, couronne au-dessus. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--scene .host-player > .host-player__rtt { top: auto; right: auto; bottom: auto; top: 66px; left: calc(50% + 30px); }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--scene .host-player__chef { top: -14px; left: calc(50% - 26px); width: 52px; height: 34px; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--scene .host-player > .host-player__remove { z-index: 2; top: 0; right: calc(50% - 78px); bottom: auto; left: auto; margin: 0; }
+/* Niveau d'une IA : dans le coin du réseau, hors du flux ; une IA de plus ne grandit pas la rangée, et la place
+   suivante reste sous le doigt (une IA par clic, E31). */
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--scene .host-player__level { position: absolute; z-index: 1; top: 62px; left: calc(50% + 22px); min-height: 36px; padding: 0 8px; gap: 5px; background: var(--s-card); }
+
+/* « Retirer du groupe ? » : un panneau plein, plus large que la place, par-dessus ses voisines. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--scene > .host-player.is-asking { z-index: 5; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--scene .host-player > .host-player__confirm {
+  inset: -8px auto auto 50%; width: 328px; height: auto; padding: 14px; transform: translateX(-50%); border: 3px solid var(--s-line); border-radius: var(--r-ctl); background: var(--s-card-2);
+}
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--scene > .host-player.is-asking > .host-player__remove { display: none; }
+
+/* D-415 : l'hôte voit qui il peut retirer, sans survoler ; pas sur l'hôte lui-même, où elle ne paraît qu'au survol. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--scene .host-player--phone:not(:has(.host-player__chef)) > .host-player__remove { opacity: 1; pointer-events: auto; }
+
+/* Prochaine place : le même rond, creux, « + » dedans et « IA » dessous, à la hauteur d'un pseudo. */
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--scene .host-player--empty > :is(.host-player__add, .host-player__wait) {
+  position: relative; inset: auto; flex: none; box-sizing: border-box; display: grid; place-items: center; margin: 0 auto; width: 92px; height: 92px; min-height: 0; padding: 0; border: 4px dashed color-mix(in srgb, var(--muted) 75%, transparent); border-radius: 50%;
+}
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--scene .host-player--empty > .host-player__wait { color: transparent; animation: none; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--scene .host-player__add > .host-player__wait { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); font-size: max(var(--min), 32px); font-weight: 800; line-height: 1.05; }
+#host .host-stage-wrap:not([data-fit='flow']) .host-players--scene .host-player__add:is(:hover, :focus-visible), #host .host-stage-wrap:not([data-fit='flow']) .host-players--scene .is-wanted > .host-player__add { border-color: var(--ring); border-style: solid; }

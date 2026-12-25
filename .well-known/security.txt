@@ -1,0 +1,6 @@
+# Signaler une faille de sécurité de thearcadians.io (RFC 9116).
+# Le signalement passe par le formulaire privé de GitHub, jamais par e-mail.
+Contact: https://github.com/Kekeloke/thearcadians-site/security/advisories/new
+Expires: 2027-05-28T00:00:00Z
+Preferred-Languages: fr, en
+Canonical: https://thearcadians.io/.well-known/security.txt

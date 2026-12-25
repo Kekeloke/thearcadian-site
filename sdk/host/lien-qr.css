@@ -1,0 +1,56 @@
+/* Lien à copier sous un QR code (sdk/host/lien-qr.js, PROTOCOL §58).
+   Couleurs et police viennent de la page : variables --al-* si l'hôte les pose (fond clair du grand QR agrandi), sinon
+   celles du thème (--text, --muted, --line-strong, --cyan ou --neon-cyan, --font-text), sinon la nuit du site. Tailles en
+   em : le bloc suit la taille de texte de son conteneur (écran 16:9 de l'hôte comme fiche du site).
+   NOTE 2026-12 (2.13.2, demande du 2026-12-21, vague 2 §29) : « assez moche » ; la coupure n'importe où du point 8
+   (« boo / m-royal ») est retirée. L'adresse tient sur UNE ligne, dans une case de la hauteur du bouton, à côté de lui ;
+   trop longue pour sa place, elle finit par une ellipse (adresse entière copiée, en infobulle et lue à l'oreille), ce
+   qui vaut mieux qu'un mot coupé (Y15 : rien n'est caché sans le dire). Quand 12em d'adresse et les boutons ne tiennent
+   pas sur une rangée, l'adresse prend sa ligne et les boutons passent dessous (téléphone de 390 px, colonne de 216 px de la fiche). */
+.arcadian-lien {
+  position: relative; display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 0.5em;
+  box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; margin: 0; color: var(--al-text, var(--text, #F1EEFC)); font-family: var(--al-font, var(--font-text, 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif));
+}
+/* NOTE 2026-12-22 (2.13.2, capture 73, V16) : l'adresse tenue sur une ligne fait la largeur minimale du bloc ; posé dans
+   un élément de grille ou de flex (#join-share de groupes.html, colonne auto d'une grille), ce minimum gagnait : à
+   390 × 844 et texte à 150 %, 420 px dans une carte de 335, rognés au bord. Le conteneur du lien peut rétrécir : c'est
+   l'adresse qui finit en ellipse, jamais la page qui la coupe. */
+:has(> .arcadian-lien) { min-width: 0; }
+.arcadian-lien--clair { --al-text: #111111; --al-muted: #333333; --al-line: #55555599; --al-accent: #0055CC; }
+.arcadian-lien__url {
+  display: flex; align-items: center; flex: 1 1 12em; box-sizing: border-box; max-width: 100%; min-width: 0; min-height: 44px;
+  margin: 0; padding: 0.35em 0.9em; border: 2px solid var(--al-line-soft, color-mix(in srgb, currentColor 22%, transparent));
+  border-radius: 999px; background: color-mix(in srgb, currentColor 6%, transparent); color: inherit;
+  font-weight: 700; font-size: 1em; line-height: 1.3; white-space: nowrap; overflow-wrap: normal; word-break: normal;
+  font-family: var(--al-font-url, var(--al-font, var(--font-text, 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif)));
+}
+.arcadian-lien__text {
+  display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: inherit; text-decoration: none;
+}
+a.arcadian-lien__text { text-decoration: underline; text-underline-offset: 0.2em; }
+.arcadian-lien__actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 0.5em; max-width: 100%; }
+/* :where() garde la spécificité à zéro : une page qui passe ses propres classes de bouton (« btn » sur le site) l'emporte. */
+/* NOTE 2026-12-21 : propriétés de police écrites une à une ; « font: 700 1em/1.15 inherit » était rejeté en entier par le
+   navigateur (inherit n'entre pas dans le raccourci) et les boutons prenaient la police système. */
+:where(.arcadian-lien__btn) {
+  min-height: 44px; max-width: 100%; padding: 0.35em 1em; border: 2px solid var(--al-line, var(--line-strong, #8C86C4));
+  border-radius: 999px; background: transparent; color: inherit; font-weight: 700; font-size: 1em; line-height: 1.15; font-family: inherit; white-space: nowrap;
+  cursor: pointer;
+}
+:where(.arcadian-lien__btn):hover { border-color: var(--al-accent, var(--cyan, var(--neon-cyan, #00F5FF))); }
+.arcadian-lien__btn:focus-visible { outline: 3px solid var(--al-accent, var(--cyan, var(--neon-cyan, #00F5FF))); outline-offset: 2px; }
+.arcadian-lien__btn[data-done] { border-color: var(--al-good, var(--success, var(--green, #6FD9A0))); }
+.arcadian-lien__field {
+  flex: 1 0 100%; box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 0.35em 0.6em; border: 2px solid var(--al-line, var(--line-strong, #8C86C4));
+  border-radius: 0.5em; background: transparent; color: inherit;
+  font: 500 0.9em/1.3 var(--al-font-url, var(--al-font, var(--font-text, 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif)));
+}
+/* NOTE 2026-12 (2.13.2, chasse rf-site-390 D5) : même repli que .arcadian-lien__url ; le site ne pose pas --al-font-url
+   et le champ de copie à la main tombait sur une police à chasse fixe, hors de la charte (une seule famille). */
+.arcadian-lien__field[hidden] { display: none; }
+/* Zones lues par les lecteurs d'écran seulement : le bouton dit déjà « Lien copié » à l'œil ; l'adresse entière double
+   le texte vu, qui peut finir en ellipse. */
+.arcadian-lien__status, .arcadian-lien__sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}

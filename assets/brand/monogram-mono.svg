@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30.26 40.00 96.26 80.00" role="img" aria-label="Arcadian">
+  <!-- Monogramme une couleur d Arcadian (logo choisi par le propriétaire le 19/12, proposition 9 « Rayon sur le A ») : le A incliné de 12 degrés et son rayon de néon rose. Tracés <path> seuls, inclinaison appliquée aux coordonnées, sans filtre ni dégradé (la traînée est en trois paliers de rose fondu sur le fond nuit #0F0D29), pour que scripts/lib/vector-raster.js puisse le dessiner en PNG ; une couleur par tracé (attribut fill). -->
+  <path fill="#FFFFFF" d="M23.23 86.00 L57.23 86.00 L54.25 100.00 L20.25 100.00 Z"/>
+  <path fill="#FFFFFF" d="M0.00 120.00 L35.01 40.00 L65.01 40.00 L66.00 120.00 L47.55 120.00 L46.76 55.30 L18.45 120.00 Z"/>
+</svg>

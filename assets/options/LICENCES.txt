@@ -1,0 +1,81 @@
+Visuels d'options d'Arcadian (web/assets/options/)
+
+Créés pour Arcadian le 2026-12-19 (correctif 2.13.1), dessinés en SVG par le générateur du chantier
+(Arcadian-chantiers-20261212/correctif-2.13.1/notes/illustrateur/). Aucune ressource tierce : ni image,
+ni police embarquée, ni tracé repris d'ailleurs. Propriété du projet Arcadian, au même titre que le logo.
+
+Le texte des chiffres (nombre de places, de manches, tailles) est écrit en Plus Jakarta Sans quand la page
+l'a chargée (licence OFL, voir web/assets/fonts/LICENCES.txt), sinon dans la police système de repli.
+
+Ajout du 2026-12-20 (correctif 2.13.1, page « Groupes ») : groupe/acces-public.svg, acces-code.svg, acces-prive.svg,
+famille-identite.svg, famille-joueurs.svg, famille-jeux.svg, famille-partie.svg, famille-spectateurs.svg,
+nom-tirer.svg, siege-pris.svg, siege-libre.svg et vide.svg. Dessinés par notes/pose/web-visuels.js avec les
+primitives du même générateur ; mêmes conditions : aucune ressource tierce, propriété du projet Arcadian.
+
+Ajout du 2026-12-20 (correctif 2.13.1, Studio : paris, S33) : studio/paris-oui.svg et paris-non.svg. Dessinés par
+notes/pose/s31-site-visuels.js avec les primitives du même générateur ; mêmes conditions : aucune ressource tierce,
+propriété du projet Arcadian.
+
+Ajout du 2026-12-20 (correctif 2.13.1, page « Jeu sur mesure », S46) : surmesure/qui-joueur.svg, qui-amis.svg,
+qui-organisation.svg, qui-ecole.svg et qui-autre.svg. Dessinés par notes/pose/s46-site-visuels.js avec les
+primitives du même générateur ; mêmes conditions : aucune ressource tierce, propriété du projet Arcadian.
+
+Ajout du 2026-12-21 (correctif 2.13.2, VAGUE-2 §22, fin « Modifier les options ») : fin/options.svg (trois
+curseurs). Écrit à la main avec la feuille de style et les classes du même générateur (repris de fin/changer-mode.svg) ;
+mêmes conditions : aucune ressource tierce, propriété du projet Arcadian.
+
+Ajout du 2026-12-21 (correctif 2.13.2, VAGUE-2 §3, bouton « Menu » de l'écran) : ecran/menu.svg (trois traits).
+Écrit à la main avec la feuille de style et les classes du même générateur (repris de ecran/reglages.svg) ; mêmes
+conditions : aucune ressource tierce, propriété du projet Arcadian.
+
+Redessin du 2026-12-21 (correctif 2.13.2, lot L3 des illustrations, création du groupe) : groupe/places-2.svg à
+places-8.svg, famille-identite.svg, famille-joueurs.svg, famille-jeux.svg, famille-partie.svg,
+famille-spectateurs.svg, jeux-choix.svg, jeux-un.svg, jeux-liste.svg, nom-tirer.svg et jeux/fenetre.svg. Mêmes noms
+et mêmes clés ; dessinés par Arcadian-chantiers-20261212/correctif-2.13.2/notes/visuels/generateur/ (run-l3.js,
+d-l3-*.js, l3-formes.js, lib-riche.js). Personnages, dés, cartes et cadenas originaux, dessinés pour Arcadian ;
+mêmes conditions : aucune ressource tierce, propriété du projet Arcadian.
+
+Redessin du 2026-12-21 (correctif 2.13.2, lot L7 des illustrations, bandeau de l'écran et gestes communs) :
+ecran/plein-ecran-oui.svg, plein-ecran-non.svg, son-oui.svg, son-non.svg, pause-oui.svg, pause-non.svg,
+reglages.svg, joueurs.svg, recommencer.svg, commun/valider.svg, annuler.svg, retour.svg et chargement.svg. Mêmes noms
+et mêmes clés ; dessinés par Arcadian-chantiers-20261212/correctif-2.13.2/notes/visuels/generateur/ (lot-L7.js,
+d-L7.js, lib.js, lib-riche.js). Personnages, écrans, enceinte et flèches originaux, dessinés pour Arcadian ; mêmes
+conditions : aucune ressource tierce, propriété du projet Arcadian.
+
+Redessin du 2026-12-21 (correctif 2.13.2, lot L5 des illustrations, page « Groupes », entrée du site et fenêtre des
+jeux) : groupe/creer.svg, rejoindre.svg, regarder.svg, code.svg, vide.svg, complet.svg, hote.svg, entrainement.svg,
+jeux/tous.svg, aucun.svg, coche.svg, non-coche.svg et sans-couverture.svg. Mêmes noms et mêmes clés ; dessinés par
+Arcadian-chantiers-20261212/correctif-2.13.2/notes/visuels/generateur/ (lot-L5.js, lib.js, lib-riche.js).
+Personnages, écrans, code QR, couronne, cadenas, cible et couvertures originaux, dessinés pour Arcadian ; mêmes
+conditions : aucune ressource tierce, propriété du projet Arcadian.
+
+Redessin du 2026-12-21 (correctif 2.13.2, lot L4, options figées du groupe et accès) : groupe/acces-public.svg,
+acces-code.svg, acces-prive.svg, arrivees-oui.svg, robots-oui.svg, robots-non.svg, mises-oui.svg,
+mises-non.svg, visionneurs-oui.svg, visionneurs-non.svg, liste-oui.svg et liste-non.svg. Mêmes noms et mêmes clés ;
+dessinés par Arcadian-chantiers-20261212/correctif-2.13.2/notes/visuels/generateur/ (lot-L4.js, lib.js, lib-riche.js).
+Personnages, portes, cadenas, clavier de code, robot, pièces, écran et loupe originaux, dessinés pour Arcadian ;
+mêmes conditions : aucune ressource tierce, propriété du projet Arcadian.
+
+Redessin du 2026-12-21 (correctif 2.13.2, lot L8, mises, fin de partie, aides de la manette, sur mesure, compte) :
+avant/mise-oui.svg, mise-non.svg, aide-cran.svg, fin/rejouer.svg,
+revanche.svg, changer-jeu.svg, changer-mode.svg, groupe.svg, manette/sensibilite-courte.svg, sensibilite-moyenne.svg,
+sensibilite-longue.svg, surmesure/qui-joueur.svg, qui-amis.svg, qui-organisation.svg, qui-ecole.svg, qui-autre.svg et
+compte/effacer-tout.svg. Mêmes noms et mêmes clés ; dessinés par Arcadian-chantiers-20261212/correctif-2.13.2/notes/
+visuels/generateur/ (d-l8-a.js, d-l8-b.js, l8-outils.js, lib.js, lib-riche.js). Personnages, pot et pièces, marches,
+joystick, cartes de jeu, bâtiments, bulle et poubelle originaux, dessinés pour Arcadian ; mêmes conditions : aucune
+ressource tierce, propriété du projet Arcadian.
+
+Redessin du 2026-12-21 (correctif 2.13.2, lot L6, réglages du Menu de l'écran) : ecran/contraste-oui.svg,
+contraste-non.svg, mono-oui.svg, mono-non.svg, pilote-oui.svg, pilote-non.svg, distants-oui.svg, distants-non.svg,
+secousses-oui.svg, secousses-non.svg, son-prereglage-tele.svg, son-prereglage-cinema.svg, texte-100.svg,
+texte-150.svg, texte-200.svg, volume-musique.svg, volume-bruitages.svg, volume-annonces.svg et volume-interface.svg.
+Mêmes noms et mêmes clés ; dessinés par Arcadian-chantiers-20261212/correctif-2.13.2/notes/visuels/generateur/
+(d-ecran-L6.js, lib.js, lib-riche.js). Écrans, enceintes, téléphone, cadenas, notes, mégaphone, pointeur et lettre
+tracée originaux, dessinés pour Arcadian ; mêmes conditions : aucune ressource tierce, propriété du projet Arcadian.
+
+Ajout du 2026-12-23 (correctif 2.13.3, E49, joystick fixe) : manette/style-fixe.svg. Dessiné à la main dans la même
+facture que style-joystick.svg et style-boutons.svg ; aucune ressource tierce, propriété du projet Arcadian.
+
+Personnages du 2026-12-24 (2.14.0, D-423) : dans quarante-trois fichiers (repères data-skin), les personnages sont les Skins
+d'Arcadian, tracés par scripts/make-visuels.js depuis sdk/kernel/skins.js ; les ronds à grands yeux des redessins
+ci-dessus n'existent plus. Ne pas éditer entre <g data-skin> et </g>. Aucune ressource tierce, propriété du projet Arcadian.

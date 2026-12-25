@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://bomberman-online-7p0q.onrender.com; connect-src 'self' https://bomberman-online-7p0q.onrender.com wss://bomberman-online-7p0q.onrender.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="/js/frame-guard.js?v=4eeec69b12"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- NOTE 2026-12 (2.13, lanes/DA-site/DA-FUSION.md §0 ter, maquette da-site/da-9.html) : l'accueil raconte tout le concept,
+       une idée par écran, avec de vraies images produites par le build (web/assets/games/) et aucun écran dessiné à la
+       main ; Boom Royal y est un jeu parmi d'autres. Aucun script en ligne (CSP) : tout le mouvement vit dans
+       /css/landing.css et /js/landing.js. Le paragraphe #definition est repris mot pour mot par llms.txt et la table PAGES
+       de make-pages.js (docs/SEO-GEO.md) : le changer ici, c'est le changer là-bas. Les questions fréquentes de la page
+       sont relues mot pour mot par make-pages.js pour le JSON-LD FAQPage du bloc seo. -->
+  <!-- seo:debut -->
+  <title>Jeux multijoueur sur télé, téléphone en manette | Arcadian</title>
+  <meta name="description" content="Lance un jeu rétro sur ta télé ou ton ordinateur : chacun scanne le QR code et son téléphone devient sa manette. Gratuit, sans appli, sans compte au téléphone.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://thearcadians.io/">
+  <link rel="icon" href="/favicon.svg?v=270f20ca94" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/icon-48.png?v=c5b12c76ff" type="image/png" sizes="48x48">
+  <link rel="icon" href="/assets/icons/icon-32.png?v=56a7f9e428" type="image/png" sizes="32x32">
+  <link rel="icon" href="/assets/icons/icon-16.png?v=917b1bc6c7" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=ce469f2b71" sizes="180x180">
+  <link rel="manifest" href="/site.webmanifest?v=39bcc5518e">
+  <meta name="theme-color" content="#141233">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-title" content="Arcadian">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Arcadian">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Jeux multijoueur sur télé, téléphone en manette">
+  <meta property="og:description" content="Lance un jeu rétro sur ta télé ou ton ordinateur : chacun scanne le QR code et son téléphone devient sa manette. Gratuit, sans appli, sans compte au téléphone.">
+  <meta property="og:url" content="https://thearcadians.io/">
+  <meta property="og:image" content="https://thearcadians.io/assets/og/site-2026-12.png?v=f52cefd283">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Jeux multijoueur sur télé, téléphone en manette">
+  <meta name="twitter:description" content="Lance un jeu rétro sur ta télé ou ton ordinateur : chacun scanne le QR code et son téléphone devient sa manette. Gratuit, sans appli, sans compte au téléphone.">
+  <meta name="twitter:image" content="https://thearcadians.io/assets/og/site-2026-12.png?v=f52cefd283">
+  <meta name="twitter:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://thearcadians.io/#organisation","name":"Arcadian","url":"https://thearcadians.io/","logo":{"@type":"ImageObject","url":"https://thearcadians.io/assets/icons/icon-512.png?v=6b48a892c2","width":512,"height":512},"description":"Arcadian est un site de jeux rétro multijoueur : le jeu s’affiche sur un grand écran et chaque téléphone devient une manette par QR code, sans rien installer."},{"@type":"WebSite","@id":"https://thearcadians.io/#site","name":"Arcadian","alternateName":"thearcadians.io","url":"https://thearcadians.io/","description":"Arcadian est un site de jeux rétro multijoueur : le jeu s’affiche sur un grand écran et chaque téléphone devient une manette par QR code, sans rien installer.","inLanguage":"fr","publisher":{"@id":"https://thearcadians.io/#organisation"}},{"@type":"FAQPage","@id":"https://thearcadians.io/#faq","mainEntity":[{"@type":"Question","name":"Faut-il installer une application ?","acceptedAnswer":{"@type":"Answer","text":"Non. Le jeu s’ouvre dans le navigateur du grand écran ; chaque joueur scanne le QR code avec son téléphone."}},{"@type":"Question","name":"Est-ce payant ?","acceptedAnswer":{"@type":"Answer","text":"Non, jouer est gratuit, sans abonnement ni publicité. L’or se trouve en jouant ; la boutique de ton compte dit si tu peux aussi en acheter. Ton téléphone garde ta progression ; un compte la retrouve ailleurs."}},{"@type":"Question","name":"Combien de joueurs ?","acceptedAnswer":{"@type":"Answer","text":"De 1 à 8 selon le jeu, chacun avec son téléphone. En mode foule, toute la salle joue en équipes."}},{"@type":"Question","name":"Faut-il une télévision ?","acceptedAnswer":{"@type":"Answer","text":"Non, un ordinateur suffit. Ouvre Arcadian dessus, puis scanne le QR code."}},{"@type":"Question","name":"Peut-on jouer au clavier ?","acceptedAnswer":{"@type":"Answer","text":"Oui, un joueur, sur l’ordinateur qui affiche le jeu : les flèches, Espace ou Entrée, A ou Q."}}]}]}</script>
+  <!-- seo:fin -->
+  <link rel="stylesheet" href="/sdk/controller/bas.css?v=73bdc5fd1d">
+  <link rel="stylesheet" href="/css/base.css?v=3c8197ceaa">
+  <link rel="stylesheet" href="/css/landing.css?v=4739ed1d78">
+  <link rel="stylesheet" href="/css/groupe-ruban.css?v=9972c86602">
+</head>
+<body class="landing">
+  <header data-chrome="nav">
+    <!-- chrome:debut -->
+    <div class="nav"><div class="container nav__in">
+      <a class="nav__logo" href="/" aria-label="Arcadian, accueil"><img class="nav__enseigne" src="/assets/brand/logo.svg" alt="" width="200" height="32"></a>
+      <nav aria-label="Navigation principale" style="display:flex;flex-wrap:wrap;gap:4px"><a class="btn btn--ghost btn--sm" href="/games.html">Jeux</a><a class="btn btn--ghost btn--sm" href="/groupes.html">Groupes</a><a class="btn btn--ghost btn--sm" href="/comment-ca-marche.html">Comment ça marche</a><a class="btn btn--ghost btn--sm" href="/faq.html">FAQ</a></nav>
+    </div></div>
+    <!-- chrome:fin -->
+  </header>
+
+  <main id="contenu">
+    <!-- NOTE 2026-12 (2.13.2, vague 2 point 5) : ruban « Ton groupe … est ouvert » quand cet ordinateur tient encore un
+         groupe vivant (/js/groupe-ruban.js), avec « Reprendre ». Vide et caché sinon. -->
+    <div class="container g-ruban" id="groupe-ruban" hidden></div>
+    <section class="container lp-heros" aria-labelledby="hero-title">
+      <!-- L'enseigne au mur : le logo, qui glisse moins vite que la page (profondeur). -->
+      <div class="lp-enseigne lp-prof" style="--prof-y: 70px">
+        <!-- NOTE 2026-12 : le logo choisi par le propriétaire le 19/12 à 17 h 58 (proposition 9 « Rayon sur le A », A.md n° 205,
+             DA-FUSION.md §0 ter) remplace tout autre logo : posé tel quel depuis web/assets/brand, jamais redessiné ici.
+             L'ancienne enseigne « une manette et le mot » en SVG en ligne est retirée avec ses tracés. -->
+        <img src="/assets/brand/logo.svg" alt="Arcadian" width="600" height="96" decoding="async" style="display:block;width:100%;height:auto;filter:var(--halo-img)">
+      </div>
+
+      <div class="lp-promesse">
+        <div>
+          <h1 class="title-xl" id="hero-title">Ton téléphone devient la manette</h1>
+          <p class="lead lp-definition" id="definition">Arcadian est un site de jeux rétro multijoueur&nbsp;: le jeu s’affiche sur un grand écran, chaque joueur scanne un QR code et son téléphone devient sa manette, sans rien installer. C’est gratuit. Seul l’hôte se connecte, sur son ordinateur.</p>
+          <div class="lp-actions">
+            <!-- NOTE 2026-12 : le groupe d'abord, le jeu ensuite (D-088, contrat S7 §1.1) : le héros ouvre un groupe, jamais un jeu. -->
+            <a class="btn btn--primary btn--lg" href="/groupes.html">Créer un groupe</a>
+            <a class="btn btn--b btn--lg" href="/groupes.html#rejoindre">Rejoindre un groupe</a>
+          </div>
+        </div>
+        <!-- Trois calques, trois vitesses : la lumière de l'écran sur le mur, la télé, le téléphone devant. La télé joue la
+             vraie séquence d'un grand jeu (rendu plat), prise dans index.json par landing.js ; elle passera d'un grand jeu à
+             l'autre dès qu'il y en aura deux (DA-FUSION.md §0 bis). -->
+        <div class="lp-scene">
+          <div class="lp-lueur lp-prof" style="--prof-y: 40px" aria-hidden="true"></div>
+          <div class="lp-tele lp-prof" style="--prof-y: -20px">
+            <div class="lp-ecran" id="demo-screen">
+              <img id="demo-still" src="/assets/games/boom-royal/shot-1.png" width="640" height="360" alt="Une vraie partie de Boom Royal : le terrain, ses caisses, les bombes et le bandeau des joueurs" decoding="async">
+              <canvas id="demo-canvas" width="640" height="360" aria-hidden="true"></canvas>
+              <span class="lp-direct" id="demo-game">Boom Royal, vraie partie</span>
+            </div>
+          </div>
+          <div class="lp-tel lp-prof" style="--prof-y: -90px" role="img" aria-label="Sur son téléphone, chaque joueur choisit son Skin">
+            <div class="lp-tel-ecran">
+              <span class="lp-tel-titre">Choisis ton Skin</span>
+              <div class="lp-carrousel" id="carrousel"><img class="vu" src="/assets/skins/bobine-0.png" width="160" height="160" alt=""></div>
+              <span class="lp-tel-nom" id="carrousel-nom">Bobine</span>
+              <span class="lp-points" id="carrousel-points"></span>
+            </div>
+          </div>
+          <!-- Révélé par landing.js : arrête la séquence de la télé et le carrousel du téléphone (WCAG 2.2.2). -->
+          <button type="button" class="btn btn--ghost btn--sm lp-pause" id="demo-toggle" hidden>Mettre en pause</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Le principe. Chaque fenêtre découvre une image fixe, différente à chaque idée : la page passe, l'image reste. -->
+    <section class="container lp-idee" id="principe" aria-labelledby="principe-title">
+      <div class="lp-idee-texte lp-entre">
+        <h2 class="title-lg" id="principe-title">Scanne, joue</h2>
+        <ul class="lp-faits">
+          <li><span><b>Rien à installer</b>, sans compte au téléphone.</span></li>
+          <li><span><b>De 1 à 8 joueurs</b>, selon le jeu.</span></li>
+          <li><span><b>Pas de télé&nbsp;?</b> Un ordinateur suffit.</span></li>
+        </ul>
+      </div>
+      <div class="lp-fen">
+        <div class="lp-fen-vue">
+          <img class="lp-fen-fond" src="/assets/games/boom-royal/shot-3.png" width="640" height="360" alt="Une vraie partie de Boom Royal sur le grand écran : le terrain, les bombes et les joueurs" loading="lazy" decoding="async">
+        </div>
+        <div class="lp-fen-carte">
+          <ul class="lp-usages">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><div><b>Le grand écran</b><span>Le jeu, pour tous.</span></div></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><div><b>Ton téléphone</b><span>Ta manette, parfois ton écran secret.</span></div></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z"/></svg><div><b>Un QR code</b><span>Scanné en deux secondes.</span></div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Des jeux pour toutes les envies : une grille de vraies images, Boom Royal à sa place parmi les autres. Titres,
+         joueurs et accroches sont relus dans index.json par landing.js (le texte écrit ici sert sans script). -->
+    <section class="container lp-bloc" id="jeux" aria-labelledby="jeux-title">
+      <div class="lp-tete">
+        <div class="lp-entre">
+          <h2 class="title-lg" id="jeux-title">Les jeux</h2>
+          <p>Réflexe, bluff, quiz, course, coopération&nbsp;: en temps réel ou au tour par tour.</p>
+        </div>
+        <a class="btn btn--b" href="/games.html" id="jeux-tous">Tous les jeux</a>
+      </div>
+      <ul class="lp-jeux">
+        <li class="lp-entre"><a class="lp-jeu" href="/jeux/boom-royal.html" data-jeu="boom-royal"><span class="lp-vignette"><img src="/assets/games/boom-royal/art/cover.png" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-marque" hidden>Nouveau</span></span><span class="lp-jeu-nom"><b>Boom Royal</b><small>1 à 8 joueurs</small></span><span class="lp-jeu-accroche">Pose tes bombes, reste le dernier debout</span></a></li>
+        <li class="lp-entre" style="--i:1"><a class="lp-jeu" href="/jeux/traitre-a-bord.html" data-jeu="traitre-a-bord"><span class="lp-vignette lp-vignette--petit"><img src="/assets/options/jeux/sans-couverture.svg" width="160" height="160" alt="" loading="lazy" decoding="async"></span><span class="lp-jeu-nom"><b>Traître à Bord</b><small>4 à 8 joueurs</small></span><span class="lp-jeu-accroche">Répare le navire ou gèle tes amis sans te faire prendre</span></a></li>
+        <li class="lp-entre" style="--i:2"><a class="lp-jeu" href="/jeux/quiz-fusee.html" data-jeu="quiz-fusee"><span class="lp-vignette lp-vignette--petit"><img src="/assets/options/jeux/sans-couverture.svg" width="160" height="160" alt="" loading="lazy" decoding="async"></span><span class="lp-jeu-nom"><b>Quiz Fusée</b><small>1 à 8 joueurs</small></span><span class="lp-jeu-accroche">Réponds juste et vite pour faire décoller ta fusée</span></a></li>
+        <li class="lp-entre" style="--i:3"><a class="lp-jeu" href="/jeux/foot-ressort.html" data-jeu="foot-ressort"><span class="lp-vignette lp-vignette--petit"><img src="/assets/options/jeux/sans-couverture.svg" width="160" height="160" alt="" loading="lazy" decoding="async"></span><span class="lp-jeu-nom"><b>Foot Ressort</b><small>2 à 8 joueurs</small></span><span class="lp-jeu-accroche">Saute sur ton ressort et marque dans la cage d’en face</span></a></li>
+        <li class="lp-entre" style="--i:4"><a class="lp-jeu" href="/jeux/fabrique-a-memes.html" data-jeu="fabrique-a-memes"><span class="lp-vignette lp-vignette--petit"><img src="/assets/options/jeux/sans-couverture.svg" width="160" height="160" alt="" loading="lazy" decoding="async"></span><span class="lp-jeu-nom"><b>Fabrique à Mèmes</b><small>3 à 8 joueurs</small></span><span class="lp-jeu-accroche">Légende une image absurde et fais rire tes amis pour gagner leurs votes</span></a></li>
+        <li class="lp-entre" style="--i:5"><a class="lp-jeu" href="/jeux/menteur-neon.html" data-jeu="menteur-neon"><span class="lp-vignette lp-vignette--petit"><img src="/assets/options/jeux/sans-couverture.svg" width="160" height="160" alt="" loading="lazy" decoding="async"></span><span class="lp-jeu-nom"><b>Menteur Néon</b><small>3 à 8 joueurs</small></span><span class="lp-jeu-accroche">Annonce ta carte secrète, mens ou démasque les menteurs</span></a></li>
+      </ul>
+
+      <div class="lp-facons">
+        <h3>Boom Royal, quatre modes</h3>
+        <ul>
+          <li class="lp-entre"><img src="/assets/games/boom-royal/art/mode-plateau.png" width="640" height="360" alt="" loading="lazy" decoding="async"><div><b>Plateau</b><span>Chacun son tour.</span></div></li>
+          <li class="lp-entre" style="--i:1"><img src="/assets/games/boom-royal/art/mode-arcade.png" width="640" height="360" alt="" loading="lazy" decoding="async"><div><b>Arcade</b><span>Tous en même temps.</span></div></li>
+          <li class="lp-entre" style="--i:2"><img src="/assets/games/boom-royal/art/mode-aventure.png" width="640" height="360" alt="" loading="lazy" decoding="async"><div><b>Aventure</b><span>Ensemble, six mondes.</span></div></li>
+          <li class="lp-entre" style="--i:3"><img src="/assets/games/boom-royal/art/mode-minijeux.png" width="640" height="360" alt="" loading="lazy" decoding="async"><div><b>Donjon</b><span>Ensemble, cinq épreuves.</span></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Les Skins : huit des 24, du plus mignon au plus féroce. NOTE 2026-12 (2.14.0) : noms et ordre de
+         sdk/kernel/skins.js, que l'accueil ne charge pas (test-skins-compte.js compare) ; images de make-skins. landing.js
+         reprend cette liste pour le carrousel du téléphone. Ancres et classes d'avant (persos, mascottes) gardées. -->
+    <section class="container lp-bloc" id="persos" aria-labelledby="persos-title">
+      <div class="lp-tete">
+        <div class="lp-entre">
+          <h2 class="title-lg" id="persos-title">Choisis ton Skin</h2>
+          <p>23 à débloquer, du plus mignon au plus féroce.</p>
+        </div>
+      </div>
+      <ul class="lp-mascottes" id="mascottes">
+        <li class="lp-mascotte" style="--i:0"><span class="lp-corps"><span class="lp-saute"><img src="/assets/skins/bobine-0.png" width="160" height="160" alt="" loading="lazy" decoding="async"></span></span>Bobine</li>
+        <li class="lp-mascotte" style="--i:1"><span class="lp-corps"><span class="lp-saute"><img src="/assets/skins/cepe-1.png" width="160" height="160" alt="" loading="lazy" decoding="async"></span></span>Cèpe</li>
+        <li class="lp-mascotte" style="--i:2"><span class="lp-corps"><span class="lp-saute"><img src="/assets/skins/boulon-3.png" width="160" height="160" alt="" loading="lazy" decoding="async"></span></span>Boulon</li>
+        <li class="lp-mascotte" style="--i:3"><span class="lp-corps"><span class="lp-saute"><img src="/assets/skins/noctule-5.png" width="160" height="160" alt="" loading="lazy" decoding="async"></span></span>Noctule</li>
+        <li class="lp-mascotte" style="--i:4"><span class="lp-corps"><span class="lp-saute"><img src="/assets/skins/braisille-8.png" width="160" height="160" alt="" loading="lazy" decoding="async"></span></span>Braisille</li>
+        <li class="lp-mascotte" style="--i:5"><span class="lp-corps"><span class="lp-saute"><img src="/assets/skins/ombrage-4.png" width="160" height="160" alt="" loading="lazy" decoding="async"></span></span>Ombrage</li>
+        <li class="lp-mascotte" style="--i:6"><span class="lp-corps"><span class="lp-saute"><img src="/assets/skins/givrelame-7.png" width="160" height="160" alt="" loading="lazy" decoding="async"></span></span>Givrelame</li>
+        <li class="lp-mascotte" style="--i:7"><span class="lp-corps"><span class="lp-saute"><img src="/assets/skins/drakkaron-4.png" width="160" height="160" alt="" loading="lazy" decoding="async"></span></span>Drakkaron</li>
+      </ul>
+    </section>
+
+    <!-- 3. Un seul compte pour tous les jeux. La carte de la fenêtre est un exemple, dit comme tel. -->
+    <section class="container lp-idee lp-idee--inverse" id="compte" aria-labelledby="compte-title">
+      <div class="lp-idee-texte lp-entre">
+        <h2 class="title-lg" id="compte-title">Un compte, tous les jeux</h2>
+        <p>Facultatif&nbsp;: il garde ta progression partout.</p>
+        <ul class="lp-faits">
+          <li><span><b>Ton or</b>, commun à tous les jeux.</span></li>
+          <li><span><b>Tes Skins</b>, portés dans chaque grand jeu.</span></li>
+          <li><span><b>Ton grade</b>, jeu par jeu.</span></li>
+          <li><span><b>Tes groupes</b>, et avec qui tu as joué.</span></li>
+        </ul>
+        <div class="lp-actions"><a class="btn btn--trait" href="/login.html">Se connecter</a></div>
+      </div>
+      <div class="lp-fen lp-fen--rose">
+        <div class="lp-fen-vue">
+          <img class="lp-fen-fond" src="/assets/games/boom-royal/art/mode-arcade.png" width="640" height="360" alt="Boom Royal en mode Arcade : tous en même temps, le dernier debout gagne" loading="lazy" decoding="async">
+        </div>
+        <div class="lp-fen-carte lp-fen-carte--droite">
+          <div class="lp-carte-tete"><!-- NOTE 2026-12 : un seul solde d'or par compte (D-052) ; par jeu, seulement victoires, défaites et grade.
+            NOTE 2026-12 (2.13.1, S32) : pièce d'or dessinée (copie de coinSvg du noyau) et grade en barre, comme le compte.
+            NOTE 2026-12 (2.13.3, E23, PROTOCOL §78) : la maquette suit la page du compte refaite, or en tête puis grade par jeu
+            (« Ma progression » DEPRECATED 2026-12) ; un seul exemple, un vrai jeu qui garde un grade. -->
+          <span>Mon compte <small class="lp-or"><span class="ar-coin" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" focusable="false" aria-hidden="true"><circle cx="50" cy="55" r="41" fill="#8a5a0c"/><circle cx="50" cy="50" r="41" fill="#f2c063"/><circle cx="50" cy="50" r="38.5" fill="none" stroke="#b8862b" stroke-width="5"/><circle cx="50" cy="50" r="27" fill="#e2a536" stroke="#fbe3a1" stroke-width="3"/><path d="M50 33l4.9 10 11 1.6-8 7.7 1.9 10.9L50 58l-9.8 5.2 1.9-10.9-8-7.7 11-1.6z" fill="#fbe3a1"/><path d="M24 38a28 28 0 0 1 17-16" fill="none" stroke="#fff6d8" stroke-width="5" stroke-linecap="round" opacity=".85"/></svg></span>500 or</small></span><span class="lp-google"><i aria-hidden="true">G</i>Connecté</span></div>
+          <ul class="lp-progres">
+            <li><img class="lp-avatar" src="/assets/skins/braisille-8.png" width="160" height="160" alt="" loading="lazy"><div><b>Boom Royal</b><span>14 V · 9 D</span><span class="lp-grade-barre" role="img" aria-label="Grade 4 : encore 18 XP pour le grade 5"><i style="width:76%"></i></span></div><span class="lp-grade">Grade 4</span></li>
+          </ul>
+          <p class="lp-legende">Exemple</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. On rejoint une partie en cours depuis le haut du site, avec le même compte. Le bandeau est une illustration
+         (aria-hidden) : le vrai est posé par screen-hint.js en haut de chaque page. -->
+    <section class="container lp-idee" id="rejoindre" aria-labelledby="rejoindre-title">
+      <div class="lp-idee-texte lp-entre">
+        <h2 class="title-lg" id="rejoindre-title">Ton groupe joue déjà&nbsp;?</h2>
+        <p>Avec ton compte, regarde la partie ici, en un clic.</p>
+        <div class="lp-actions"><a class="btn btn--b" href="/groupes.html#rejoindre">Rejoindre un groupe</a></div>
+      </div>
+      <div class="lp-fen">
+        <div class="lp-fen-vue">
+          <img class="lp-fen-fond" src="/assets/games/boom-royal/shot-4.png" width="640" height="360" alt="Une vraie partie de Boom Royal en cours, vue depuis l’ordinateur d’un joueur" loading="lazy" decoding="async">
+          <div class="lp-encours" aria-hidden="true">
+            <span class="lp-diode"></span>
+            <p>Ton groupe joue à <strong>Boom Royal</strong></p>
+            <span class="lp-faux-bouton">Regarder ici</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Jeu sur mesure. NOTE 2026-12 (2.13.1, S46, décision du propriétaire du 2026-12-20) : le Studio et son champ
+         d'idée quittent le site (DEPRECATED 2026-12) ; l'encart invite, sans formulaire, à demander un jeu à l'équipe
+         (/sur-mesure.html). Bouton au trait : l'accent plein reste aux portes pour jouer. La carte de la fenêtre est un
+         exemple de demande, décoratif. -->
+    <section class="container lp-idee lp-idee--inverse" id="sur-mesure" aria-labelledby="sur-mesure-title">
+      <div class="lp-idee-texte lp-entre">
+        <h2 class="title-lg" id="sur-mesure-title">Un jeu sur mesure</h2>
+        <p>Anniversaire, séminaire, classe, bar, festival&nbsp;: décris ton idée, The Arcadian l’étudie.</p>
+        <div class="lp-actions"><a class="btn btn--trait" href="/sur-mesure.html">Demander un jeu</a></div>
+      </div>
+      <div class="lp-fen lp-fen--rose">
+        <div class="lp-fen-vue">
+          <img class="lp-fen-fond" src="/assets/games/boom-royal/art/mode-aventure.png" width="640" height="360" alt="Boom Royal en mode Aventure : ensemble, de monde en monde" loading="lazy" decoding="async">
+        </div>
+        <div class="lp-fen-carte lp-fen-carte--droite" aria-hidden="true">
+          <div class="lp-carte-tete"><span>Une demande</span><small>Exemple</small></div>
+          <p class="lp-souhait">Un quiz pour le séminaire de mon équipe</p>
+          <div class="lp-choix"><span class="lp-choisi">Entreprise</span><span>Quiz</span><span>30 joueurs</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Comment se lance une partie : trois vrais écrans ; au troisième, la manette s'allume quand on arrive. -->
+    <section class="container lp-bloc" id="comment" aria-labelledby="comment-title">
+      <div class="lp-tete">
+        <div class="lp-entre">
+          <h2 class="title-lg" id="comment-title">Trois étapes</h2>
+        </div>
+        <a class="btn btn--trait" href="/comment-ca-marche.html">Comment ça marche</a>
+      </div>
+      <ol class="lp-etapes">
+        <li>
+          <div class="lp-vue"><div class="lp-mini-tele lp-entre"><img src="/assets/games/boom-royal/shot-1.png" width="640" height="360" alt="" loading="lazy" decoding="async"></div></div>
+          <div><h3>Créer un groupe</h3><p>Un QR code s’affiche sur le grand écran.</p></div>
+        </li>
+        <li>
+          <div class="lp-vue">
+            <div class="lp-tel lp-mini-tel lp-entre" style="--i:1" aria-hidden="true">
+              <div class="lp-tel-ecran"><span class="lp-tel-titre">Choisis ton Skin</span><div class="lp-carrousel"><img class="vu" src="/assets/skins/piaf-2.png" width="160" height="160" alt="" loading="lazy"></div><span class="lp-tel-nom">Piaf</span></div>
+            </div>
+          </div>
+          <div><h3>Scanner le QR code</h3><p>Chacun avec son téléphone.</p></div>
+        </li>
+        <li>
+          <div class="lp-vue">
+            <div class="lp-manette" id="manette" role="img" aria-label="La manette sur le téléphone : une croix pour se déplacer, un gros bouton A pour agir">
+              <div class="lp-manette-ecran"><span class="lp-croix"><i></i><i></i></span><span class="lp-bouton-a">A<small>Agir</small></span></div>
+            </div>
+          </div>
+          <div><h3>Jouer</h3><p>L’hôte choisit le jeu, c’est parti.</p></div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 7. Questions fréquentes, courtes. Relues mot pour mot par scripts/make-pages.js (JSON-LD FAQPage du bloc seo) :
+         relancer make-pages.js après toute retouche. Les réponses longues restent sur /faq.html. -->
+    <section class="container lp-bloc lp-faq" id="faq" aria-labelledby="faq-title">
+      <div class="lp-faq-tete lp-entre">
+        <h2 class="title-lg" id="faq-title">Questions fréquentes</h2>
+        <p><a href="/faq.html">Toutes les questions</a></p>
+      </div>
+      <div class="lp-faq-liste">
+        <details><summary>Faut-il installer une application&nbsp;?</summary><p>Non. Le jeu s’ouvre dans le navigateur du grand écran&nbsp;; chaque joueur scanne le QR code avec son téléphone.</p></details>
+        <details><summary>Est-ce payant&nbsp;?</summary><p>Non, jouer est gratuit, sans abonnement ni publicité. L’or se trouve en jouant&nbsp;; la boutique de ton compte dit si tu peux aussi en acheter. Ton téléphone garde ta progression&nbsp;; un compte la retrouve ailleurs.</p></details>
+        <details><summary>Combien de joueurs&nbsp;?</summary><p>De 1 à 8 selon le jeu, chacun avec son téléphone. En mode foule, toute la salle joue en équipes.</p></details>
+        <details><summary>Faut-il une télévision&nbsp;?</summary><p>Non, un ordinateur suffit. Ouvre Arcadian dessus, puis scanne le QR code.</p></details>
+        <details><summary>Peut-on jouer au clavier&nbsp;?</summary><p>Oui, un joueur, sur l’ordinateur qui affiche le jeu&nbsp;: les flèches, Espace ou Entrée, A ou Q.</p></details>
+      </div>
+    </section>
+
+    <!-- 8. Appel final : la dernière fenêtre, trois portes (jouer, rejoindre, demander un jeu sur mesure ; S46). -->
+    <section class="container lp-bloc lp-final" aria-labelledby="final-title">
+      <div class="lp-fen">
+        <div class="lp-fen-vue">
+          <img class="lp-fen-fond" src="/assets/games/boom-royal/shot-2.png" width="640" height="360" alt="Une vraie partie de Boom Royal" loading="lazy" decoding="async">
+        </div>
+        <div class="lp-fen-carte">
+          <h2 class="title-lg" id="final-title">On joue&nbsp;?</h2>
+          <div class="lp-actions">
+            <a class="btn btn--primary" href="/groupes.html">Créer un groupe</a>
+            <a class="btn btn--b" href="/groupes.html#rejoindre">Rejoindre un groupe</a>
+            <a class="btn btn--trait" href="/sur-mesure.html">Jeu sur mesure</a>
+          </div>
+          <!-- Bouton révélé par /js/home-share.js : menu de partage du téléphone, ou copie du lien (l'adresse vient de config.js). -->
+          <button type="button" class="btn btn--ghost btn--sm lp-partage hidden" data-share data-share-title="Arcadian : jeux multijoueur sur grand écran" data-share-text="Le jeu sur la télé, les téléphones pour manettes, rien à installer. Gratuit." data-share-url="/">Partager</button>
+          <p class="sr-only" role="status" data-share-status></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer data-chrome="footer">
+    <!-- chrome:debut -->
+    <div class="footer"><div class="container" style="display:grid;gap:24px">
+      <p><a class="nav__logo" href="/" aria-label="Arcadian, accueil"><img class="nav__enseigne" src="/assets/brand/logo.svg" alt="" width="200" height="32"></a></p>
+      <p>Des jeux multijoueur entre amis. Le jeu sur un écran, ton téléphone pour manette, rien à installer.</p>
+      <nav aria-label="Pied de page" style="display:flex;flex-wrap:wrap;gap:24px 48px">
+        <div><h2 class="eyebrow">Jouer</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/games.html">Tous les jeux</a></li><li><a href="/jeux-de-soiree.html">Jeux de soirée</a></li><li><a href="/comment-ca-marche.html">Comment ça marche</a></li><li><a href="/groupes.html">Rejoindre un groupe</a></li></ul></div>
+        <div><h2 class="eyebrow">Jeux officiels</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/jeux/balle-traqueuse.html">Balle Traqueuse</a></li><li><a href="/jeux/boom-royal.html">Boom Royal</a></li><li><a href="/jeux/canon-party.html">Canon Party</a></li><li><a href="/jeux/cavale-express.html">Cavale Express</a></li><li><a href="/jeux/chantier-piege.html">Chantier Piégé</a></li><li><a href="/jeux/chars-en-furie.html">Chars en furie</a></li><li><a href="/jeux/coffres-maudits.html">Coffres Maudits</a></li><li><a href="/jeux/colonnes-neon.html">Colonnes Néon</a></li><li><a href="/jeux/degaine.html">Dégaine !</a></li><li><a href="/jeux/envol-royal.html">Envol Royal</a></li><li><a href="/jeux/equipage-panique.html">Équipage Paniqué</a></li><li><a href="/jeux/escalier-express.html">Escalier Express</a></li><li><a href="/jeux/evasion-neon.html">Évasion Néon</a></li><li><a href="/jeux/fabrique-a-memes.html">Fabrique à Mèmes</a></li><li><a href="/jeux/foot-ressort.html">Foot Ressort</a></li><li><a href="/jeux/foule-folle.html">Foule Folle</a></li><li><a href="/jeux/gloutons-du-dedale.html">Gloutons du Dédale</a></li><li><a href="/jeux/gouffre-glouton.html">Gouffre Glouton</a></li><li><a href="/jeux/gros-bobards.html">Gros Bobards</a></li><li><a href="/jeux/ile-en-panique.html">Île en Panique</a></li><li><a href="/jeux/lave-montante.html">Lave Montante</a></li><li><a href="/jeux/le-colosse.html">Le Colosse</a></li><li><a href="/jeux/menteur-neon.html">Menteur Néon</a></li><li><a href="/jeux/micro-folies.html">Micro Folies</a></li><li><a href="/jeux/minorite-neon.html">Minorité Néon</a></li><li><a href="/jeux/mot-sur-le-front.html">Mot sur le Front</a></li><li><a href="/jeux/neon-boum.html">Néon Boum</a></li><li><a href="/jeux/paires-eclair.html">Paires Éclair</a></li><li><a href="/jeux/patate-chaude.html">Patate Chaude</a></li><li><a href="/jeux/petanque-cosmique.html">Pétanque Cosmique</a></li><li><a href="/jeux/pioche-piegee.html">Pioche Piégée</a></li><li><a href="/jeux/pluie-de-meteores.html">Pluie de Météores</a></li><li><a href="/jeux/quiz-fusee.html">Quiz Fusée</a></li><li><a href="/jeux/pong-party.html">Raquette Party</a></li><li><a href="/jeux/reflexe-couleur.html">Réflexe Couleur</a></li><li><a href="/jeux/serpents-neon.html">Serpents Néon</a></li><li><a href="/jeux/sprint-pouce.html">Sprint Pouce</a></li><li><a href="/jeux/stop-ou-fonce.html">Stop ou Fonce</a></li><li><a href="/jeux/sumo-neon.html">Sumo Néon</a></li><li><a href="/jeux/tempo-neon.html">Tempo Néon</a></li><li><a href="/jeux/territoire-neon.html">Territoire Néon</a></li><li><a href="/jeux/tir-a-la-corde.html">Tir à la corde</a></li><li><a href="/jeux/toits-branlants.html">Toits Branlants</a></li><li><a href="/jeux/tours-de-garde.html">Tours de Garde</a></li><li><a href="/jeux/traitre-a-bord.html">Traître à Bord</a></li></ul></div>
+        <div><h2 class="eyebrow">Sur mesure</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/sur-mesure.html">Demander un jeu sur mesure</a></li></ul></div>
+        <div><h2 class="eyebrow">Informations</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/faq.html">Questions fréquentes</a></li><li><a href="/a-propos.html">À propos</a></li><li><a href="/legal.html#mentions">Mentions légales</a></li><li><a href="/legal.html#conditions">Conditions d’utilisation</a></li><li><a href="/legal.html#confidentialite">Confidentialité</a></li></ul></div>
+      </nav>
+    </div></div>
+    <!-- chrome:fin -->
+  </footer>
+
+  <script src="/js/config.js?v=f95bfce788"></script>
+  <script src="/js/api.js?v=20854f955e"></script>
+  <script src="/js/chrome.js?v=ecd7709d58"></script>
+  <script src="/js/screen-hint.js?v=7e92144263"></script>
+  <script src="/js/taxonomy.js?v=ce166c4b28"></script>
+  <script src="/js/game-card.js?v=b7c95eef37"></script>
+  <script src="/js/filter-art.js?v=c9d8d1b76f"></script>
+  <script src="/js/landing.js?v=8bcecb8135"></script>
+  <script src="/js/groupe-ruban.js?v=95be024446"></script>
+  <script src="/js/home-share.js?v=8e47da4495"></script>
+</body>
+</html>

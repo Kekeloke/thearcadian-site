@@ -1,0 +1,118 @@
+/* Chances des objets (odds.js, SPEC §52, PROTOCOL §67) : le « i » d'une tuile et sa fenêtre, à l'écran et au téléphone.
+   Couleurs et polices du jeu, par les variables de la page (--text, --card, --bg, --line, --green, --red, --font-t). */
+.odds-i {
+  display: inline-grid; justify-items: center; align-content: center; gap: 3px; vertical-align: middle; position: relative; z-index: 2;
+  width: 40px; height: 40px; margin: -14px 0 -14px 10px; padding: 0; border: 3px solid var(--text, #fff); border-radius: 50%;
+  background: var(--bg, #141233); color: var(--text, #fff); box-shadow: none; cursor: pointer; touch-action: manipulation; -webkit-appearance: none; appearance: none;
+}
+.odds-i--corner { position: absolute; top: 6px; right: 6px; margin: 0; }
+[data-odds] { position: relative; }
+.odds-i__dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.odds-i__bar { width: 6px; height: 14px; border-radius: 3px; background: currentColor; }
+.odds-i:hover { background: var(--text, #fff); color: var(--bg, #141233); }
+.odds-i:focus-visible { outline: 4px solid var(--ring, var(--yellow, #ffd700)); outline-offset: 2px; }
+/* Zone de toucher de 56 px (44 au téléphone) autour du rond : un toucher à côté passerait à la valeur suivante.
+   pointer-events : un intitulé posé sur la carte laisse passer le doigt (pad-pages à deux pages), pas son « i ». */
+.odds-i { pointer-events: auto; }
+.odds-i::after { content: ''; position: absolute; inset: -11px; }
+
+/* Rangée bornée : à hauteur automatique, max-height ne bornait rien, et le bas de la fenêtre sortait de l'écran sans défiler. */
+.odds { position: absolute; inset: 0; z-index: 40; display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; padding: 24px; box-sizing: border-box; background: rgb(0 0 0 / 0.72); }
+.odds__box {
+  display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: min(100%, 1740px); max-height: 100%; padding: 28px 36px 32px;
+  /* 1 740 px : le coin droit reste à la croix de l'écran (sortie.css), qui se pose par-dessus toute fenêtre. */
+  border: 3px solid var(--line, #8c86c4); border-radius: calc(var(--radius, 12px) + 8px); background: var(--card, var(--bg, #1c1945)); color: var(--text, #fff);
+}
+.odds__head { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.odds__title { margin: 0; color: inherit; font: 800 52px/1.1 var(--font-t, var(--font-ui, sans-serif)); }
+.odds .odds__close { flex: none; min-height: 64px; padding: 0 32px; font-size: 30px; }
+.odds__body { display: flex; flex-wrap: wrap; gap: 22px 32px; min-height: 0; overflow: auto; }
+/* Mesuré (Nunito 700, 28 px) : « Mouvement » fait 153 px, d'où des tuiles de 168 au moins, 3 px de marge de côté. Neuf par
+   rangée : quatorze objets tiennent en deux rangées, coffre et super caisse en une seule dessous. NOTE 2026-12 (2.14.0) :
+   la chance se lit à côté de l'image, plus dessous : 80 px de moins par rangée, sans quoi le bloc « Or » ferait défiler. */
+.odds-set { flex: var(--n, 1) 1 calc(var(--n, 1) * 180px - 12px); min-width: 0; }
+.odds-set[data-id]:first-child, .odds-gold + .odds-set[data-id] { flex-basis: 100%; }
+.odds--wait .odds__body { opacity: 0.4; }
+.odds-set__name { display: flex; align-items: center; gap: 14px; margin: 0 0 10px; color: inherit; font: 800 34px/1.1 var(--font-t, var(--font-ui, sans-serif)); }
+.odds-set__art { width: 52px; height: 52px; object-fit: contain; }
+.odds-set__n { padding: 4px 16px; border-radius: 999px; background: color-mix(in srgb, currentColor 16%, transparent); font: 700 28px/1.2 var(--font-text, sans-serif); }
+.odds-set__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.odds-item {
+  --k: var(--line, #8c86c4);
+  display: grid; justify-items: center; align-content: start; grid-template: 'art pct' 64px 'name name' auto 'bar bar' 8px / 64px auto; justify-content: center; gap: 4px 6px; min-width: 0; max-width: 260px; padding: 8px 3px;
+  border: 3px solid var(--k); border-radius: var(--radius, 12px); background: color-mix(in srgb, var(--k) 14%, var(--bg, #141233)); text-align: center;
+}
+/* NOTE 2026-12-25 (SPEC §48.2, « un fond commun reste neutre ») : un bonus garde le cadre neutre ; en vert, une vie rouge se
+   lisait verte. Seuls un malus, un sort et le trésor ont leur teinte. */
+.odds-item[data-kind='malus'] { --k: var(--red, #ff5a5a); }
+.odds-item[data-kind='sort'] { --k: var(--purple, #b98cff); }
+.odds-item[data-kind='tresor'] { --k: var(--yellow, #ffd700); }
+.odds-item__art { display: grid; grid-area: art; place-items: center; width: 64px; height: 64px; }
+.odds-item__img { width: 100%; height: 100%; object-fit: contain; }
+.odds-item[data-kind='rien'] .odds-item__art::before { content: ''; width: 40px; height: 40px; border: 5px dashed var(--muted, currentColor); border-radius: 50%; }
+.odds-item__name { grid-area: name; max-width: 100%; color: var(--text, #fff); font: 700 28px/1.05 var(--font-text, sans-serif); overflow-wrap: break-word; }
+.odds-item__pct { grid-area: pct; align-self: center; color: var(--text, #fff); font: 800 38px/1.1 var(--font-t, var(--font-ui, sans-serif)); white-space: nowrap; }
+.odds-item__pct.is-long { font-size: 28px; }
+.odds-item__bar { grid-area: bar; align-self: end; width: 100%; height: 8px; border-radius: 4px; background: linear-gradient(var(--k), var(--k)) no-repeat left / calc(var(--p, 0) * 100%) 100%, color-mix(in srgb, var(--k) 22%, transparent); }
+
+/* Or trouvé en jouant (2.14.0, E51) : une seule rangée, titre à gauche, puis les caisses et les monstres, chacun sous son
+   nom. Image et texte côte à côte : l'un sous l'autre, la fenêtre dépasserait 1 080 et défilerait. */
+.odds-gold { display: flex; flex: 1 1 100%; align-items: stretch; gap: 20px; min-width: 0; }
+.odds-gold__name { display: grid; flex: none; grid-template-columns: auto 1fr; align-content: center; align-items: center; gap: 4px 10px; width: 150px; margin: 0; color: inherit; font: 800 34px/1.1 var(--font-t, var(--font-ui, sans-serif)); }
+.odds-gold__name .ar-coin, .odds-gold__name .ar-coin svg { display: block; width: 48px; height: 48px; }
+.odds-gold__same { grid-column: 1 / -1; font: 700 28px/1.05 var(--font-text, sans-serif); }
+.odds-gold__group { display: flex; flex: var(--n, 1) 1 0; flex-direction: column; gap: 6px; min-width: 0; }
+.odds-gold__title { margin: 0; color: inherit; font: 800 30px/1.1 var(--font-t, var(--font-ui, sans-serif)); }
+.odds-gold__list { display: grid; flex: 1 1 auto; grid-template-columns: repeat(auto-fit, minmax(164px, 1fr)); gap: 8px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.odds-or {
+  display: grid; grid-template-columns: 76px 1fr; align-items: center; align-content: center; justify-items: start; gap: 0 4px; min-width: 0; padding: 4px 2px;
+  border: 3px solid var(--yellow, #ffd700); border-radius: var(--radius, 12px); background: color-mix(in srgb, var(--yellow, #ffd700) 14%, var(--bg, #141233));
+}
+.odds-or__art { grid-row: 1 / 3; width: 76px; height: 76px; object-fit: contain; }
+.odds-or__name { align-self: end; font: 700 28px/1 var(--font-text, sans-serif); letter-spacing: -0.02em; }
+.odds-or__pct { align-self: start; font: 800 38px/1.05 var(--font-t, var(--font-ui, sans-serif)); white-space: nowrap; }
+
+/* Téléphone : un « i » de 24 px à côté du nom, sans grandir sa ligne. */
+.pad .odds-i { width: 24px; height: 24px; gap: 2px; margin: -8px 0 -8px 5px; border-width: 2px; }
+/* Petite carte du Terrain (elle coupe ce qui dépasse) : une ligne à la hauteur du rond, et sa zone de toucher descend. */
+.pad .pad-piece--mini > .odds-name { display: flex; align-items: center; min-height: 26px; }
+.pad .pad-piece--mini > .odds-name > .odds-i { margin-block: 0; }
+.pad .pad-piece--mini > .odds-name > .odds-i::after { inset: -4px -11px -18px; }
+/* Deux « i » côte à côte ne se distinguent pas : l'explication reste à l'appui long de la tuile. */
+.pad .odds-name > .pad-pre__i { display: none; }
+.pad .odds-i--corner { top: 2px; right: 2px; margin: 0; }
+.pad .odds-i__dot { width: 4px; height: 4px; }
+.pad .odds-i__bar { width: 4px; height: 8px; border-radius: 2px; }
+/* Téléphone, manette ou écran qui héberge (toile en colonne, data-fit 'flow', plus haute que la fenêtre) : trois objets
+   par rangée, la fenêtre prend tout l'écran et défile. */
+:is(.pad, [data-fit='flow']) .odds { position: fixed; padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) var(--bas) max(8px, env(safe-area-inset-left)); touch-action: pan-y; }
+:is(.pad, [data-fit='flow']) .odds__box { gap: 12px; height: 100%; padding: 14px 12px; border-width: 2px; }
+:is(.pad, [data-fit='flow']) .odds__title { font-size: 28px; }
+:is(.pad, [data-fit='flow']) .odds .odds__close { min-height: 48px; padding: 0 20px; font-size: 20px; }
+:is(.pad, [data-fit='flow']) .odds__body { flex: 1 1 auto; align-content: flex-start; gap: 18px 12px; overscroll-behavior: contain; touch-action: pan-y; }
+:is(.pad, [data-fit='flow']) .odds-set, :is(.pad, [data-fit='flow']) .odds-set[data-id]:first-child, :is(.pad, [data-fit='flow']) .odds-gold + .odds-set[data-id] { flex: 1 1 100%; }
+:is(.pad, [data-fit='flow']) .odds-set__name { gap: 8px; margin-bottom: 6px; font-size: 22px; }
+:is(.pad, [data-fit='flow']) .odds-set__art { width: 32px; height: 32px; }
+:is(.pad, [data-fit='flow']) .odds-set__n { padding: 2px 10px; font-size: 16px; }
+:is(.pad, [data-fit='flow']) .odds-set__list { grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px; }
+:is(.pad, [data-fit='flow']) .odds-gold { display: block; }
+:is(.pad, [data-fit='flow']) .odds-gold__name { display: flex; gap: 8px; width: auto; margin-bottom: 6px; font-size: 22px; }
+:is(.pad, [data-fit='flow']) .odds-gold__name .ar-coin, :is(.pad, [data-fit='flow']) .odds-gold__name .ar-coin svg { width: 32px; height: 32px; }
+:is(.pad, [data-fit='flow']) .odds-gold__same { font-size: 16px; }
+:is(.pad, [data-fit='flow']) .odds-gold__list { grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); }
+:is(.pad, [data-fit='flow']) .odds-or { grid-template-columns: 1fr; justify-items: center; padding: 8px 1px; border-width: 2px; }
+:is(.pad, [data-fit='flow']) .odds-or__art { grid-row: auto; width: 64px; height: 64px; }
+:is(.pad, [data-fit='flow']) .odds-gold__title { font-size: 20px; }
+:is(.pad, [data-fit='flow']) .odds-gold__group + .odds-gold__group { margin-top: 12px; }
+:is(.pad, [data-fit='flow']) .odds-or__name { font-size: 16px; line-height: 1.1; letter-spacing: 0; }
+:is(.pad, [data-fit='flow']) .odds-or__pct { font-size: 24px; }
+/* « Mouvement » fait 88 px à 16 px : trois tuiles par rangée dès 360 px de large. */
+:is(.pad, [data-fit='flow']) .odds-item { grid-template: 'art' 52px 'name' auto 'pct' auto 'bar' 6px / minmax(0, 1fr); padding: 8px 1px; border-width: 2px; }
+:is(.pad, [data-fit='flow']) .odds-item__art { width: 52px; height: 52px; }
+:is(.pad, [data-fit='flow']) .odds-item[data-kind='rien'] .odds-item__art::before { width: 32px; height: 32px; border-width: 4px; }
+:is(.pad, [data-fit='flow']) .odds-item__name { font-size: 16px; line-height: 1.1; }
+:is(.pad, [data-fit='flow']) .odds-item__pct { font-size: 24px; }
+:is(.pad, [data-fit='flow']) .odds-item__pct.is-long { font-size: 20px; }
+:is(.pad, [data-fit='flow']) .odds-item__bar { height: 6px; }
+/* La croix de l'écran (44 px, posée au coin) ne couvre pas « Fermer ». */
+[data-fit='flow'] .odds { padding-top: 52px; }

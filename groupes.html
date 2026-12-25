@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://bomberman-online-7p0q.onrender.com; connect-src 'self' https://bomberman-online-7p0q.onrender.com wss://bomberman-online-7p0q.onrender.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="/js/frame-guard.js?v=4eeec69b12"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- seo:debut -->
+  <title>Groupes : créer, rejoindre ou s’entraîner seul | Arcadian</title>
+  <meta name="description" content="Crée un groupe et affiche son QR code, rejoins un groupe ouvert avec ton téléphone, regarde une partie sans la rejoindre, ou entraîne-toi seul.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg?v=270f20ca94" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/icon-48.png?v=c5b12c76ff" type="image/png" sizes="48x48">
+  <link rel="icon" href="/assets/icons/icon-32.png?v=56a7f9e428" type="image/png" sizes="32x32">
+  <link rel="icon" href="/assets/icons/icon-16.png?v=917b1bc6c7" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=ce469f2b71" sizes="180x180">
+  <link rel="manifest" href="/site.webmanifest?v=39bcc5518e">
+  <meta name="theme-color" content="#141233">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-title" content="Arcadian">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Arcadian">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Groupes : créer, rejoindre ou s’entraîner seul">
+  <meta property="og:description" content="Crée un groupe et affiche son QR code, rejoins un groupe ouvert avec ton téléphone, regarde une partie sans la rejoindre, ou entraîne-toi seul.">
+  <meta property="og:image" content="https://thearcadians.io/assets/og/site-2026-12.png?v=f52cefd283">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Groupes : créer, rejoindre ou s’entraîner seul">
+  <meta name="twitter:description" content="Crée un groupe et affiche son QR code, rejoins un groupe ouvert avec ton téléphone, regarde une partie sans la rejoindre, ou entraîne-toi seul.">
+  <meta name="twitter:image" content="https://thearcadians.io/assets/og/site-2026-12.png?v=f52cefd283">
+  <meta name="twitter:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <!-- seo:fin -->
+  <link rel="stylesheet" href="/sdk/controller/bas.css?v=73bdc5fd1d">
+  <link rel="stylesheet" href="/css/base.css?v=3c8197ceaa">
+  <link rel="stylesheet" href="/css/market.css?v=d759b92f45">
+  <link rel="stylesheet" href="/css/groupes.css?v=a95cb16922">
+  <link rel="stylesheet" href="/css/groupe-ruban.css?v=9972c86602">
+  <link rel="stylesheet" href="/sdk/host/lien-qr.css?v=45bdeab01c">
+</head>
+<body>
+  <header data-chrome="nav">
+    <!-- chrome:debut -->
+    <div class="nav"><div class="container nav__in">
+      <a class="nav__logo" href="/" aria-label="Arcadian, accueil"><img class="nav__enseigne" src="/assets/brand/logo.svg" alt="" width="200" height="32"></a>
+      <nav aria-label="Navigation principale" style="display:flex;flex-wrap:wrap;gap:4px"><a class="btn btn--ghost btn--sm" href="/games.html">Jeux</a><a class="btn btn--ghost btn--sm" href="/groupes.html">Groupes</a><a class="btn btn--ghost btn--sm" href="/comment-ca-marche.html">Comment ça marche</a><a class="btn btn--ghost btn--sm" href="/faq.html">FAQ</a></nav>
+    </div></div>
+    <!-- chrome:fin -->
+  </header>
+
+  <!-- NOTE 2026-12 (S7, PROTOCOL §40.9, demandes du propriétaire du 2026-12-19, 16 h 58 et 17 h 00) : on forme le
+       groupe avant de choisir le jeu. La page reprend les classes du catalogue (base.css, market.css) ; groupes.css n'y
+       ajoute que la liste des groupes, groupe-ruban.css le ruban du groupe ouvert. Listes remplies par /js/groupes.js.
+       NOTE 2026-12 (2.13.2, vague 2 points 4 à 6, demandes du propriétaire du 2026-12-21) : deux entrées seulement,
+       Créer et Rejoindre (la carte « S'entraîner seul » est retirée : les jeux sont plus bas, on y descend pour jouer
+       seul) ; ruban « Ton groupe … est ouvert » quand cet ordinateur tient encore un groupe vivant ; « Rejoindre » est une
+       liste de serveurs avec sa recherche, le champ du code en petit dessous.
+       NOTE 2026-12 (2.14.4 (D-488), demande du propriétaire) : un groupe n'a plus aucun paramètre ; ni filtres par accès,
+       ni « Détails » des options : il n'y aurait rien à y lire, tous les groupes sont pareils.
+       NOTE 2026-12 (2.13.2, vague 2 point 6) : avec JavaScript, « Voir les groupes ouverts » (#rejoindre) ouvre une vue à
+       part, la liste seule avec « Retour » ; sans lui, data-vue n'est jamais posé et la page se lit d'un bloc. -->
+  <main id="groupes-main">
+    <div class="container g-ruban" id="groupe-ruban" hidden></div>
+    <section class="container market-head">
+      <h1 class="title-xl" style="text-wrap: balance">Joue en groupe</h1>
+      <p class="lead">Un téléphone coupé garde sa place 2&nbsp;minutes. Seul&nbsp;? <a href="#seul">Entraîne-toi</a>.</p>
+      <!-- NOTE 2026-12-19 (2.13.1, demande du propriétaire : des visuels parlants partout où l'on choisit) : chaque entrée
+           porte son dessin (/assets/options/groupe/, taxonomy.js optionSrc), le titre et la phrase le confirment. -->
+      <div class="grp-entries">
+        <article class="card" style="display:grid;gap:12px;align-content:start">
+          <div class="opt-head"><img class="opt-art" src="/assets/options/groupe/creer.svg" alt="" width="72" height="72"><h2 class="block__title" style="margin:0">Créer un groupe</h2></div>
+          <p class="muted" style="margin:0">Le QR code s’affiche sur ton écran.</p>
+          <p class="notice hidden" id="create-note" style="margin:0"></p>
+          <a class="btn btn--primary btn--lg" id="create-link" href="/play.html?nouvelle=1" rel="nofollow">Créer</a>
+        </article>
+        <article class="card" style="display:grid;gap:12px;align-content:start">
+          <div class="opt-head"><img class="opt-art" src="/assets/options/groupe/rejoindre.svg" alt="" width="72" height="72"><h2 class="block__title" style="margin:0">Rejoindre un groupe</h2></div>
+          <p class="muted" style="margin:0">Dans la liste, ou avec un code.</p>
+          <a class="btn btn--lg" id="rejoindre-link" href="#rejoindre">Voir les groupes</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="container" id="rejoindre" aria-labelledby="rejoindre-title" tabindex="-1">
+      <button class="btn btn--ghost btn--sm grp-back" type="button" id="rejoindre-back" hidden><img class="opt-ico" src="/assets/options/commun/retour.svg" alt="">Retour</button>
+      <h2 class="title-lg" id="rejoindre-title" tabindex="-1">Rejoindre un groupe</h2>
+      <p class="muted" style="margin:8px 0 0">Tu as déjà le code&nbsp;? Entre-le <a href="#code-box">plus bas</a>.</p>
+
+      <div class="srv-bar">
+        <div class="field srv-search">
+          <label for="groupes-search">Chercher par nom</label>
+          <input class="input" id="groupes-search" type="search" autocomplete="off" spellcheck="false" maxlength="24" placeholder="Nom du groupe">
+        </div>
+        <button class="btn" type="button" id="groupes-refresh"><img class="opt-ico" src="/assets/options/commun/reessayer.svg" alt="">Actualiser</button>
+      </div>
+      <p class="muted srv-hint" id="groupes-fresh">Mise à jour toutes les 10 secondes.</p>
+
+      <section class="card hidden" id="groupes-join" aria-labelledby="join-title" style="margin-top:16px;display:grid;gap:12px;justify-items:start">
+        <h3 class="block__title" id="join-title" tabindex="-1" style="margin:0">Scanne avec ton téléphone</h3>
+        <p class="muted" id="join-help" style="margin:0">Tu entres sans code à taper.</p>
+        <div id="join-qr"></div>
+        <p style="margin:0;font:800 40px/1 var(--font-display);letter-spacing:0.2em" id="join-code" aria-label="Code du groupe"></p>
+        <!-- NOTE 2026-12 (2.13.2, PROTOCOL §58) : l'adresse du QR et « Copier le lien » (ArcadianJoinLink), à envoyer par
+             message ; remplace le simple lien d'avant. -->
+        <div id="join-share" style="width:100%;max-width:420px"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <a class="btn" id="join-watch" href="/groupes.html" rel="nofollow"><img class="opt-ico" src="/assets/options/groupe/regarder.svg" alt="">Regarder ici</a>
+          <button class="btn" type="button" id="join-close">Fermer</button>
+        </div>
+      </section>
+
+      <section class="card hidden" id="groupes-ask" aria-labelledby="ask-title" style="margin-top:16px">
+        <form id="ask-form" novalidate style="display:grid;gap:12px;justify-items:start">
+          <div class="opt-head"><img class="opt-art" src="/assets/options/groupe/code.svg" alt="" width="72" height="72"><h3 class="block__title" id="ask-title" style="margin:0">Code du groupe <span id="ask-name"></span></h3></div>
+          <p class="muted" style="margin:0">L’hôte l’a sous son QR code.</p>
+          <div class="field" style="margin:0">
+            <label for="ask-input">Code</label>
+            <input class="input" id="ask-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="4" placeholder="4 lettres" aria-describedby="ask-error">
+          </div>
+          <p class="notice notice--error hidden" id="ask-error" role="alert" style="margin:0"></p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <button class="btn btn--primary" type="submit"><img class="opt-ico" src="/assets/options/groupe/regarder.svg" alt="">Regarder ici</button>
+            <button class="btn" type="button" id="ask-close">Fermer</button>
+          </div>
+        </form>
+      </section>
+
+      <p class="notice hidden" id="groupes-status" role="status" style="margin-top:16px"></p>
+      <div class="srv-head" aria-hidden="true"><span>Groupe</span><span>Places</span><span>En ce moment</span><span></span></div>
+      <ul class="srv-list" id="groupes-list" aria-live="polite" aria-busy="true" aria-label="Groupes ouverts">
+        <li class="muted srv-empty">Recherche des groupes ouverts…</li>
+      </ul>
+      <p class="muted hidden" id="groupes-more" style="margin-top:12px"></p>
+      <noscript><p class="notice">Active JavaScript pour voir les groupes ouverts, ou ouvre <a href="/c.html" rel="nofollow">la manette</a> sur ton téléphone et tape le code.</p></noscript>
+
+      <details class="srv-code" id="code-box">
+        <summary><img class="opt-ico" src="/assets/options/groupe/code.svg" alt="">J’ai un code</summary>
+        <form id="code-form" novalidate class="srv-code__form">
+          <div class="field" style="margin:0;flex:1 1 180px">
+            <label for="code-input">Code du groupe</label>
+            <input class="input" id="code-input" name="code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="4" placeholder="4 lettres" aria-describedby="code-error">
+          </div>
+          <button class="btn btn--primary btn--sm" type="submit"><img class="opt-ico" src="/assets/options/groupe/rejoindre.svg" alt="">Rejoindre</button>
+          <button class="btn btn--sm" type="button" id="code-watch"><img class="opt-ico" src="/assets/options/groupe/regarder.svg" alt="">Regarder</button>
+          <p class="notice notice--error hidden" id="code-error" role="alert" style="flex-basis:100%;margin:0"></p>
+        </form>
+      </details>
+    </section>
+
+    <section class="container" id="seul" aria-labelledby="seul-title" style="margin-block: 48px 64px" tabindex="-1">
+      <h2 class="title-lg" id="seul-title">S’entraîner seul</h2>
+      <p class="lead">Or et grade ne bougent pas&nbsp;; aventures et records continuent.</p>
+      <div class="grid game-grid" id="seul-list" aria-busy="true" style="margin-top: 16px"></div>
+    </section>
+  </main>
+
+  <footer data-chrome="footer">
+    <!-- chrome:debut -->
+    <div class="footer"><div class="container" style="display:grid;gap:24px">
+      <p><a class="nav__logo" href="/" aria-label="Arcadian, accueil"><img class="nav__enseigne" src="/assets/brand/logo.svg" alt="" width="200" height="32"></a></p>
+      <p>Des jeux multijoueur entre amis. Le jeu sur un écran, ton téléphone pour manette, rien à installer.</p>
+      <nav aria-label="Pied de page" style="display:flex;flex-wrap:wrap;gap:24px 48px">
+        <div><h2 class="eyebrow">Jouer</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/games.html">Tous les jeux</a></li><li><a href="/jeux-de-soiree.html">Jeux de soirée</a></li><li><a href="/comment-ca-marche.html">Comment ça marche</a></li><li><a href="/groupes.html">Rejoindre un groupe</a></li></ul></div>
+        <div><h2 class="eyebrow">Jeux officiels</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/jeux/balle-traqueuse.html">Balle Traqueuse</a></li><li><a href="/jeux/boom-royal.html">Boom Royal</a></li><li><a href="/jeux/canon-party.html">Canon Party</a></li><li><a href="/jeux/cavale-express.html">Cavale Express</a></li><li><a href="/jeux/chantier-piege.html">Chantier Piégé</a></li><li><a href="/jeux/chars-en-furie.html">Chars en furie</a></li><li><a href="/jeux/coffres-maudits.html">Coffres Maudits</a></li><li><a href="/jeux/colonnes-neon.html">Colonnes Néon</a></li><li><a href="/jeux/degaine.html">Dégaine !</a></li><li><a href="/jeux/envol-royal.html">Envol Royal</a></li><li><a href="/jeux/equipage-panique.html">Équipage Paniqué</a></li><li><a href="/jeux/escalier-express.html">Escalier Express</a></li><li><a href="/jeux/evasion-neon.html">Évasion Néon</a></li><li><a href="/jeux/fabrique-a-memes.html">Fabrique à Mèmes</a></li><li><a href="/jeux/foot-ressort.html">Foot Ressort</a></li><li><a href="/jeux/foule-folle.html">Foule Folle</a></li><li><a href="/jeux/gloutons-du-dedale.html">Gloutons du Dédale</a></li><li><a href="/jeux/gouffre-glouton.html">Gouffre Glouton</a></li><li><a href="/jeux/gros-bobards.html">Gros Bobards</a></li><li><a href="/jeux/ile-en-panique.html">Île en Panique</a></li><li><a href="/jeux/lave-montante.html">Lave Montante</a></li><li><a href="/jeux/le-colosse.html">Le Colosse</a></li><li><a href="/jeux/menteur-neon.html">Menteur Néon</a></li><li><a href="/jeux/micro-folies.html">Micro Folies</a></li><li><a href="/jeux/minorite-neon.html">Minorité Néon</a></li><li><a href="/jeux/mot-sur-le-front.html">Mot sur le Front</a></li><li><a href="/jeux/neon-boum.html">Néon Boum</a></li><li><a href="/jeux/paires-eclair.html">Paires Éclair</a></li><li><a href="/jeux/patate-chaude.html">Patate Chaude</a></li><li><a href="/jeux/petanque-cosmique.html">Pétanque Cosmique</a></li><li><a href="/jeux/pioche-piegee.html">Pioche Piégée</a></li><li><a href="/jeux/pluie-de-meteores.html">Pluie de Météores</a></li><li><a href="/jeux/quiz-fusee.html">Quiz Fusée</a></li><li><a href="/jeux/pong-party.html">Raquette Party</a></li><li><a href="/jeux/reflexe-couleur.html">Réflexe Couleur</a></li><li><a href="/jeux/serpents-neon.html">Serpents Néon</a></li><li><a href="/jeux/sprint-pouce.html">Sprint Pouce</a></li><li><a href="/jeux/stop-ou-fonce.html">Stop ou Fonce</a></li><li><a href="/jeux/sumo-neon.html">Sumo Néon</a></li><li><a href="/jeux/tempo-neon.html">Tempo Néon</a></li><li><a href="/jeux/territoire-neon.html">Territoire Néon</a></li><li><a href="/jeux/tir-a-la-corde.html">Tir à la corde</a></li><li><a href="/jeux/toits-branlants.html">Toits Branlants</a></li><li><a href="/jeux/tours-de-garde.html">Tours de Garde</a></li><li><a href="/jeux/traitre-a-bord.html">Traître à Bord</a></li></ul></div>
+        <div><h2 class="eyebrow">Sur mesure</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/sur-mesure.html">Demander un jeu sur mesure</a></li></ul></div>
+        <div><h2 class="eyebrow">Informations</h2><ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px"><li><a href="/faq.html">Questions fréquentes</a></li><li><a href="/a-propos.html">À propos</a></li><li><a href="/legal.html#mentions">Mentions légales</a></li><li><a href="/legal.html#conditions">Conditions d’utilisation</a></li><li><a href="/legal.html#confidentialite">Confidentialité</a></li></ul></div>
+      </nav>
+    </div></div>
+    <!-- chrome:fin -->
+  </footer>
+
+  <script src="/js/config.js?v=f95bfce788"></script>
+  <script src="/js/api.js?v=20854f955e"></script>
+  <!-- 2.13.3 (E46, PROTOCOL §84) : la question du compte se pose ici, avant de quitter la page. -->
+  <script src="/sdk/host/host-account.js?v=64415455ad"></script>
+  <script src="/js/chrome.js?v=ecd7709d58"></script>
+  <script src="/js/screen-hint.js?v=7e92144263"></script>
+  <script src="/js/taxonomy.js?v=ce166c4b28"></script>
+  <script src="/js/game-card.js?v=b7c95eef37"></script>
+  <script src="/sdk/host/qr.js?v=46e3c44f31"></script>
+  <script src="/sdk/host/lien-qr.js?v=188fc508c1"></script>
+  <script src="/js/groupe-ruban.js?v=95be024446"></script>
+  <script src="/js/groupes.js?v=2fc6dace91"></script>
+</body>
+</html>

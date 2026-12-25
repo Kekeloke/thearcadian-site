@@ -1,0 +1,340 @@
+/* Arcadian — page d'accueil (web/index.html), après /css/base.css.
+   NOTE 2026-12 (2.13, lanes/DA-site/DA-FUSION.md §0 ter, maquette da-site/da-9.html) : l'accueil raconte tout le concept,
+   une idée par écran (principe, jeux, persos, compte, rejoindre, sur mesure, lancement, questions, appel final), illustrée de
+   vraies images produites par le build (aperçus, séquences, illustrations de Boom Royal), jamais d'un écran dessiné.
+   Demandes du propriétaire : 16 h 10 (vrais écrans, effets au défilement), 16 h 25 (un seul mode, le sombre), 16 h 30
+   (fenêtres qui découvrent une image fixe, Boom Royal un jeu parmi d'autres), 16 h 40 (aucun défilement de gauche à
+   droite : des grilles qui tiennent dans la largeur ; page plus courte ; les huit persos en mascottes animées).
+   Mouvement : transform et opacity seulement ; tout s'arrête sous prefers-reduced-motion (fin de feuille). Le néon ne
+   touche que l'enseigne, les écrans, le cadre des fenêtres et le bouton A ; aucun texte ne porte de lueur (test-da.js).
+   Préfixe lp- : aucune collision avec les classes de base.css que d'autres pages emploient. */
+
+.landing { --radius-fen: 28px; }
+/* NOTE 2026-12 (2.13.3, E6) : plus de sur-titre au-dessus d'un titre (.lp-sur-titre retirée) : « Ton compte » sur « Un
+   compte, tous les jeux » disait deux fois la même chose. Moins de mots, et ceux qui restent plus gros. */
+.lp-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+/* ---------- Héros : l'enseigne au mur et son reflet, la promesse, de vraies parties sur la télé ---------- */
+.lp-heros { padding-top: clamp(16px, 3vw, 40px); }
+.lp-enseigne { width: min(640px, 100%); margin: clamp(8px, 2vw, 26px) auto clamp(20px, 3vw, 34px); }
+.lp-enseigne svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* Tubes : le verre vif et un cœur clair au milieu ; la lumière est le filtre SVG #lp-halo de la page. */
+.lp-t-cyan { stroke: var(--tube-cyan); }
+.lp-t-rose { stroke: var(--tube-rose); }
+.lp-t-coeur { stroke: var(--tube-coeur); }
+.lp-t-eteint { stroke: var(--verre-eteint); opacity: 0.18; }
+.lp-tube { filter: url(#lp-halo); }
+.lp-st-rose { stop-color: var(--tube-rose); }
+.lp-st-cyan { stop-color: var(--tube-cyan); }
+.lp-lavis { opacity: var(--lavis-op); }
+.lp-flaque { opacity: var(--flaque-op); }
+.lp-reflet { opacity: var(--reflet-sol); }
+.lp-sol { stroke: var(--muted); stroke-opacity: var(--sol); }
+/* L'amorce, seul moment du chargement : les tubes grésillent puis tiennent. */
+.lp-allume { opacity: 0; animation: lp-amorce 1.7s steps(1, end) forwards; }
+.lp-allume-cyan { animation-delay: 0.3s; }
+.lp-allume-rose { animation-delay: 0.9s; }
+@keyframes lp-amorce { 0% { opacity: 0; } 8% { opacity: 0.85; } 11% { opacity: 0.1; } 18% { opacity: 1; } 21% { opacity: 0.3; } 30%, 100% { opacity: 1; } }
+
+.lp-promesse { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 40px 64px; align-items: center; margin-top: clamp(8px, 2vw, 24px); padding-bottom: clamp(72px, 9vw, 112px); }
+.lp-promesse h1 { margin: 0; }
+.lp-definition { margin: 18px 0 0; max-width: 34rem; color: var(--muted); }
+
+/* La télé et le téléphone : l'écran allumé éclaire le mur derrière (halo flou, immobile). */
+.lp-scene { position: relative; margin: 0 0 0 9%; }
+.lp-lueur { position: absolute; inset: 2% -6% 0; border-radius: 40px; opacity: var(--ecran-op); pointer-events: none;
+  background: linear-gradient(90deg, var(--tube-rose), var(--plastique-lilas) 50%, var(--tube-cyan)); filter: blur(50px); }
+.lp-tele { position: relative; padding: 11px; border-radius: 22px; background: linear-gradient(160deg, var(--device-screen), var(--device)); box-shadow: var(--shadow-2); }
+.lp-tele::after { content: ''; position: absolute; left: 38%; right: 38%; bottom: -16px; height: 16px; border-radius: 0 0 10px 10px; background: var(--device); }
+.lp-ecran { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--device); }
+.lp-ecran img, .lp-ecran canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.lp-ecran canvas { opacity: 0; transition: opacity 0.5s; }
+.lp-ecran canvas.is-playing { opacity: 1; }
+.lp-direct { position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px 3px 9px; border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--device) 84%, transparent); color: var(--text); font: 700 0.8125rem/1.4 var(--font-text); }
+.lp-direct::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+/* Le téléphone : l'étape Persos avec les vrais personnages, qui défilent comme dans le carrousel de la manette. */
+.lp-tel { position: absolute; left: -9%; bottom: -16%; width: 27%; aspect-ratio: 9 / 18.5; padding: 7px; border-radius: 26px; background: var(--device);
+  box-shadow: 0 30px 50px -22px rgb(0 0 0 / 0.7), inset 0 0 0 1px rgb(255 255 255 / 0.06); }
+.lp-tel-ecran { position: relative; height: 100%; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6%; padding: 12% 8%; text-align: center;
+  background: radial-gradient(80% 50% at 50% 42%, var(--surface-2), var(--device-screen) 70%); }
+/* NOTE 2026-12 : 12 px au moins, même dans le téléphone dessiné (relevé Edge du 19/12 : 9,9 px). */
+.lp-tel-titre { color: var(--muted); font: 700 clamp(0.75rem, 1vw, 0.85rem)/1.2 var(--font-text); }
+.lp-carrousel { position: relative; width: 100%; aspect-ratio: 1; }
+.lp-carrousel img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform: scale(0.86); transition: opacity 0.35s, transform 0.45s var(--ease); }
+.lp-carrousel img.vu { opacity: 1; transform: none; }
+.lp-carrousel::before, .lp-carrousel::after { content: ''; position: absolute; top: 44%; z-index: 1; width: 9%; aspect-ratio: 1; border: solid var(--muted); border-width: 0 0 2px 2px; }
+.lp-carrousel::before { left: -6%; transform: rotate(45deg); }
+.lp-carrousel::after { right: -6%; transform: rotate(-135deg); }
+.lp-tel-nom { color: var(--text); font: 800 clamp(0.8rem, 1.4vw, 1.05rem)/1.2 var(--font-text); }
+.lp-points { display: flex; gap: 4px; }
+.lp-points i { width: 5px; height: 5px; border-radius: 50%; background: var(--line-strong); }
+.lp-points i.vu { background: var(--accent); }
+/* Pause des extraits (WCAG 2.2.2) : sous la télé, côté droit, loin du téléphone posé à gauche. */
+.lp-pause { position: absolute; right: 0; top: calc(100% + 18px); }
+.lp-pause[hidden] { display: none; }
+
+/* Profondeur au défilement : chaque calque du héros glisse à sa vitesse (--prof-y sur les 100 premiers vh). Repli par
+   landing.js là où animation-timeline manque. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .lp-prof { animation: lp-prof linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+  }
+}
+@keyframes lp-prof { to { transform: translate3d(0, var(--prof-y, 0), 0); } }
+
+/* ---------- Une idée par écran : le texte d'un côté, une fenêtre de l'autre, qui alternent ---------- */
+.lp-idee { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px clamp(40px, 5vw, 72px); align-items: center; padding-block: clamp(48px, 8vh, 80px); }
+.lp-idee--inverse { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.lp-idee--inverse .lp-idee-texte { order: 2; }
+.lp-idee-texte h2 { margin: 0; }
+.lp-idee-texte > p { margin: 16px 0 0; max-width: 30rem; color: var(--muted); font-size: 1.25rem; }
+.lp-faits { display: grid; gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; }
+.lp-faits li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; font-size: 1.1875rem; font-weight: 600; line-height: 1.45; }
+.lp-faits li::before { content: ''; width: 11px; height: 11px; margin-top: 0.42em; border-radius: 50%; border: 2px solid var(--neon-cyan); }
+.lp-faits b { font-weight: 800; }
+.lp-pastille { display: inline-block; margin-left: 8px; padding: 2px 10px; border: 1.5px solid var(--line-strong); border-radius: var(--radius-pill); color: var(--text); font: 800 0.8125rem/1.4 var(--font-text); letter-spacing: 0.04em; vertical-align: 0.35em; }
+
+/* La fenêtre : une vraie image de jeu, fixe au milieu de l'écran, qu'un cadre néon découvre en descendant avec la page.
+   L'image a exactement la taille de la vue (landing.js la mesure : --fen-x, --fen-w, --fen-h) : entière quand la
+   fenêtre passe au milieu de l'écran, rognée en haut ou en bas avant et après. Le cadre (box-shadow) n'est pas rogné ;
+   la vue l'est (clip-path), qui rogne aussi son image fixe.
+   NOTE 2026-12 : ni transform ni filter sur .lp-fen ou ses ancêtres (ni .lp-entre), sinon l'image cesse d'être fixe.
+   Pas de background-attachment: fixed, qu'iOS ignore. Sans script, au téléphone, sans souris ou sans animation, l'image
+   est simplement posée dans son cadre (landing.js ne pose alors pas data-fixe). */
+.lp-fen { position: relative; border-radius: var(--radius-fen); box-shadow: var(--lueur-cyan), var(--shadow-2); view-timeline: --lp-fen block; }
+.lp-fen--rose { box-shadow: var(--lueur-rose), var(--shadow-2); }
+.lp-fen-vue { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-fen); clip-path: inset(0 round var(--radius-fen)); background: var(--device); }
+.lp-fen-fond { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.lp-fen[data-fixe] .lp-fen-fond { position: fixed; inset: auto; left: var(--fen-x); top: calc(50vh - var(--fen-h) / 2); width: var(--fen-w); height: var(--fen-h); }
+.lp-fen-vue::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 70px color-mix(in srgb, var(--device) 50%, transparent); pointer-events: none; }
+@supports (animation-timeline: view()) {
+  .lp-fen[data-fixe] .lp-fen-fond { animation: lp-recul linear both; animation-timeline: --lp-fen; animation-range: cover 0% cover 100%; }
+}
+@keyframes lp-recul { from { transform: scale(1.1); } 50%, to { transform: scale(1); } }
+
+/* Ce qui accompagne la fenêtre : un panneau plein, jamais du texte sur l'image. Il déborde du cadre côté texte, hors de
+   la vue rognée, pour laisser voir la partie. */
+.lp-fen-carte { position: absolute; left: clamp(-36px, -2.5vw, -16px); bottom: clamp(-36px, -2.5vw, -16px); z-index: 1; width: min(19rem, calc(100% - 2rem)); padding: 16px 18px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.8); }
+.lp-fen-carte--droite { left: auto; right: clamp(-36px, -2.5vw, -16px); }
+.lp-carte-tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; font-weight: 800; }
+.lp-carte-tete small { color: var(--muted); font-size: 1rem; font-weight: 700; }
+.lp-usages { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.lp-usages li { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 12px; align-items: start; }
+.lp-usages svg { width: 38px; height: 38px; fill: none; stroke: var(--neon-cyan); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lp-usages b { display: block; font-weight: 800; line-height: 1.3; }
+.lp-usages span { color: var(--muted); font-size: 1.0625rem; line-height: 1.4; }
+.lp-google { display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px 3px 4px; border-radius: var(--radius-pill); background: var(--surface-2); font-size: 1rem; font-weight: 700; }
+.lp-google i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--text); color: var(--bg); font-style: normal; font-weight: 800; font-size: 0.75rem; }
+.lp-progres { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lp-progres li { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px; border-radius: var(--radius-sm); background: var(--surface-2); }
+.lp-progres img { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; }
+.lp-progres .lp-avatar { object-fit: contain; background: var(--bg); }
+.lp-progres b { display: block; font-weight: 800; line-height: 1.2; }
+.lp-progres span { color: var(--muted); font-size: 1rem; }
+.lp-grade { padding: 2px 8px; border: 1.5px solid var(--neon-cyan); border-radius: var(--radius-xs); font-size: 1rem; font-weight: 800; white-space: nowrap; }
+.lp-progres .lp-grade { color: var(--text); }
+/* 2.13.1 (S32) : grade en barre vers le grade suivant et pièce d'or dessinée, comme « Ma progression » du compte. */
+.lp-progres .lp-grade-barre { display: block; height: 6px; margin-top: 6px; overflow: hidden; border-radius: var(--radius-pill); background: var(--line); }
+.lp-grade-barre i { display: block; height: 100%; border-radius: inherit; background: var(--neon-cyan); }
+.lp-or { display: inline-flex; align-items: center; gap: 6px; }
+.lp-or .ar-coin { display: inline-block; width: 18px; height: 18px; line-height: 0; }
+.lp-or .ar-coin svg { display: block; width: 100%; height: 100%; }
+.lp-legende { margin: 12px 0 0; color: var(--muted); font-size: 1rem; }
+
+/* Le bandeau « Partie en cours » tel que le site le pose en haut de chaque page (screen-hint.js), ici en illustration :
+   ni lien ni bouton, la vraie porte est le bandeau du site lui-même. */
+.lp-encours { position: absolute; left: clamp(16px, 3vw, 32px); right: clamp(16px, 3vw, 32px); top: clamp(16px, 3vw, 32px); z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  padding: 8px 8px 8px 18px; border: 1.5px solid var(--neon-cyan); border-radius: var(--radius-pill); background: var(--surface); box-shadow: var(--shadow-2); }
+.lp-diode { flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--tube-cyan); box-shadow: 0 0 0 3px rgb(0 245 255 / 0.2), 0 0 12px var(--tube-cyan); }
+.lp-encours p { flex: 1 1 14rem; min-width: 0; margin: 0; font-size: 1rem; }
+.lp-encours strong { font-weight: 800; }
+.lp-faux-bouton { display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font: 800 0.9375rem/1 var(--font-text); }
+
+/* Sur mesure (S46) : un lien vers /sur-mesure.html ; la fenêtre montre un exemple de demande. NOTE 2026-12 : le champ
+   d'idée du Studio (.lp-idee-form, .lp-puces) est parti avec le Studio. */
+.lp-souhait { margin: 0; padding: 12px 14px; border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--bg); font-weight: 600; }
+.lp-choix { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.lp-choix span { padding: 3px 11px; border-radius: var(--radius-pill); background: var(--surface-2); font-size: 1rem; font-weight: 700; }
+.lp-choix .lp-choisi { background: var(--accent); color: var(--on-accent); }
+
+/* ---------- Blocs pleine largeur : catalogue, persos, lancement, questions ---------- */
+.lp-bloc { padding-block: clamp(48px, 8vh, 80px); }
+.lp-tete { display: flex; align-items: end; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; margin-bottom: clamp(22px, 3vw, 32px); }
+.lp-tete h2 { margin: 0; }
+.lp-tete p { margin: 12px 0 0; max-width: 34rem; color: var(--muted); font-size: 1.25rem; }
+
+/* Le catalogue : une grille qui tient dans la largeur. NOTE 2026-12 (16 h 40) : aucun défilement de gauche à droite, ni
+   piste qui glisse, ni rangée qu'on pousse de côté. */
+.lp-jeux { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 22px; margin: 0; padding: 0; list-style: none; }
+.lp-jeu { display: grid; gap: 10px; border-radius: var(--radius); color: var(--text); }
+.lp-jeu:hover { color: var(--text); text-decoration: none; }
+.lp-vignette { position: relative; display: block; overflow: hidden; border-radius: var(--radius); background: var(--device); box-shadow: var(--shadow-2); transition: box-shadow 0.3s var(--ease); }
+.lp-jeu:hover .lp-vignette, .lp-jeu:focus-visible .lp-vignette { box-shadow: var(--lueur-cyan), var(--shadow-2); }
+.lp-vignette img, .lp-vignette canvas { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.lp-vignette canvas { position: absolute; inset: 0; height: 100%; opacity: 0; transition: opacity 0.25s; }
+.lp-vignette canvas.is-playing { opacity: 1; }
+/* NOTE 2026-12 (2.13.1, S1, AV-22) : vignette d'un petit jeu pixel, sans sa capture : la scène plate de son genre
+   (filter-art.js) ou le visuel neutre, centrés sur l'écran sombre de la vignette. `.lp-pixel` (image-rendering
+   pixelated) est retirée : plus aucune image pixel sur l'accueil. */
+.lp-vignette--petit { display: grid; place-items: center; aspect-ratio: 16 / 9; color: var(--text); }
+.lp-vignette--petit img { width: 40%; height: auto; aspect-ratio: 1; }
+.lp-vignette--petit .lp-scene { width: 72%; height: auto; }
+.lp-marque { position: absolute; left: 10px; top: 10px; padding: 2px 10px; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font: 800 0.75rem/1.4 var(--font-text); }
+.lp-jeu-nom { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; }
+.lp-jeu-nom b { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.015em; line-height: 1.2; }
+.lp-jeu-nom small { color: var(--muted); font-size: 1rem; font-weight: 700; }
+.lp-jeu-accroche { color: var(--muted); font-size: 1.0625rem; line-height: 1.45; }
+
+/* Un jeu, plusieurs façons d'y jouer : 2 × 2 sur ordinateur, une colonne au téléphone, jamais de rangée qui glisse. */
+.lp-facons { margin-top: clamp(38px, 5vw, 54px); }
+.lp-facons > h3 { margin-bottom: 18px; font-size: 1.5rem; }
+.lp-facons ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 0; padding: 0; list-style: none; }
+.lp-facons li { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 16px; align-items: center; padding: 11px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.lp-facons img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-sm); }
+.lp-facons b { display: block; font-size: 1.25rem; font-weight: 800; }
+.lp-facons span { color: var(--muted); font-size: 1.0625rem; line-height: 1.4; }
+
+/* Les mascottes : les huit persos de Boom Royal deviennent ceux d'Arcadian (décision du propriétaire, 16 h 40). Chacun
+   respire à son rythme (décalé par --i), saute une fois à l'apparition, et à nouveau au survol. Un calque par mouvement
+   (respiration .lp-corps, saut d'arrivée .lp-saute, saut au survol sur l'image) : aucun ne relance l'autre.
+   NOTE 2026-12 : 4 × 2 jusqu'à 1099 px, 8 de front au-delà ; à 8 de front sous 1100 px, « Crapouille » sortait de sa case. */
+.lp-mascottes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 12px; margin: 0; padding: 0; list-style: none; }
+.lp-mascotte { display: grid; justify-items: center; gap: 6px; min-width: 0; text-align: center; font: 800 clamp(0.6875rem, 3.2vw, 0.98rem)/1.2 var(--font-text); }
+.lp-corps { position: relative; display: block; width: 100%; max-width: 120px; transform-origin: 50% 92%; }
+.lp-corps::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: 2%; z-index: -1; height: 9%; border-radius: 50%; background: rgb(0 0 0 / 0.45); filter: blur(3px); }
+.lp-saute, .lp-mascotte img { display: block; width: 100%; height: auto; transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .lp-corps { animation: lp-respire 3.4s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -0.43s); }
+  .lp-js .lp-mascotte.vu .lp-saute { animation: lp-saut 0.75s var(--ease) calc(var(--i, 0) * 90ms + 0.15s) 1 both; }
+  .lp-mascotte:hover img { animation: lp-saut-survol 0.6s var(--ease) 1; }
+}
+@keyframes lp-respire { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.018, 0.972); } }
+@keyframes lp-saut { 0% { transform: translate3d(0, 0, 0) scale(1.06, 0.9); } 35% { transform: translate3d(0, -18%, 0) scale(0.96, 1.05); } 70% { transform: translate3d(0, 0, 0) scale(1.05, 0.93); } 100% { transform: none; } }
+@keyframes lp-saut-survol { 0% { transform: scale(1.05, 0.92); } 35% { transform: translate3d(0, -14%, 0) rotate(-5deg) scale(0.97, 1.04); } 70% { transform: translate3d(0, 0, 0) scale(1.04, 0.95); } 100% { transform: none; } }
+
+/* Comment se lance une partie : trois vrais écrans dans l'ordre ; au troisième, la manette s'allume. */
+.lp-etapes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 0; padding: 0; list-style: none; counter-reset: lp-etape; }
+.lp-etapes li { display: grid; grid-template-rows: 220px auto; gap: 20px; }
+.lp-vue { display: grid; place-items: center; }
+.lp-etapes h3 { display: flex; align-items: center; gap: 11px; margin: 0; }
+.lp-etapes h3::before { counter-increment: lp-etape; content: counter(lp-etape); display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border: 2px solid var(--neon-cyan); border-radius: 50%; font-size: 0.9375rem; }
+.lp-etapes p { margin: 8px 0 0; max-width: 22rem; color: var(--muted); }
+.lp-mini-tele { width: 92%; padding: 7px; border-radius: 14px; background: var(--device); box-shadow: var(--shadow-2); }
+.lp-mini-tele img { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 8px; object-fit: cover; }
+.lp-tel.lp-mini-tel { position: static; width: 104px; }
+.lp-manette { width: 100%; max-width: 330px; aspect-ratio: 19 / 9; padding: 8px; border-radius: 30px; background: var(--device); box-shadow: var(--shadow-2); }
+.lp-manette-ecran { position: relative; display: flex; align-items: center; justify-content: space-between; height: 100%; padding: 0 9% 0 11%; border-radius: 23px; background: radial-gradient(70% 80% at 50% 50%, var(--surface-2), var(--device-screen)); }
+.lp-croix { position: relative; width: 31%; aspect-ratio: 1; }
+.lp-croix i { position: absolute; border-radius: 10px; background: var(--line); transition: background-color 0.3s, box-shadow 0.3s; }
+.lp-croix i:first-child { inset: 33% 0; }
+.lp-croix i:last-child { inset: 0 33%; transition-delay: 0.15s; }
+.lp-bouton-a { display: grid; place-items: center; align-content: center; gap: 2px; width: 34%; aspect-ratio: 1; border-radius: 50%; background: var(--line); color: var(--muted); font: 800 1.5rem/1 var(--font-text); transition: background-color 0.3s 0.55s, box-shadow 0.3s 0.55s, color 0.3s 0.55s; }
+.lp-bouton-a small { font-size: 0.75rem; font-weight: 700; }
+.lp-manette.vu .lp-croix i { background: var(--tube-cyan); box-shadow: 0 0 14px rgb(0 245 255 / 0.7); }
+.lp-manette.vu .lp-bouton-a { background: var(--tube-rose); color: var(--neon-rose-texte); box-shadow: 0 0 0 4px rgb(255 45 117 / 0.25), 0 0 26px rgb(255 45 117 / 0.8); }
+
+/* Questions fréquentes : des volets, réponse en deux phrases. Le JSON-LD FAQPage de l'accueil les relit mot pour mot
+   (make-pages.js, visibleFaq). */
+.lp-faq { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px 64px; align-items: start; }
+.lp-faq h2 { margin: 0; }
+.lp-faq-tete p { margin: 14px 0 0; color: var(--muted); }
+.lp-faq-liste { display: grid; gap: 11px; }
+.lp-faq details { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.lp-faq summary { display: flex; justify-content: space-between; gap: 16px; padding: 16px 20px; border-radius: var(--radius-sm); font-size: 1.125rem; font-weight: 800; list-style: none; cursor: pointer; }
+.lp-faq summary::-webkit-details-marker { display: none; }
+.lp-faq summary::after { content: '+'; flex: none; color: var(--neon-cyan); font-size: 1.4rem; line-height: 1; }
+.lp-faq details[open] summary::after { content: '–'; }
+.lp-faq details p { margin: 0; padding: 0 20px 18px; color: var(--muted); }
+
+/* Appel final : la dernière fenêtre, trois portes. */
+.lp-final .lp-fen-vue { aspect-ratio: 21 / 9; }
+.lp-final .lp-fen-carte { left: 50%; bottom: 50%; transform: translate(-50%, 50%); width: min(36rem, calc(100% - 2rem)); padding: clamp(22px, 4vw, 38px); text-align: center; }
+.lp-final h2 { margin: 0; }
+.lp-final .lp-fen-carte p { margin: 12px auto 0; max-width: 28rem; color: var(--muted); }
+.lp-final .lp-actions { justify-content: center; }
+.lp-partage { margin-top: 14px; }
+
+/* Entrées, une fois, au premier passage (landing.js pose .lp-js puis .vu) ; jamais sur une fenêtre ni ses ancêtres. */
+.lp-js .lp-entre { opacity: 0; transform: translate3d(0, 28px, 0); transition: opacity 0.7s var(--ease), transform 0.8s var(--ease); transition-delay: calc(var(--i, 0) * 70ms); }
+.lp-js .lp-entre.vu { opacity: 1; transform: none; }
+
+/* ---------- Largeurs : de 320 à 1920 px, sans rien qui déborde ---------- */
+@media (min-width: 1100px) {
+  .lp-mascottes { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 16px; }
+}
+@media (max-width: 900px) {
+  .lp-promesse, .lp-idee, .lp-idee--inverse, .lp-faq { grid-template-columns: minmax(0, 1fr); }
+  .lp-idee--inverse .lp-idee-texte { order: 0; }
+  .lp-idee { padding-bottom: clamp(64px, 9vh, 96px); }
+  .lp-scene { margin: 16px 0 56px 12%; }
+  .lp-tel { left: -14%; bottom: -34%; width: 30%; }
+  .lp-direct { right: 8px; bottom: 8px; font-size: 0.75rem; }
+  .lp-etapes { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .lp-etapes li { grid-template-rows: auto auto; }
+  .lp-jeux { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lp-fen-carte { left: -10px; bottom: -22px; }
+  .lp-fen-carte--droite { left: auto; right: -10px; }
+  .lp-facons ul { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .lp-definition { font-size: 1.0625rem; }
+  .lp-actions .btn { flex: 1 1 100%; }
+  /* Au téléphone, l'image se pose en tête de la vue et le panneau la suit, à cheval sur son bord bas : l'image reste
+     lisible, le texte aussi. */
+  .lp-fen-vue, .lp-final .lp-fen-vue { aspect-ratio: auto; }
+  .lp-fen-fond { position: relative; inset: auto; height: auto; aspect-ratio: 16 / 9; }
+  .lp-fen { background: var(--device); }
+  .lp-fen-carte, .lp-final .lp-fen-carte { position: relative; left: auto; right: auto; bottom: auto; transform: none; width: auto; margin: -40px 12px 12px; }
+  .lp-encours { left: 12px; right: 12px; top: 12px; padding: 8px 8px 8px 14px; border-radius: 22px; }
+  .lp-encours p { font-size: 1rem; }
+  .lp-jeux { gap: 18px 14px; }
+  .lp-jeu-nom b { font-size: 1.05rem; }
+  .lp-jeu-accroche { display: none; }
+  .lp-facons li { grid-template-columns: minmax(0, 8rem) minmax(0, 1fr); }
+  .lp-mascottes { gap: 14px 6px; }
+  .lp-faq summary { padding: 14px 16px; }
+  .lp-faq details p { padding: 0 16px 16px; }
+}
+@media (max-width: 640px) {
+  /* NOTE 2026-12 : page plus courte au téléphone (demande du propriétaire, 16 h 40) : 10 250 px de contenu à 390 px
+     avant ces règles. Les étapes passent en lignes (image à gauche, texte à droite), les marges se resserrent, et les
+     panneaux de pure illustration (usages du principe, exemple de demande sur mesure) laissent l'image seule : leur texte
+     est déjà dans la colonne. */
+  .lp-heros { padding-top: 8px; }
+  .lp-promesse { gap: 28px; padding-bottom: 72px; }
+  .lp-idee { gap: 28px; padding-block: 36px 44px; }
+  .lp-bloc { padding-block: 36px; }
+  .lp-lueur { inset: 2% 0 0; }
+  #principe .lp-fen-carte, #sur-mesure .lp-fen-carte { display: none; }
+  .lp-faits { gap: 8px; margin-top: 18px; }
+  .lp-etapes { gap: 22px; }
+  .lp-etapes li { grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr); grid-template-rows: auto; align-items: center; gap: 16px; }
+  .lp-mini-tele { width: 100%; padding: 5px; border-radius: 10px; }
+  .lp-tel.lp-mini-tel { width: 62px; padding: 4px; border-radius: 14px; }
+  .lp-tel.lp-mini-tel .lp-tel-ecran { border-radius: 11px; }
+  .lp-tel.lp-mini-tel .lp-tel-titre { display: none; }
+  .lp-manette { padding: 5px; border-radius: 18px; }
+  .lp-manette-ecran { border-radius: 14px; }
+  .lp-bouton-a { font-size: 1rem; }
+  .lp-facons { margin-top: 32px; }
+  .lp-facons ul { gap: 10px; }
+  .lp-facons li { padding: 8px; gap: 12px; }
+}
+@media (max-width: 400px) {
+  .lp-encours { gap: 6px 10px; }
+  .lp-faux-bouton { min-height: 34px; padding: 0 14px; font-size: 0.8125rem; }
+  .lp-facons li { grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr); }
+  .lp-etapes li { grid-template-columns: minmax(0, 7rem) minmax(0, 1fr); }
+}
+
+/* Sans animation : tout est allumé et en place d'emblée ; rien ne glisse, rien ne grésille, les séquences attendent un
+   clic (bouton « Lire l'extrait »). */
+@media (prefers-reduced-motion: reduce) {
+  .lp-allume { opacity: 1; animation: none; }
+  .lp-js .lp-entre { opacity: 1; transform: none; transition: none; }
+  .lp-carrousel img, .lp-croix i, .lp-bouton-a, .lp-vignette, .lp-ecran canvas, .lp-vignette canvas { transition: none; }
+  .lp-corps, .lp-saute, .lp-mascotte img, .lp-prof, .lp-fen-fond { animation: none !important; }
+}

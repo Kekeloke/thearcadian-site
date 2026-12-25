@@ -1,0 +1,62 @@
+/* Page « Groupes » (web/groupes.html, web/js/groupes.js ; 2.13.2, vague 2 points 4 et 6).
+   NOTE 2026-12 (2.13.2, demande du propriétaire du 2026-12-21) : « Rejoindre un groupe » se lit comme une liste de
+   serveurs d'un vieux jeu en ligne : une ligne par groupe (nom, places, ce qui s'y passe, gestes), un en-tête de colonnes
+   sur ordinateur, la recherche en haut. Charte du site (docs/DIRECTION_ARTISTIQUE.md) : panneaux pleins, texte sans
+   lueur ; rien ne défile en largeur (D-22) : chaque bloc a min-width: 0 et passe à la ligne, et sous 1000 px la ligne
+   s'empile.
+   NOTE 2026-12 (2.14.4 (D-488)) : filtres, étiquette d'accès et détail des options retirés, un groupe n'a plus de
+   paramètres. */
+
+/* Deux entrées, côte à côte dès qu'il y a la place, l'une sous l'autre sur un téléphone. */
+.grp-entries { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; margin-top: 24px; }
+
+/* NOTE 2026-12 (2.13.2, vague 2 point 6) : deux vues sur la même page, posées par groupes.js sur <main data-vue>.
+   « cartes » : les deux entrées et l'entraînement seul ; « rejoindre » : la liste seule, « Retour » en haut à gauche.
+   Sans data-vue (sans JavaScript), tout se lit d'un bloc. Le ruban du groupe ouvert est hors de ces règles : toujours vu. */
+#rejoindre { margin-top: 48px; }
+main[data-vue='cartes'] > #rejoindre { display: none; }
+main[data-vue='rejoindre'] > .market-head, main[data-vue='rejoindre'] > #seul { display: none; }
+main[data-vue='rejoindre'] > #rejoindre { margin-block: 24px 64px; min-height: 60vh; }
+#rejoindre:focus { outline: none; }
+#rejoindre-title:focus { outline: none; }
+#rejoindre-title:focus-visible { outline: 2px solid var(--neon-cyan); outline-offset: 4px; }
+.grp-back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0 0 12px -8px; }
+.grp-back[hidden] { display: none; }
+.grp-back .opt-ico { width: 22px; height: 22px; }
+
+/* La recherche et « Actualiser » passent à la ligne au lieu de pousser la page. */
+.srv-bar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 16px; margin-top: 20px; }
+.srv-search { margin: 0; flex: 1 1 200px; min-width: 0; }
+.srv-hint { margin: 8px 0 0; font-size: 1rem; }
+
+/* Liste : un en-tête de colonnes (ordinateur), puis une ligne par groupe sur la même grille.
+   NOTE 2026-12 (2.13.2, chasse rf-site-390 D3) : chaque ligne est sa propre grille ; une piste « auto » pour les gestes
+   prenait la largeur de SES boutons (un ou deux selon le groupe) et décalait les colonnes d'une ligne à l'autre et de
+   l'en-tête. Quatre pistes en fr : mêmes colonnes partout, les boutons passent à la ligne dans la leur. */
+.srv-head, .srv-row__line { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.3fr) minmax(0, 1.5fr) minmax(0, 1.6fr); gap: 12px 16px; align-items: center; }
+.srv-head { margin-top: 20px; padding: 0 16px 8px; border-bottom: 1px solid var(--line); color: var(--muted); font: 700 1rem/1.3 var(--font-text); }
+.srv-list { display: grid; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+.srv-empty { display: flex; align-items: center; gap: 14px; padding: 16px; }
+.srv-row { min-width: 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.srv-row--gone { opacity: 0.6; }
+.srv-row__id { display: grid; gap: 4px; min-width: 0; }
+.srv-row__name { margin: 0; min-width: 0; overflow-wrap: anywhere; font: 800 1.0625rem/1.3 var(--font-display); color: var(--text); }
+.srv-row__sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; min-width: 0; color: var(--muted); font: 600 1rem/1.4 var(--font-text); }
+.srv-row__sub .opt-ico { width: 22px; height: 22px; }
+.srv-row__state { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; overflow-wrap: anywhere; font: 600 1rem/1.35 var(--font-text); }
+.srv-row__state img { width: 28px; height: 28px; flex: none; }
+.srv-row__acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+/* « J'ai un code » : petit, sous la liste, pour un code reçu. */
+.srv-code { margin-top: 20px; }
+.srv-code > summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; color: var(--text); font: 700 1rem/1.3 var(--font-text); }
+.srv-code > summary .opt-ico { width: 24px; height: 24px; }
+.srv-code__form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; max-width: 560px; margin-top: 8px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+
+/* NOTE 2026-12 (2.13.2, D3) : 1000 px et non plus 760 : en dessous, la piste des gestes n'a plus ses 200 px environ et le
+   nom se coupait lettre à lettre ; la ligne s'empile plus tôt. */
+@media (max-width: 1000px) {
+  .srv-head { display: none; }
+  .srv-row__line { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .srv-row__acts { justify-content: flex-start; }
+}

@@ -1,0 +1,42 @@
+/* Arcadian — barre de chargement à vraies étapes (2.13.2, VAGUE-2 §23, PROTOCOL §60.2).
+   Écran hôte (play.html : sous « Lancer la partie », vue de chargement, vue d'erreur) et miroir (v.html). Feuille à part
+   pour ne pas toucher shell.css, que d'autres couloirs écrivent en même temps.
+   NOTE 2026-12-23 (2.13.3, E40) : la barre glisse entre deux faits (chargement.js, animation de transform) ; « la largeur
+   ne bouge que sur un fait » est DEPRECATED 2026-12. */
+
+.host-loadbar { display: grid; gap: 8px; min-width: 0; }
+.host-loadbar__track {
+  position: relative; display: block; height: 12px; overflow: hidden; border-radius: 999px;
+  background: color-mix(in srgb, var(--text, #fff) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text, #fff) 22%, transparent);
+}
+/* Accent du jeu (--face, posé par l'habillage du thème), ou celui d'Arcadian avant le meta. */
+.host-loadbar__fill {
+  display: block; width: 100%; height: 100%; border-radius: inherit; transform: translateX(-100%);
+  background: var(--face, var(--pink, #ff2d75));
+}
+.host-loadbar__text {
+  font: 700 var(--fs-label, 18px)/1.3 var(--font-ui, var(--font-text, sans-serif)); color: var(--muted, #b9b6d9);
+  overflow-wrap: anywhere;
+}
+.host-loadbar.is-ready .host-loadbar__text { color: var(--text, #fff); }
+.host-loadbar.is-failed .host-loadbar__fill { background: var(--danger, #ff8c8c); }
+.host-loadbar.is-failed .host-loadbar__text { color: var(--danger, #ff8c8c); }
+
+/* Au pied du salon : la place de la ligne d'aide (même ordre, même largeur minimale que .host-start__hint). */
+.host-stage .host-stage__foot > .host-loadbar { order: 1; flex: 1 1 0; min-width: 360px; }
+.host-stage-wrap[data-fit='flow'] .host-stage .host-stage__foot > .host-loadbar { flex: 1 1 100%; min-width: 0; max-width: none; }
+/* Vue de chargement (aperçu, « Synchro… ») : à la place des trois points, sous le texte. */
+.host-loading > .host-loadbar { width: min(560px, 80vw); }
+/* Vue d'erreur : figée où elle s'est arrêtée, au-dessus des boutons. */
+.host-error__card > .host-loadbar { margin: 0 auto 24px; max-width: 46ch; text-align: left; }
+
+/* Le miroir (v.html) n'a pas base.css et sa classe .hidden : il cache la barre par l'attribut hidden. */
+.host-loadbar[hidden] { display: none; }
+/* Miroir (v.html) : sous « Chargement du miroir… », par-dessus le panneau opaque, et partie avec lui pendant la manche.
+   Accent : --yellow, que v.html pose à l'accent du jeu thémé (--t-accent) ou à celui d'Arcadian. */
+.mirror-loadbar {
+  position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); width: min(420px, 86vw); z-index: 1;
+  --face: var(--yellow, #F2C063); --fs-label: clamp(16px, 4vw, 20px); text-align: center; /* 16 px au moins au téléphone (2.13.3, Y34) */
+}
+.mirror[data-state="live"] .mirror-loadbar, .mirror[data-state="late"] .mirror-loadbar { display: none; }

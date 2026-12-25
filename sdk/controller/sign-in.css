@@ -1,0 +1,23 @@
+/* Connexion d'un joueur (sign-in.js, 2.14.0, D-401, PROTOCOL §88), aux variables de la page : site, manette, ou jeu à
+   habillage propre. Rien n'y brille : au téléphone, le bouton principal de la page reste « Jouer ». */
+.ar-sign { display: flex; flex-direction: column; gap: 8px; width: 100%; min-width: 0; color: var(--text); text-align: center; }
+.ar-sign [hidden] { display: none; }
+.ar-sign p { margin: 0; }
+.ar-sign__lead { font: 700 17px/1.25 var(--font-text); }
+.ar-sign__note { color: var(--muted); font: 600 16px/1.3 var(--font-text); }
+.ar-sign__on { font: 700 18px/1.3 var(--font-text); overflow-wrap: anywhere; }
+.ar-sign__msg { color: var(--text); font: 700 16px/1.3 var(--font-text); }
+/* 44 px retenus avant l'arrivée du bouton de Google : ce qui suit ne saute pas sous le doigt. */
+.ar-sign__google { display: flex; justify-content: center; width: 100%; min-height: 44px; }
+.ar-sign .btn { width: 100%; min-height: 48px; padding: 6px 14px; font-size: 17px; line-height: 1.2; white-space: normal; text-transform: none; letter-spacing: normal; touch-action: manipulation; }
+.ar-sign__form { display: flex; flex-direction: column; gap: 4px; margin: 0; text-align: left; }
+.ar-sign__label { margin-top: 4px; color: var(--text); font: 700 16px/1.2 var(--font-text); }
+.ar-sign__line { display: flex; gap: 8px; }
+/* 16 px au moins : en dessous, Safari agrandit la page au toucher du champ. */
+.ar-sign__input.input { flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 8px 12px; font: 600 17px/1.2 var(--font-text); text-transform: none; letter-spacing: normal; -webkit-user-select: text; user-select: text; }
+.ar-sign__input[aria-invalid='true'] { border-color: var(--danger, #FF8C8C); }
+.ar-sign__see { flex: none; min-width: 72px; min-height: 48px; padding: 0 10px; border: 1.5px solid var(--line-strong, var(--line)); border-radius: var(--radius-sm, 12px); background: transparent; color: var(--text); font: 700 16px/1 var(--font-text); touch-action: manipulation; }
+.ar-sign__err { padding: 4px 8px; border-radius: var(--radius-xs, 8px); background: var(--danger-soft, #3A1730); color: var(--danger, #FF8C8C); font: 700 16px/1.25 var(--font-text); }
+.ar-sign__once { margin-top: 4px; color: var(--text); font: 600 16px/1.3 var(--font-text); }
+.ar-sign__acts { display: flex; gap: 8px; margin-top: 8px; }
+.ar-sign__acts .btn { flex: 1 1 0; min-width: 0; }

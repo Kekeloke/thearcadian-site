@@ -1,0 +1,106 @@
+/* Arcadian — page « Organiser un événement » (evenement.html, js/evenement.js, PROTOCOL §64).
+   Pièces des options du SPEC §28.6 à la charte du site (docs/DIRECTION_ARTISTIQUE.md) : panneaux pleins, un accent par
+   pièce allumée, éteinte à 0,45 ; aucune case à cocher ni coche ; rien ne défile de côté, de 360 à 1440 px. */
+.evt { padding-bottom: 48px; }
+.evt-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: center; margin-bottom: 24px; }
+.evt-hero__img { display: block; width: 100%; max-width: 360px; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border: 3px solid var(--device); border-radius: var(--radius-sm); background: var(--device-screen); }
+.evt-hero .lead { max-width: calc(64 * var(--ch-inter)); color: var(--muted); }
+@media (min-width: 900px) { .evt-hero { grid-template-columns: 320px minmax(0, 1fr); gap: 32px; } }
+
+.evt-form { display: grid; gap: 20px; }
+.evt-step { min-width: 0; }
+.evt-step__title { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; font: 800 1.625rem/1.2 var(--font-display); color: var(--text); }
+.evt-step__n { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 800 0.9375rem/1 var(--font-text); }
+.evt-step > .muted { margin: 0 0 16px; max-width: calc(72 * var(--ch-inter)); }
+.evt-label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 1rem; }
+.evt-step .input { width: 100%; max-width: 480px; }
+
+/* Modes : grandes cartes illustrées, la choisie allumée. */
+.evt-modes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 14px; }
+.evt-mode { display: grid; gap: 6px; min-width: 0; padding: 10px 10px 14px; border: 2px solid var(--line); border-radius: var(--radius); background: var(--surface-2); color: var(--text); text-align: left; cursor: pointer; transition: border-color 0.2s, transform 0.2s var(--ease); }
+/* NOTE 2026-12 (2.13.2, chasse rf-site-390 D1) : une carte non choisie reste un bouton actif ; l'atténuer en entier
+   mettait son texte sous AA (3,30). Seule l'image s'éteint ; l'état se lit au bord et au halo de l'accent. */
+.evt-mode:not(.is-on) .evt-mode__img { opacity: 0.6; transition: opacity 0.2s; }
+.evt-mode:not(.is-on):hover .evt-mode__img { opacity: 0.85; }
+.evt-mode:hover { border-color: var(--line-strong); }
+.evt-mode.is-on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow-1); }
+.evt-mode__img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-sm); background: var(--device-screen); }
+.evt-mode__name { font: 800 1.375rem/1.2 var(--font-display); overflow-wrap: anywhere; }
+.evt-mode__facts { color: var(--muted); font-size: 1rem; }
+/* NOTE 2026-12-22 (2.13.2, S68) : phrase du mode, à la ligne plutôt que rognée. */
+.evt-mode__tag { color: var(--text); font-size: 1rem; line-height: 1.35; overflow-wrap: break-word; }
+
+/* Catégories repliées (le `group` des options), chacune en grille de pièces. */
+.evt-cats { display: grid; gap: 12px; }
+.evt-cat { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
+.evt-cat__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 10px 16px; cursor: pointer; list-style: none; }
+.evt-cat__head::-webkit-details-marker { display: none; }
+.evt-cat__head::after { content: ''; flex: none; width: 10px; height: 10px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform 0.2s var(--ease); }
+.evt-cat[open] > .evt-cat__head::after { transform: rotate(225deg); }
+.evt-cat__name { font: 800 1.25rem/1.2 var(--font-display); color: var(--text); }
+.evt-cat__count { margin-left: auto; color: var(--muted); font: 700 1rem/1 var(--font-text); }
+.evt-cat__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 18px 16px; padding: 4px 16px 18px; }
+
+.evt-opt { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.evt-opt--wide { grid-column: 1 / -1; }
+.evt-opt__name { margin: 0; font: 700 1.125rem/1.2 var(--font-text); color: var(--text); }
+/* NOTE 2026-12 (2.13.3, E6) : l'aide d'une option ne s'écrit plus sous sa pièce (elle passe en infobulle) ; ne reste ici
+   que la taille du terrain, en cases. Aucun texte de la page sous 16 px. */
+.evt-opt__hint { margin: 0; color: var(--muted); font-size: 1rem; }
+
+/* Tuile : image, nom, points de position. Allumée : bord et fond de l'accent ; éteinte : atténuée. */
+.evt-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+.evt-tile { display: grid; justify-items: center; align-content: start; gap: 6px; min-width: 0; min-height: 44px; padding: 10px 8px; border: 2px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); text-align: center; cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
+/* NOTE 2026-12 (2.13.2, chasse rf-site-390 D1) : même raison que .evt-mode, la tuile éteinte garde son texte en AA
+   (nom 3,95 et points 2,62 à 0,45) ; l'« éteinte : atténuée (0,45) » du SPEC §28.6 ne porte ici que sur l'image. */
+.evt-tile:not(.is-on) .evt-tile__img { opacity: 0.45; transition: opacity 0.2s; }
+.evt-tile.is-on { border-color: var(--accent); background: var(--accent-soft); }
+.evt-tile--cycle { justify-self: start; width: min(100%, 160px); }
+.evt-tile__img { display: block; width: 64px; height: 64px; object-fit: contain; }
+.evt-tile__name { font: 700 1rem/1.2 var(--font-text); overflow-wrap: anywhere; }
+.evt-tile__box { color: var(--muted); font-size: 1rem; overflow-wrap: anywhere; }
+
+/* Curseur : ‹ valeur en grand › ; tout boucle, aucune flèche grisée. */
+.evt-slider { display: grid; gap: 8px; justify-items: center; }
+.evt-slider__row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; width: 100%; }
+.evt-slider__arrow { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid var(--line-strong); border-radius: 50%; background: var(--surface); color: var(--text); font: 800 1.5rem/1 var(--font-text); cursor: pointer; }
+.evt-slider__arrow:hover { border-color: var(--accent); }
+.evt-slider__value { display: grid; justify-items: center; gap: 4px; min-width: 0; min-height: 44px; padding: 10px 8px; border: 2px solid var(--accent); border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--text); text-align: center; cursor: pointer; }
+.evt-slider__img { display: block; width: 72px; height: 72px; object-fit: contain; }
+.evt-slider__name { font: 800 1.25rem/1.2 var(--font-text); overflow-wrap: anywhere; }
+
+.evt-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.evt-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
+.evt-dot.is-on { background: var(--accent); }
+.evt-dots--count { color: var(--muted); font: 700 1rem/1 var(--font-text); font-variant-numeric: tabular-nums; }
+
+/* 2.13.2 (PROTOCOL §64.2) : une tuile que les bornes du set retiennent, et la ligne qui dit pourquoi. */
+.evt-set { display: grid; gap: 8px; }
+.evt-tile.is-limit { cursor: not-allowed; }
+.evt-opt__limit { margin: 0; color: var(--text); font: 700 1rem/1.3 var(--font-text); }
+.evt-mode__changed { color: var(--text); font: 700 1rem/1.2 var(--font-text); }
+
+/* 2.13.2 (PROTOCOL §64.5) : taille du terrain, aperçu peint par le noyau (paintPlan) au-dessus des deux curseurs. */
+.evt-size__box { display: flex; justify-content: center; min-width: 0; max-width: 100%; padding: 12px; border-radius: var(--radius-sm); background: var(--device-screen); overflow: hidden; }
+.evt-size__plan { display: block; max-width: 100%; cursor: pointer; }
+.evt-size__axes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; }
+
+.evt-nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; }
+.evt-nums__cell { position: relative; min-width: 0; height: 48px; padding: 0; border: 2px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 800 1.25rem/1 var(--font-text); font-variant-numeric: tabular-nums; cursor: pointer; }
+.evt-nums__cell:hover { border-color: var(--accent); }
+.evt-nums__cell.is-on { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.evt-nums__mark { position: absolute; top: 1px; right: 1px; width: 18px; height: 18px; }
+.evt-nums__mark svg { display: block; width: 100%; height: 100%; }
+.evt-nums__cell > span:not(:last-child) { display: block; transform: translate(-4px, 6px); } /* le numéro ne passe pas sous son repère */
+
+.evt-tiles--colors { grid-template-columns: repeat(auto-fill, 44px); }
+.evt-swatch { width: 44px; height: 44px; border: 3px solid var(--line); border-radius: var(--radius-xs); background: var(--swatch); cursor: pointer; opacity: 0.45; }
+.evt-swatch.is-on { opacity: 1; border-color: var(--text); }
+
+.evt-tile:focus-visible, .evt-mode:focus-visible, .evt-slider__arrow:focus-visible, .evt-slider__value:focus-visible, .evt-swatch:focus-visible, .evt-nums__cell:focus-visible, .evt-cat__head:focus-visible { outline: 2px solid var(--neon-cyan); outline-offset: 3px; }
+
+.evt-submit { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.evt-submit__hint { margin: 0; color: var(--muted); font-size: 1rem; }
+.evt-feedback .share { margin-top: 0; }
+@media (max-width: 640px) { .evt-feedback .share { grid-template-columns: minmax(0, 1fr); } .evt-cat__grid { padding: 4px 12px 14px; } }
+@media (prefers-reduced-motion: reduce) { .evt-mode, .evt-tile, .evt-cat__head::after { transition: none; } }

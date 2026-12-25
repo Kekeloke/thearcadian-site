@@ -1,0 +1,94 @@
+<!doctype html>
+<!-- Arcadian — miroir de l'écran commun, affiché dans la manette (iframe de c.html).
+     Rôle : page qui ne contient que le miroir : sdk/controller/mirror.js y rejoue la manche dans un bac à sable.
+     Contrat : PROTOCOL.md §9.3 (Réception). La manette lui parle par postMessage vers sa propre origine.
+     Invariants : aucun script en ligne (tout est dans mirror.js) ; politique de sécurité de play.html, car le bac à
+     sable est une iframe srcdoc qui exécute le jeu en scripts en ligne ; celle de la manette reste intacte.
+     #mirror ne porte data-state (wait, live, late) qu'une fois les sources chargées : mirror.js le pose, jamais
+     la page, pour qu'un état « wait » veuille dire que le miroir est prêt.
+     Testé par : scripts/test-e2e-mirror.js. -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://bomberman-online-7p0q.onrender.com; connect-src 'self' https://bomberman-online-7p0q.onrender.com wss://bomberman-online-7p0q.onrender.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="/js/frame-guard.js?v=4eeec69b12"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- seo:debut -->
+  <title>Écran de la partie | Arcadian</title>
+  <meta name="description" content="L’écran de la partie Arcadian, affiché sur ton téléphone.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/favicon.svg?v=270f20ca94" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/icon-48.png?v=c5b12c76ff" type="image/png" sizes="48x48">
+  <link rel="icon" href="/assets/icons/icon-32.png?v=56a7f9e428" type="image/png" sizes="32x32">
+  <link rel="icon" href="/assets/icons/icon-16.png?v=917b1bc6c7" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=ce469f2b71" sizes="180x180">
+  <link rel="manifest" href="/site.webmanifest?v=39bcc5518e">
+  <meta name="theme-color" content="#0a0a12">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-title" content="Arcadian">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Arcadian">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Écran de la partie">
+  <meta property="og:description" content="L’écran de la partie Arcadian, affiché sur ton téléphone.">
+  <meta property="og:image" content="https://thearcadians.io/assets/og/site-2026-12.png?v=f52cefd283">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Écran de la partie">
+  <meta name="twitter:description" content="L’écran de la partie Arcadian, affiché sur ton téléphone.">
+  <meta name="twitter:image" content="https://thearcadians.io/assets/og/site-2026-12.png?v=f52cefd283">
+  <meta name="twitter:image:alt" content="Arcadian : jeux rétro multijoueur sur grand écran, les téléphones servent de manettes">
+  <!-- seo:fin -->
+  <link rel="stylesheet" href="/sdk/controller/bas.css?v=73bdc5fd1d">
+  <link rel="stylesheet" href="/css/retro.css?v=280e1e5260">
+  <!-- NOTE 2026-12 (2.13.2, VAGUE-2 §23, PROTOCOL §60.2) : barre de chargement du miroir (mirror.js). -->
+  <link rel="stylesheet" href="/sdk/host/chargement.css?v=656b5992fd">
+  <style>
+    /* NOTE 2026-12-19 (2.13.1, demande du propriétaire : « je croyais que tu avais enlevé le pixel art partout ») : les
+       messages du miroir (chargement, attente de la manche, synchro, erreurs) sont ceux d'Arcadian, à la charte du site
+       (nuit indigo, Plus Jakarta Sans, sans lueur ni capitales), plus en police pixel ; le jeu, lui, se dessine dans son
+       cadre. retro.css reste chargée (scripts/test-da.js, contrôle 3) ; les valeurs viennent de web/css/base.css :root. */
+    @font-face { font-family: 'Plus Jakarta Sans'; font-weight: 400 800; font-display: swap; src: url('/assets/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Plus Jakarta Sans'; font-weight: 400 800; font-display: swap; src: url('/assets/fonts/plus-jakarta-sans-latin-ext.woff2') format('woff2');
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    html:not([data-themed]) { --bg: #141233; --muted: #B0A9DD; --yellow: #F2C063;
+      --font-pixel: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif; --font-ui: var(--font-pixel); }
+    html, body { height: 100%; }
+    body.mirror-page { min-height: 0; overflow: hidden; background: var(--bg); }
+    .mirror { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+    .mirror-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
+    /* Hors manche, le dernier dessin du jeu reste dans le cadre : le panneau opaque le couvre. */
+    .mirror-panel { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 8px;
+      background: var(--bg); color: var(--muted); font: 400 clamp(8px, 2.6vw, 12px)/1.6 var(--font-pixel);
+      text-transform: uppercase; text-align: center; }
+    html:not([data-themed]) .mirror-panel { font: 600 clamp(13px, 3.6vw, 17px)/1.4 var(--font-pixel); text-transform: none; }
+    html:not([data-themed]) .mirror-badge { background: rgba(20, 18, 51, 0.85); font-weight: 700; letter-spacing: 0; text-transform: none; }
+    .mirror[data-state="live"] .mirror-panel, .mirror[data-state="late"] .mirror-panel { display: none; }
+    .mirror-badge { position: absolute; top: 6px; right: 6px; display: none; padding: 4px 6px; border-radius: 4px;
+      background: rgba(10, 10, 18, 0.8); color: var(--yellow); font: 700 10px/1 var(--font-ui); letter-spacing: 0.08em;
+      text-transform: uppercase; pointer-events: none; }
+    .mirror[data-state="late"] .mirror-badge { display: block; }
+    /* v1.8 (PROTOCOL §18.5) : jeu plat qui déclare theme. La manette pose data-themed et les variables --t-* sur la
+       racine de cette page (controller.js, même origine) : fond, encre et polices du jeu, plus rien d'Arcadian.
+       NOTE 2026-11 : seules les polices ont un repli (system-ui), pour qu'une variable absente ne ramène jamais la
+       police pixel ; le panneau passe en casse normale, plus lisible qu'en capitales dans une police ronde. */
+    html[data-themed] { --bg: var(--t-bg); --muted: var(--t-muted); --yellow: var(--t-accent);
+      --font-pixel: var(--t-font-title, system-ui, sans-serif); --font-ui: var(--t-font-text, system-ui, sans-serif); }
+    html[data-themed] .mirror-panel { font: 600 clamp(12px, 3.4vw, 16px)/1.4 var(--font-pixel); text-transform: none; }
+    html[data-themed] .mirror-badge { background: var(--t-panel); border-radius: var(--t-radius, 4px); }
+  </style>
+  <meta name="arcadian-empreintes" content="/sdk/kernel/skins.js?v=a97da7652a /sdk/kernel/kernel.js?v=ea72da6294 /sdk/kernel/sandbox.js?v=6b007e477f">
+</head>
+<body class="mirror-page">
+  <main id="mirror" class="mirror" aria-live="polite"></main>
+  <noscript><p class="mirror-panel">Le miroir a besoin de JavaScript.</p></noscript>
+  <script src="/sdk/kernel/frame.js?v=deb4dbf0b5"></script>
+  <script src="/sdk/host/chargement.js?v=7d734f2972"></script>
+  <script src="/sdk/controller/mirror.js?v=fd7adbdb37"></script>
+</body>
+</html>
